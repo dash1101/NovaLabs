@@ -261,12 +261,12 @@
     },
     {
       "title": "Nova D2",
-      "text": "The next device: pcap, dual-band, LF emulate.",
+      "text": "The next device, in planning: a refined, better-built Nova.",
       "href": "docs/novad2.html"
     }
   ],
   "iface_intro": "The 128&times;64 OLED, driven by a rotary encoder and its buttons. These are real renders of the actual UI, and you can <a href=\"d1-sim.html\">drive it yourself in the browser</a>.",
-  "built_on": "Built on <a href=\"https://rpc.novalabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>novad1</code> package · from about $20 in off-the-shelf modules.",
+  "built_on": "Built on <a href=\"https://rpc.novalabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>novad1</code> package · from about $20 in off-the-shelf modules, and up to about $75 with everything.",
   "runs_on": "Runs on <a href=\"https://rpc.novalabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · packages: <a href=\"https://github.com/dash1101/RPCortex-repo\" target=\"_blank\" rel=\"noopener\">RPCortex-repo</a>",
   "resources_intro": "Everything Nova D1 in one place: the build guide, the Flipper compatibility map, the roadmap, and the design specs.",
   "legend": {
@@ -280,7 +280,7 @@
     {
       "id": "os",
       "name": "RPCortex v2",
-      "sub": "The operating system the Nova D1 runs on, in C++ for the Pico family.",
+      "sub": "The operating system the Nova D1 runs on, in C++ for the Raspberry Pi Pico family and the ESP32-S3.",
       "href": "https://rpc.novalabs.app/roadmap",
       "link": "RPCortex roadmap",
       "groups": [
@@ -288,7 +288,7 @@
           "name": "Done",
           "items": [
             {
-              "text": "Runs natively on the Pico 2 W, with no interpreter underneath",
+              "text": "Runs natively on the Pico, Pico W, Pico 2, Pico 2 W and ESP32-S3, each tested on a real board, with no interpreter underneath",
               "status": "done"
             },
             {
@@ -328,7 +328,7 @@
               "status": "done"
             },
             {
-              "text": "Bluetooth LE scanning",
+              "text": "Bluetooth LE scanning, and Classic inquiry on a Pico 2 W",
               "status": "done"
             }
           ]
@@ -337,11 +337,7 @@
           "name": "Still to do",
           "items": [
             {
-              "text": "Pico, Pico W and Pico 2 images: built and tested on a computer, not yet run on those boards",
-              "status": "part"
-            },
-            {
-              "text": "Bluetooth Classic: inquiry works on a Pico 2 W; audio to a speaker is written and tested on a computer, not yet on hardware",
+              "text": "Bluetooth audio to a speaker: built, not yet confirmed with a real speaker",
               "status": "part"
             },
             {
@@ -353,16 +349,12 @@
               "status": "part"
             },
             {
-              "text": "The rest of v1&rsquo;s packages in the v2 repository",
+              "text": "The rest of v1&rsquo;s packages in the v2 repository (most are there; the desktop and the IDE are not)",
+              "status": "part"
+            },
+            {
+              "text": "A first stable v2 release: release candidates are out, and the stable v2.0 is planned for the end of December 2026",
               "status": "next"
-            },
-            {
-              "text": "A first stable (non-beta) v2 release",
-              "status": "late"
-            },
-            {
-              "text": "ESP32-S3 and the other ESP32 boards",
-              "status": "late"
             }
           ]
         }
@@ -419,6 +411,10 @@
         {
           "name": "Still to do",
           "items": [
+            {
+              "text": "Nova D1 work continues on RPCortex v2.1, after the stable v2.0; the D1 stays a kit of off-the-shelf modules, so from here on it is software work",
+              "status": "next"
+            },
             {
               "text": "Vendor names beside the radios it lists (the table is done, the screens are not)",
               "status": "part"

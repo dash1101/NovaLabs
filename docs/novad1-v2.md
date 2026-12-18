@@ -5,6 +5,11 @@ firmware: install the OS on a Raspberry Pi Pico 2 W, install the package, and th
 screen, an app system and the radio tools. Remove the package and it is an ordinary RPCortex
 board again.
 
+The Nova D1 is a DIY kit: off-the-shelf modules wired on a breadboard or in a printed case, with no
+custom board. Its hardware is settled, so from here on the work is software. Nova D1 is not part of
+RPCortex v2.0; its next steps land with v2.1, after the stable v2.0. The next device, the
+[Nova D2](novad2.md), is in planning.
+
 This page covers the C++ build, which is where development is now. The MicroPython build for RPCortex
 v1 is tracked in the [V1 reference](novad1-v1.md).
 
@@ -53,11 +58,10 @@ text on the host and fails the test run if it draws nothing.
 
 ## What has run on a board
 
-The package has run on a bare Pico 2 W, drawing its screens into a framebuffer. That is the whole of
-the hardware confirmation so far.
+The package has run on a bare Pico 2 W, drawing its screens into a framebuffer, and from Nova D1
+1.8.0 it has driven the screen and the knob on a board running v2. The current version is 1.8.2.
 
-The OLED, the encoder and buttons, and the radio and sensor modules have **not** been wired to a
-board running v2 yet. Every module therefore starts at "written and host-tested" and moves to
+The radio and sensor modules have **not** been wired to a board running v2 yet. Every module therefore starts at "written and host-tested" and moves to
 "confirmed on hardware" as it is brought up. The [V1 reference](novad1-v1.md) shows what has been
 confirmed on the MicroPython build, which is the same hardware and the same screens.
 

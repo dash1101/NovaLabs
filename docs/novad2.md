@@ -1,7 +1,11 @@
 # Nova D2: concept
 
-**Status: concept / planning.** D2 follows D1. This doc collects the features deferred
-from D1 so D1 stays scoped. Nothing here is in D1's plan.
+**Status: in planning.** The Nova D2 is the next Nova device: a refined, better-built and more
+expensive design than the D1, and its hardware is being designed now. The D1 stays a DIY kit of
+off-the-shelf modules and gets software work only. Nothing on this page is a final spec: parts,
+prices, size and dates for the D2 are not decided.
+
+This doc collects the features deferred from D1 so D1 stays scoped. Nothing here is in D1's plan.
 
 ## Rationale
 
@@ -21,7 +25,7 @@ D1 uses one MCU for everything. D2 splits the work:
 ```
 
 - **RP2350** keeps everything D1 does: PIO, UI, sub-GHz/IR/LF, LoRa mesh, apps.
-- **ESP32-C5** (~$5) is a dedicated networking + sniffing radio: dual-band (2.4 + 5 GHz),
+- **ESP32-C5** is a dedicated networking + sniffing radio: dual-band (2.4 + 5 GHz),
   ESP-IDF promiscuous capture, streaming frames to the RP2350 or SD over UART/SPI. One
   co-processor provides both pcap and dual-band, off the RP2350's heap.
 
@@ -80,5 +84,6 @@ standard is compatible in spirit, not on the wire.
 
 ## Sequencing
 
-D2 follows D1's V1 release: finish D1 → ESP32-C5 co-processor + capture firmware → custom
-the D2 package on RPCortex v2 → LF emulate → richer UI. Each is a distinct phase.
+The D2 hardware is designed first. The software then follows the same order as these
+features: ESP32-C5 co-processor + capture firmware → the D2 package on RPCortex v2 → LF emulate
+→ richer UI. Each is a distinct phase. The D1 keeps getting software work alongside.
