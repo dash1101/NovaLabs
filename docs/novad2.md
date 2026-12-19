@@ -34,8 +34,8 @@ Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi pa
 
 ## What is on the board
 
-- **Screen:** a 2.42" 128×64 monochrome OLED, as on the D1, used as a bare panel on a plug-in
-  connector so it can be replaced.
+- **Screen:** a 2.4" 240×320 IPS colour panel (Newhaven NHD-2.4-240320AF-CSXP, ST7789 driver)
+  on a 40-pin FPC connector, driven over SPI, with a four-channel backlight driver.
 - **Sub-GHz:** two CC1101 radios, one for 315/433 MHz and one for 868/915 MHz, each following
   TI's reference design, joined to one antenna by an RF switch.
 - **LoRa:** an SX1276 on 433 and 868/915 MHz with its own antenna, so the mesh keeps listening
