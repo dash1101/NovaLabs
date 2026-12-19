@@ -23,6 +23,7 @@ A build fails on a broken link, a missing anchor, or a `{{placeholder}}` left un
 | A Nova D1 doc | `docs/<name>.md`; it is rendered to `docs/<name>.html` with a sidebar |
 | A Nova D1 render | `img/d1/render/`: each render in AVIF, WebP and JPEG at a few widths, made from the case model's `preview/photo_*.png`. The numbered dots on the Nova D1 page and the round crops on the Nova D2 page are positions in the exploded render, as fractions of its width and height |
 | Look and feel | `ds/` (shared with rpc.novalabs.app, see `ds/README.md`) and `nova.css` |
+| The Nova D2 drawings | `python3 site/d2_art.py`, then rebuild. It writes the device and its screens into `site/pages/d2.html` from `nd_art.py`, the concept-art source the promo set and rpc.novalabs.app use (`--art` points at its folder; the default is `../hardware/nova-d2/promo`) |
 
 ## Links
 
