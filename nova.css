@@ -323,3 +323,36 @@ html.reveal-js .reveal.in { opacity: 1; transform: none; }
   .compare .tbl th, .compare .tbl td { padding-right: 10px; overflow-wrap: anywhere; }
 }
 @media (max-width: 520px) { .hotspots .dot { width: 20px; height: 20px; font-size: 10px; box-shadow: 0 0 0 3px rgba(91,155,255,.22), 0 3px 8px rgba(0,0,0,.5); } }
+
+/* D2: at-a-glance summary, side rail, replay, boot screen */
+.d2-summary .sum-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 28px; }
+.sum-tile { display: grid; gap: 4px; padding: 16px 18px; border-radius: 16px; text-decoration: none; color: var(--text); transition: border-color .2s, transform .2s; }
+.sum-tile b { font-size: 1.05rem; }
+.sum-tile span:last-child { color: var(--dim); font-size: .9rem; }
+.sum-tile:hover, .sum-tile:focus-visible { border-color: rgba(91,155,255,.45); transform: translateY(-2px); }
+.d2-rail { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); top: 50%; transform: translate(-8px, -50%); z-index: 20; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
+.d2-rail.show { opacity: 1; pointer-events: auto; transform: translate(0, -50%); }
+.d2-rail ol { list-style: none; margin: 0; padding: 10px 8px; display: grid; gap: 2px; border-radius: 14px; background: rgba(14,16,21,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.07); }
+.d2-rail a { display: flex; align-items: center; gap: 10px; padding: 4px 6px; border-radius: 8px; color: var(--faint); text-decoration: none; font: 500 12px/1.2 var(--mono); }
+.d2-rail a i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; transition: transform .2s; }
+.d2-rail a span { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .25s; }
+.d2-rail:hover a span, .d2-rail:focus-within a span { max-width: 180px; }
+.d2-rail a:hover { color: var(--text); }
+.d2-rail a.on { color: #79aaff; }
+.d2-rail a.on i { transform: scale(1.6); box-shadow: 0 0 10px #79aaff; }
+@media (max-width: 1100px) { .d2-rail { display: none; } }
+.replay { margin-left: auto; font: 500 12px var(--mono); color: var(--dim); background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.replay:hover { color: var(--text); border-color: rgba(91,155,255,.45); }
+.d2svg .boot { opacity: 0; transition: opacity .4s; }
+.d2svg .boot text { font: 500 22px var(--mono); fill: #79aaff; }
+.d2svg .boot text.big { font-size: 40px; font-weight: 700; }
+.d2svg .boot text.small { font-size: 16px; fill: #4f6f9f; }
+.d2svg .boot .bar { stroke: #2a3a55; stroke-width: 6; stroke-linecap: round; }
+.d2svg .boot .bar-fill { stroke: #79aaff; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 200; stroke-dashoffset: 200; }
+.d2svg .ui { transition: opacity .4s; }
+.stage.booting .d2svg .ui { opacity: 0; }
+.stage.booting .d2svg .boot { opacity: 1; }
+.stage.booting .d2svg .boot .bar-fill { animation: d2-boot 2.4s ease-out .3s forwards; }
+@keyframes d2-boot { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .stage.booting .d2svg .boot .bar-fill { animation: none; stroke-dashoffset: 0; } }
+.d2-rail:hover ol, .d2-rail:focus-within ol { background: rgba(14,16,21,.94); }

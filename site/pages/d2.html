@@ -16,7 +16,15 @@ scripts: js/d2.js
   </div>
 </section>
 
+
+<section class="wrap sec d2-summary" id="summary" aria-label="The Nova D2 at a glance">
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>At a glance</div><h2>Everything in one pocket</h2>
+  <p class="dim">The short version. Pick any part to jump straight to it, or keep scrolling to take the D2 apart in order.</p></div>
+  <div class="sum-grid"><a class="sum-tile glass" href="#part-01"><span class="tag">01</span><b>Brain</b><span>RP2350B, 16 MB flash, 8 MB PSRAM</span></a><a class="sum-tile glass" href="#part-02"><span class="tag">02</span><b>Screen</b><span>2.42-inch OLED, swappable</span></a><a class="sum-tile glass" href="#part-03"><span class="tag">03</span><b>Wi-Fi + Bluetooth</b><span>2.4 GHz, Pico 2 W radio</span></a><a class="sum-tile glass" href="#part-04"><span class="tag">04</span><b>5 GHz Wi-Fi</b><span>ESP32-C5</span></a><a class="sum-tile glass" href="#part-05"><span class="tag">05</span><b>Sub-GHz</b><span>Two CC1101, 315 to 915 MHz</span></a><a class="sum-tile glass" href="#part-06"><span class="tag">06</span><b>LoRa</b><span>SX1276, 433 and 868/915 MHz</span></a><a class="sum-tile glass" href="#part-07"><span class="tag">07</span><b>NFC</b><span>PN532, 13.56 MHz</span></a><a class="sum-tile glass" href="#part-08"><span class="tag">08</span><b>125 kHz</b><span>Read and emulate</span></a><a class="sum-tile glass" href="#part-09"><span class="tag">09</span><b>GPS</b><span>Built in, patch antenna</span></a><a class="sum-tile glass" href="#part-10"><span class="tag">10</span><b>Infrared</b><span>Send and learn</span></a><a class="sum-tile glass" href="#part-11"><span class="tag">11</span><b>iButton</b><span>1-Wire contacts</span></a><a class="sum-tile glass" href="#part-12"><span class="tag">12</span><b>Battery</b><span>2,000 mAh, USB-C</span></a><a class="sum-tile glass" href="#part-13"><span class="tag">13</span><b>Kill switch</b><span>Cuts every radio in hardware</span></a><a class="sum-tile glass" href="#part-14"><span class="tag">14</span><b>Controls</b><span>D-pad, Home, Back, power</span></a></div>
+</section>
+
 <section class="wrap tour" id="tour" aria-label="The Nova D2, part by part">
+  <nav class="d2-rail" aria-label="Parts of the Nova D2"><ol><li><a href="#part-00" data-i="00"><i></i><span>The whole device</span></a></li><li><a href="#part-01" data-i="01"><i></i><span>RP2350B and memory</span></a></li><li><a href="#part-02" data-i="02"><i></i><span>Screen</span></a></li><li><a href="#part-03" data-i="03"><i></i><span>Wi-Fi and Bluetooth</span></a></li><li><a href="#part-04" data-i="04"><i></i><span>5 GHz Wi-Fi</span></a></li><li><a href="#part-05" data-i="05"><i></i><span>Sub-GHz</span></a></li><li><a href="#part-06" data-i="06"><i></i><span>LoRa</span></a></li><li><a href="#part-07" data-i="07"><i></i><span>NFC</span></a></li><li><a href="#part-08" data-i="08"><i></i><span>125 kHz</span></a></li><li><a href="#part-09" data-i="09"><i></i><span>GPS</span></a></li><li><a href="#part-10" data-i="10"><i></i><span>Infrared</span></a></li><li><a href="#part-11" data-i="11"><i></i><span>iButton</span></a></li><li><a href="#part-12" data-i="12"><i></i><span>Battery and charging</span></a></li><li><a href="#part-13" data-i="13"><i></i><span>Radio kill switch</span></a></li><li><a href="#part-14" data-i="14"><i></i><span>D-pad and buttons</span></a></li><li><a href="#part-15" data-i="15"><i></i><span>Everything together</span></a></li></ol></nav>
   <div class="stage-wrap">
     <figure class="stage glass" aria-hidden="true">
       <svg class="d2svg" viewBox="0 0 1200 700" role="presentation" focusable="false">
@@ -56,6 +64,7 @@ scripts: js/d2.js
           <g class="front">
             <g class="part" data-part="screen">
               <rect class="glass" x="90" y="196" width="624" height="386" rx="18" fill="url(#d2-glass)"/>
+              <g class="boot"><text class="big" x="402" y="372" text-anchor="middle">NovaLabs</text><text x="402" y="414" text-anchor="middle">Nova D2</text><path class="bar" d="M302 470h200"/><path class="bar-fill" d="M302 470h200"/><text class="small" x="402" y="520" text-anchor="middle">RPCortex</text></g>
               <g class="ui">
                 <text x="124" y="248">12:04</text>
                 <text x="680" y="248" text-anchor="end">87%</text>
@@ -82,99 +91,104 @@ scripts: js/d2.js
           </g>
         </g>
       </svg>
-      <figcaption><span class="stage-cap">The whole device</span><span class="stage-note">Illustration, not the board layout</span></figcaption>
+      <figcaption><span class="stage-cap">The whole device</span><span class="stage-note">Illustration, not the board layout</span><button class="replay" type="button">&#8634; Replay</button></figcaption>
     </figure>
   </div>
 
   <div class="chapters">
-    <article class="chapter" data-title="The whole device" data-focus="0 0 1200 700">
+    <article class="chapter" id="part-00" data-title="The whole device" data-focus="0 0 1200 700">
       <div class="card glass reveal"><div class="tag">00 &middot; Overview</div><h2>One board, every radio</h2>
         <p>The Nova D1 is a kit of modules wired together. The Nova D2 keeps what the D1 does and adds what it could not hold, on one board designed for it, with better power and a real case. Scroll on to take it apart, one part at a time.</p>
         <p class="aside">The picture is an illustration. The board layout is the next step, so where each part sits is not final.</p></div>
     </article>
 
-    <article class="chapter" data-title="01 · RP2350B and memory" data-parts="brain" data-xray data-focus="440 260 260 180">
+    <article class="chapter" id="part-01" data-title="01 · RP2350B and memory" data-parts="brain" data-xray data-focus="440 260 260 180">
       <div class="card glass reveal"><div class="tag">01 &middot; Brain</div><h3>RP2350B, flash and PSRAM</h3>
         <p>The same family of chip as the Pico 2 W in the Nova D1, in the larger package with 48 pins to give out: two Cortex-M33 cores at 150&nbsp;MHz and 520&nbsp;KB of RAM on the chip, with 16&nbsp;MB of flash and 8&nbsp;MB of PSRAM beside it. RPCortex already runs both cores, so radio work can live on one while the screen and menus own the other. Its PIO blocks take care of the timing-critical signals for sub-GHz, infrared and 125&nbsp;kHz.</p>
         <div class="was"><span class="d1crop" style="--x:.3760;--y:.4422"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> a Raspberry Pi Pico 2 W: the same RP2350, on a module.</p></div></div>
     </article>
 
-    <article class="chapter" data-title="02 · Screen" data-parts="screen" data-focus="70 180 670 420">
+    <article class="chapter" id="part-02" data-title="02 · Screen" data-parts="screen" data-focus="70 180 670 420">
       <div class="card glass reveal"><div class="tag">02 &middot; Screen</div><h3>2.42-inch OLED</h3>
         <p>A 128 by 64 monochrome OLED, the size every Nova screen is drawn for, sharp and easy on the battery. The D2 uses the bare panel instead of a module, so the glass runs close to the edge of the case. It plugs into a connector rather than being soldered, so a cracked screen can be swapped, and a small converter on the board makes its drive voltage and switches it fully off when the screen sleeps.</p>
         <div class="was"><span class="d1crop" style="--x:.4201;--y:.2749"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> the same size of screen, as a ready-made module.</p></div></div>
     </article>
 
-    <article class="chapter" data-title="03 · Wi-Fi and Bluetooth" data-parts="wifi" data-xray data-focus="260 160 180 150">
+    <article class="chapter" id="part-03" data-title="03 · Wi-Fi and Bluetooth" data-parts="wifi" data-xray data-focus="260 160 180 150">
       <div class="card glass reveal"><div class="tag">03 &middot; Wireless</div><h3>Wi-Fi and Bluetooth</h3>
         <p>An RM2 module carries the same CYW43439 radio the Pico 2 W has, so RPCortex&rsquo;s network stack works as it is: Wi-Fi, SSH, updates over the air, and Bluetooth LE and Classic.</p>
         <div class="was"><span class="d1crop" style="--x:.3760;--y:.4422"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> the radio built into the Pico 2 W.</p></div></div>
     </article>
 
-    <article class="chapter" data-title="04 · 5 GHz Wi-Fi" data-parts="c5" data-xray data-focus="70 160 220 170">
+    <article class="chapter" id="part-04" data-title="04 · 5 GHz Wi-Fi" data-parts="c5" data-xray data-focus="70 160 220 170">
       <div class="card glass reveal"><div class="tag">04 &middot; New on the D2</div><h3>5&nbsp;GHz Wi-Fi</h3>
         <p>An ESP32-C5 sits beside the main chip as a radio co-processor, on both 2.4 and 5&nbsp;GHz. It is there for looking at networks: scanning both bands and capturing packets to a <code>.pcap</code> file you can open in Wireshark, kept on its own flash or the SD card and copied off afterwards. It has a power switch of its own, so software can turn it off and on in a moment.</p>
         <p class="aside">The Nova D1 sees 2.4&nbsp;GHz only.</p></div>
     </article>
 
-    <article class="chapter" data-title="05 · Sub-GHz" data-parts="subghz" data-xray data-focus="170 0 200 400">
+    <article class="chapter" id="part-05" data-title="05 · Sub-GHz" data-parts="subghz" data-xray data-focus="170 0 200 400">
       <div class="card glass reveal"><div class="tag">05 &middot; Sub-GHz</div><h3>Two CC1101 radios</h3>
         <p>One CC1101 is built for 315 and 433&nbsp;MHz and the other for 868 and 915&nbsp;MHz, each laid out after the chip maker&rsquo;s own reference design. A small RF switch joins them to one antenna. Between them they cover the common bands for remotes, sensors and doorbells.</p>
         <div class="was"><span class="d1crop" style="--x:.5809;--y:.4958"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> one CC1101 module, at 433&nbsp;MHz.</p></div></div>
     </article>
 
-    <article class="chapter" data-title="06 · LoRa" data-parts="lora" data-xray data-focus="390 0 160 300">
+    <article class="chapter" id="part-06" data-title="06 · LoRa" data-parts="lora" data-xray data-focus="390 0 160 300">
       <div class="card glass reveal"><div class="tag">06 &middot; Long range</div><h3>LoRa</h3>
         <p>An SX1276 for long-range messages, on 433 and 868/915&nbsp;MHz, with an antenna of its own. Because it does not share with the sub-GHz radios, the mesh keeps listening while you work on something else.</p>
         <div class="was"><span class="d1crop" style="--x:.5023;--y:.4520"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> an SX1278 module at 433&nbsp;MHz.</p></div></div>
     </article>
 
-    <article class="chapter" data-title="07 · NFC" data-parts="nfc" data-xray data-focus="100 400 360 230">
+    <article class="chapter" id="part-07" data-title="07 · NFC" data-parts="nfc" data-xray data-focus="100 400 360 230">
       <div class="card glass reveal"><div class="tag">07 &middot; 13.56&nbsp;MHz</div><h3>NFC</h3>
         <p>A PN532 for cards and tags, with its coil behind the back of the case. It has a bus to itself, so if its power is cut the screen and the rest of the board carry on.</p>
         <div class="was"><span class="d1crop" style="--x:.4081;--y:.5682"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> a PN532 board that reads through the back.</p></div></div>
     </article>
 
-    <article class="chapter" data-title="08 · 125 kHz" data-parts="lf" data-xray data-focus="440 420 270 220">
+    <article class="chapter" id="part-08" data-title="08 · 125 kHz" data-parts="lf" data-xray data-focus="440 420 270 220">
       <div class="card glass reveal"><div class="tag">08 &middot; New on the D2</div><h3>125&nbsp;kHz</h3>
         <p>A low-frequency front end for the older access fobs, able to read them and to emulate one. It is modelled on the Flipper Zero&rsquo;s, with the main chip&rsquo;s PIO making the carrier. The coil tunes itself: the software sweeps the frequency and keeps the best. How far it reads is one of the things only a built board can tell.</p>
         <p class="aside">On the Nova D1, 125&nbsp;kHz needs an add-on module, and only reads.</p></div>
     </article>
 
-    <article class="chapter" data-title="09 · GPS" data-parts="gps" data-focus="970 170 180 160">
+    <article class="chapter" id="part-09" data-title="09 · GPS" data-parts="gps" data-focus="970 170 180 160">
       <div class="card glass reveal"><div class="tag">09 &middot; Location</div><h3>GPS</h3>
         <p>A Quectel L86 module with its own patch antenna, under a thin part of the front. It gives position, the time from the satellites, and the location for wardriving logs. It has a power switch of its own too, because a GPS has no good way to sit idle.</p>
         <p class="aside">On the Nova D1, GPS is an optional add-on module.</p></div>
     </article>
 
-    <article class="chapter" data-title="10 · Infrared" data-parts="ir" data-xray data-focus="1030 320 170 160">
+    <article class="chapter" id="part-10" data-title="10 · Infrared" data-parts="ir" data-xray data-focus="1030 320 170 160">
       <div class="card glass reveal"><div class="tag">10 &middot; Infrared</div><h3>IR LED and receiver</h3>
         <p>At the end of the case, for learning remotes and playing them back.</p>
         <div class="was"><span class="d1crop" style="--x:.4345;--y:.3760"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> the same pair, bent to fit the printed case.</p></div></div>
     </article>
 
-    <article class="chapter" data-title="11 · iButton" data-parts="ibutton" data-xray data-focus="510 540 220 140">
+    <article class="chapter" id="part-11" data-title="11 · iButton" data-parts="ibutton" data-xray data-focus="510 540 220 140">
       <div class="card glass reveal"><div class="tag">11 &middot; New on the D2</div><h3>iButton</h3>
         <p>Contact pads on the outside of the case for 1-Wire keys, the small metal buttons some doors, lockers and intercoms use.</p></div>
     </article>
 
-    <article class="chapter" data-title="12 · Battery and charging" data-parts="power" data-xray data-focus="20 180 720 470">
+    <article class="chapter" id="part-12" data-title="12 · Battery and charging" data-parts="power" data-xray data-focus="20 180 720 470">
       <div class="card glass reveal"><div class="tag">12 &middot; Power</div><h3>Battery and charging</h3>
-        <p>A flat cell behind the board, larger than the D1&rsquo;s 1,000&nbsp;mAh. USB-C charging keeps working while the device is switched off, a fuel gauge reports what is left, and a buck-boost converter holds 3.3&nbsp;V steady as the cell runs down. A button on the side wakes it from sleep.</p>
+        <p>A flat 2,000&nbsp;mAh cell behind the board, twice the D1&rsquo;s 1,000&nbsp;mAh. USB-C charging keeps working while the device is switched off, a fuel gauge reports what is left, and a buck-boost converter holds 3.3&nbsp;V steady as the cell runs down. A button on the side wakes it from sleep.</p>
         <div class="was"><span class="d1crop" style="--x:.5502;--y:.6764"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> a 1,000&nbsp;mAh LiPo and a TP4056 charger board.</p></div></div>
     </article>
 
-    <article class="chapter" data-title="13 · Radio kill switch" data-parts="kill" data-xray data-kill data-focus="0 0 1200 700">
+    <article class="chapter" id="part-13" data-title="13 · Radio kill switch" data-parts="kill" data-xray data-kill data-focus="0 0 1200 700">
       <div class="card glass reveal"><div class="tag">13 &middot; New on the D2</div><h3>Radio kill switch</h3>
         <p>A slide switch on the body cuts the power to every radio at once: Wi-Fi, Bluetooth, 5&nbsp;GHz, sub-GHz, LoRa, NFC, 125&nbsp;kHz, GPS and infrared. The software gets a short warning to shut each one down cleanly, but the power goes either way, even if the software has hung, and nothing in software can turn the radios back on while the switch is off.</p>
-        <p>A separate light is wired to the radio supply itself, so it is lit only while the radios really have power.</p>
+        <p>The switch position is read by the software too, so the status light can show the radios as off. That light is a small RGB one, and it can be turned off entirely.</p>
         <p class="aside">On the Nova D1 a kill switch is planned in software only.</p></div>
     </article>
 
-    <article class="chapter" data-title="14 · D-pad and buttons" data-parts="controls" data-focus="750 240 440 400">
+    <article class="chapter" id="part-14" data-title="14 · D-pad and buttons" data-parts="controls" data-focus="750 240 440 400">
       <div class="card glass reveal"><div class="tag">14 &middot; Controls</div><h3>D-pad and buttons</h3>
         <p>A D-pad with OK in the centre, Home and Back below it, and a power button on the side. It replaces the D1&rsquo;s knob: the case is flatter without a shaft and cap, and left and right become new moves. A small vibration motor, a buzzer and a tiny RGB light give feedback.</p>
         <div class="was"><span class="d1crop" style="--x:.5725;--y:.3066"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> a knob that turns and presses, with Home and Back beside it.</p></div></div>
+    </article>
+    <article class="chapter" id="part-15" data-title="15 · Everything together" data-parts="brain screen wifi c5 subghz lora nfc lf gps ir ibutton power kill controls" data-boot data-focus="0 0 1200 700">
+      <div class="card glass reveal"><div class="tag">15 &middot; All together</div><h3>Switched on</h3>
+        <p>Every part from this page, in one pocket-sized body. Press the power button and RPCortex starts, the Nova D2 package loads, and the menu is a D-pad press away.</p>
+        <p class="aside">The boot screen here is drawn for the page. The real one comes with the first board.</p></div>
     </article>
   </div>
 </section>

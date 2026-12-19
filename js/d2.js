@@ -11,6 +11,13 @@
   var parts = [].slice.call(stage.querySelectorAll('[data-part]'));
   var chapters = [].slice.call(tour.querySelectorAll('.chapter'));
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var rail = [].slice.call(document.querySelectorAll('.d2-rail a'));
+  var railNav = document.querySelector('.d2-rail');
+  if (railNav) new IntersectionObserver(function (e) { railNav.classList.toggle('show', e[0].isIntersecting); }).observe(tour);
+  var replay = stage.querySelector('.replay');
+  if (replay) replay.addEventListener('click', function () {
+    tour.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+  });
   var VW = 1200, VH = 700, current = null, killTimer = 0;
 
   function show(ch) {
@@ -21,6 +28,8 @@
     chapters.forEach(function (c) { c.classList.toggle('active', c === ch); });
     stage.classList.toggle('xray', ch.hasAttribute('data-xray'));
     stage.classList.toggle('lit', want.length > 0);
+    stage.classList.toggle('booting', ch.hasAttribute('data-boot'));
+    rail.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + ch.id); });
     clearTimeout(killTimer);
     stage.classList.remove('killed');
     if (ch.hasAttribute('data-kill')) {
