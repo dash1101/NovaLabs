@@ -10,7 +10,7 @@ SOURCES
 -------
   site/pages/*.html     one page each: a front-matter block, then the body
   site/data/site.json   the name, the nav, the footer and the status bar
-  site/data/d1.json     the Nova D1 progress list, screens and resource links
+  site/data/d1.json     the Nova D1 progress list and resource links
   docs/*.md             rendered to docs/*.html, with a sidebar
   ds/                   the shared design system (a copy; see ds/README.md)
 
@@ -66,6 +66,31 @@ def resolve(href, root):
     return root + href
 
 
+def page_url(path):
+    """A page's file name as it is linked. GitHub Pages serves /d1 from d1.html and /docs/
+    from docs/index.html, and the short address is the one people see and share, so
+    d1.html is linked as "d1" and index.html as its folder. Leading ../, ./ and / are kept."""
+    lead, sp = re.match(r"^(/|(?:\.\./|\./)*)(.*)$", path).groups()
+    if sp == "index.html" or sp.endswith("/index.html"):
+        return lead + sp[: -len("index.html")]
+    if sp.endswith(".html"):
+        return lead + sp[: -len(".html")]
+    return path
+
+
+def short_links(text):
+    """Every local link to a page, without ".html" (see page_url)."""
+    def one(m):
+        url = m.group(1)
+        if re.match(r"^(https?:|mailto:|tel:|#|data:|javascript:|//)", url):
+            return m.group(0)
+        path, tail = re.match(r"^([^?#]*)(.*)$", url).groups()
+        if not path.endswith(".html"):
+            return m.group(0)
+        return 'href="%s%s"' % (page_url(path) or "./", tail)
+    return re.sub(r'href="([^"]*)"', one, text)
+
+
 class Site:
     def __init__(self, status_override=None):
         self.site = load("site.json")
@@ -119,17 +144,17 @@ class Site:
             scripts += '<script src="%s%s"></script>' % (root, s)
         body = body.replace("<main>", '<main id="main">', 1)
         path = meta.get("path", "")
-        url = self.site["url"] + ("" if path in ("", "index.html") else path)
+        url = self.site["url"] + page_url(path)
         desc = html.escape(meta.get("description", ""), quote=True)
         ttl = html.escape(title, quote=True)
         social = (
-            '<meta name="theme-color" content="#090f1d">'
+            '<meta name="theme-color" content="%s">'
             '<link rel="canonical" href="%s">'
             '<meta property="og:site_name" content="%s"><meta property="og:type" content="website">'
             '<meta property="og:title" content="%s"><meta property="og:description" content="%s">'
             '<meta property="og:url" content="%s"><meta property="og:image" content="%simg/og.png">'
             '<meta name="twitter:card" content="summary_large_image">'
-            % (url, self.site["name"], ttl, desc, url, self.site["url"]))
+            % (self.site.get("theme_color", "#090f1d"), url, self.site["name"], ttl, desc, url, self.site["url"]))
         if meta.get("noindex"):
             social += '<meta name="robots" content="noindex">'
             self.noindex.add(path)
@@ -150,9 +175,6 @@ class Site:
     # ---- generated blocks ---------------------------------------------------
     def d1_blocks(self, root):
         d = self.d1
-        shots = "".join(
-            '<div class="shot"><figure><img src="%s%s" alt="%s"><figcaption>%s</figcaption></figure></div>'
-            % (root, s["img"], html.escape(s["alt"], quote=True), s["caption"]) for s in d["shots"])
         prog = ""
         lv1 = d.get("legend_v1", d["legend"])
         for c in d["categories"]:
@@ -195,7 +217,7 @@ class Site:
                        '<p class="track-count">%d of %d done &middot; <a href="%s"%s>%s</a></p>%s</div>'
                        % (t["id"], t["name"], pct, t["sub"], pct, html.escape(t["name"], quote=True), pct, pct,
                           done, len(items), href, ext, t["link"], body))
-        return {"d1_shots": shots, "d1_progress": prog, "d1_legend": legend, "d1_resources": res,
+        return {"d1_progress": prog, "d1_legend": legend, "d1_resources": res,
                 "d1_tracks": tracks, "d1_pct_os": str(pcts.get("os", 0)), "d1_pct_d1": str(pcts.get("d1", 0))}
 
     def fill(self, body, root):
@@ -234,6 +256,8 @@ def build(out_dir, status=None):
     written = []
 
     def write(rel, text):
+        if rel.endswith(".html"):
+            text = short_links(text)
         path = os.path.join(out_dir, rel)
         os.makedirs(os.path.dirname(path) or out_dir, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
@@ -267,7 +291,7 @@ def build(out_dir, status=None):
                                     main, root))
     # the files a crawler asks for
     base = s.site["url"]
-    urls = [base + ("" if r == "index.html" else r) for r in written if r not in s.noindex]
+    urls = [base + page_url(r) for r in written if r not in s.noindex]
     with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n'
                 % "".join("  <url><loc>%s</loc></url>\n" % u for u in sorted(urls)))
@@ -302,6 +326,9 @@ def check(out_dir, written):
             if os.path.isdir(full):
                 target = os.path.join(target, "index.html")
                 full = os.path.join(out_dir, target)
+            if not os.path.exists(full) and os.path.exists(full + ".html"):
+                target += ".html"                    # an extensionless page link, as GitHub Pages serves it
+                full += ".html"
             if not os.path.exists(full):
                 problems.append("%s: %s=%s does not exist" % (p, attr, url))
             elif frag and target in ids and frag not in ids[target]:

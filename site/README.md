@@ -17,12 +17,18 @@ A build fails on a broken link, a missing anchor, or a `{{placeholder}}` left un
 
 | To change | Edit |
 |---|---|
-| Wording on the home, Nova D1, simulator, contact or privacy page | `site/pages/<page>.html` (the front matter at the top sets the title, description and which nav item is lit) |
-| The Nova D1 build progress, the screens, the docs and tools list | `site/data/d1.json` |
+| Wording on the home, Nova D1, Nova D2, simulator, contact or privacy page | `site/pages/<page>.html` (the front matter at the top sets the title, description and which nav item is lit) |
+| The Nova D1 build progress, the docs and tools list | `site/data/d1.json` |
 | The nav, the footer, the one-line status bar | `site/data/site.json` |
 | A Nova D1 doc | `docs/<name>.md`; it is rendered to `docs/<name>.html` with a sidebar |
-| A Nova D1 screenshot | replace the file in `img/d1/` (rendered by the package repository's `mock_render.py`) |
+| A Nova D1 render | `img/d1/render/`: each render in AVIF, WebP and JPEG at a few widths, made from the case model's `preview/photo_*.png`. The numbered dots on the Nova D1 page and the round crops on the Nova D2 page are positions in the exploded render, as fractions of its width and height |
 | Look and feel | `ds/` (shared with rpc.novalabs.app, see `ds/README.md`) and `nova.css` |
+
+## Links
+
+Pages are linked without `.html` (`d1`, `docs/`, `docs/novad2`), because GitHub Pages serves `d1.html` at `/d1`.
+Sources may write `d1.html`; `build.py` shortens every local page link as it writes, and the canonical URLs and
+the sitemap use the short form too.
 
 ## Everyday jobs
 
@@ -38,6 +44,10 @@ is written `[text](other-doc.md)` and becomes the page link.
 
 **Show a notice on every page.** Set `status.text` in `site.json` (and optionally `link` and
 `link_text`; `tone` is `warn` or `ok`). Empty it to hide the bar.
+
+**The simulator is paused.** `d1-sim.html` is a short note and is not linked from the nav; `js/sim.js` and
+`sim/novad1-sim.wasm` stay in the repository. To bring it back, restore `scripts: js/sim.js` and the simulator
+markup in `site/pages/d1-sim.html` from git history, and put it back in the nav.
 
 **Update the simulator.** `sim/novad1-sim.wasm` is the Nova D1 package for RPCortex v2 compiled to
 WebAssembly. It does not follow the source on its own: after a change to `RPCortex-v2/os/apps/novad1`,

@@ -69,4 +69,5 @@ confirmed on the MicroPython build, which is the same hardware and the same scre
 
 The reference board is the Raspberry Pi Pico 2 W; the pin map, the parts and their prices are in
 [Wiring](novad1-wiring.md) and [Parts & prices](novad1-bom.md). The browser simulator is this C++
-build compiled to WebAssembly, so it draws the same screens the device does.
+build compiled to WebAssembly, so it draws the same screens the device does. It is offline for now
+while the Nova D1 & D2 software changes, and comes back once that settles.

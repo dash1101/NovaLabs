@@ -1,32 +1,96 @@
 ---
 title: Nova D1
-description: The Nova D1 is a build-it-yourself Raspberry Pi Pico 2 W multi-tool that runs RPCortex. Live build progress: OLED UI, LoRa messaging, NFC, GPS, sub-GHz, a phone web panel and more.
+description: The Nova D1 is a build-it-yourself pocket multi-tool on a Raspberry Pi Pico 2 W, made from off-the-shelf modules and delivered as an RPCortex package. Mostly finished, and a kit prototype.
 nav: d1
 path: d1.html
 ---
 <main>
-<section class="wrap hero" id="home">
+<section class="wrap lab-hero" id="home">
   <div>
     <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Nova D1</div>
     <h1>A multi-tool you build yourself.</h1>
-    <p class="lede">A Raspberry Pi Pico 2 W pocket multi-tool that runs <strong>RPCortex</strong>: a 128&times;64 OLED UI driven by a rotary + buttons, LoRa messaging, NFC, GPS, sub-GHz, infrared, WiFi/BLE, and a web control panel for your phone, all from off-the-shelf modules. This page tracks the build as it goes.</p>
+    <p class="lede">A pocket tool for sub-GHz radio, LoRa, NFC, infrared, Wi-Fi and Bluetooth, built around a Raspberry Pi Pico 2 W from modules anyone can buy. It runs <strong>RPCortex</strong>, and the Nova D1 itself is an RPCortex package.</p>
+    <div class="pills" style="margin-top:22px"><span class="pill ok"><i></i>Mostly finished</span><span class="pill idle"><i></i>Kit prototype</span><span class="pill idle"><i></i>Off-the-shelf modules</span></div>
     <div class="actions">
-      <a class="btn btn-primary" href="{{root}}d1-sim.html">Try the simulator</a>
-      <a class="btn btn-ghost" href="#interface">See the UI</a>
-      <a class="btn btn-ghost" href="#progress">Build progress &middot; {{d1_pct_d1}}%</a>
+      <a class="btn btn-primary" href="#progress">Build progress &middot; {{d1_pct_d1}}%</a>
+      <a class="btn btn-ghost" href="{{root}}d2.html">Meet the Nova D2</a>
     </div>
   </div>
-  <div class="device">
-    <div class="screen"><img src="{{root}}img/d1/home.png" alt="The Nova D1 home screen on its OLED"></div>
-    <div class="panel-row" aria-hidden="true"><div class="knob"></div><div class="keys"><span>BACK</span><span>SELECT</span><span>HOME</span></div></div>
-    <p class="caption">Rotary encoder and buttons, as on the device</p>
+  <figure class="render glass">
+    <picture>
+      <source type="image/avif" srcset="{{root}}img/d1/render/render-clear-800.avif 800w, {{root}}img/d1/render/render-clear-1280.avif 1280w" sizes="(max-width: 900px) 94vw, 600px">
+      <source type="image/webp" srcset="{{root}}img/d1/render/render-clear-800.webp 800w, {{root}}img/d1/render/render-clear-1280.webp 1280w" sizes="(max-width: 900px) 94vw, 600px">
+      <img src="{{root}}img/d1/render/render-clear-1280.jpg" width="1280" height="853" alt="The Nova D1 in a clear printed case, with the Wi-Fi screen lit and two antennas" fetchpriority="high" decoding="async">
+    </picture>
+    <figcaption>Nova D1 in a clear printed case &middot; concept render</figcaption>
+  </figure>
+</section>
+
+<section class="wrap sec" id="what">
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Where it stands</div><h2>Mostly finished, and staying a kit</h2>
+    <p>The Nova D1 is mostly finished. It remains a breadboard and kit prototype: every part is an off-the-shelf module, there is no custom circuit board, and you wire it up on a breadboard or inside a printed case of your own. Put RPCortex on a Pico 2 W, run <code>pkg install novad1</code>, and the Nova GUI comes up with its background services. Both the OS and the package update over Wi-Fi. From here on the D1&rsquo;s work is in the software; the hardware ideas it could not hold went into the <a href="{{root}}d2.html">Nova D2</a>.</p></div>
+  <div class="cap-grid">
+    <div class="cap"><span class="cap-glyph" aria-hidden="true">RF</span><div><strong>Sub-1&nbsp;GHz RF</strong><span class="d">Capture, save and replay with a CC1101</span></div></div>
+    <div class="cap"><span class="cap-glyph" aria-hidden="true">NFC</span><div><strong>NFC</strong><span class="d">Read, dump and save cards with a PN532</span></div></div>
+    <div class="cap"><span class="cap-glyph" aria-hidden="true">IR</span><div><strong>Infrared</strong><span class="d">Receive and send, towards a learning remote</span></div></div>
+    <div class="cap"><span class="cap-glyph" aria-hidden="true">GPS</span><div><strong>LoRa &amp; GPS</strong><span class="d">Long-range messages, position and wardriving</span></div></div>
+    <div class="cap"><span class="cap-glyph" aria-hidden="true">HID</span><div><strong>BadUSB / HID</strong><span class="d">Scripted keyboard payloads over USB</span></div></div>
+    <div class="cap"><span class="cap-glyph" aria-hidden="true">SD</span><div><strong>MicroSD</strong><span class="d">Captures, dumps, scripts and files</span></div></div>
+  </div>
+  <p class="progress-note">For research, for learning, and on gear you own. The parts start at about $20, and the <a href="{{root}}docs/novad1-bom.html">parts list</a> has every tier.</p>
+</section>
+
+<section class="wrap sec" id="inside">
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Inside</div><h2>Twelve parts you can buy</h2><p>The printed case is drawn around the real modules, each at the size its maker publishes. The optional GPS, sensor and vibration modules are left out of this build.</p></div>
+  <div class="inside">
+    <figure class="render glass" style="margin:0">
+      <div class="hotspots">
+        <picture>
+          <source type="image/avif" srcset="{{root}}img/d1/render/render-exploded-720.avif 720w, {{root}}img/d1/render/render-exploded-1200.avif 1200w, {{root}}img/d1/render/render-exploded-1600.avif 1600w" sizes="(max-width: 900px) 94vw, 540px">
+          <source type="image/webp" srcset="{{root}}img/d1/render/render-exploded-720.webp 720w, {{root}}img/d1/render/render-exploded-1200.webp 1200w, {{root}}img/d1/render/render-exploded-1600.webp 1600w" sizes="(max-width: 900px) 94vw, 540px">
+          <img src="{{root}}img/d1/render/render-exploded-1200.jpg" width="1200" height="1250" alt="The Nova D1 taken apart in layers: the lens, screen and knob on top, then the Pico 2 W, radios and NFC board on a printed deck, then the battery and the bottom of the case" loading="lazy" decoding="async">
+        </picture>
+        <span class="dot" style="--x:.4201;--y:.2749" aria-hidden="true">1</span>
+        <span class="dot" style="--x:.3760;--y:.4422" aria-hidden="true">2</span>
+        <span class="dot" style="--x:.5809;--y:.4958" aria-hidden="true">3</span>
+        <span class="dot" style="--x:.5023;--y:.4520" aria-hidden="true">4</span>
+        <span class="dot" style="--x:.3875;--y:.5880" aria-hidden="true">5</span>
+        <span class="dot" style="--x:.4345;--y:.3760" aria-hidden="true">6</span>
+        <span class="dot" style="--x:.5725;--y:.3066" aria-hidden="true">7</span>
+        <span class="dot" style="--x:.6694;--y:.3726" aria-hidden="true">8</span>
+        <span class="dot" style="--x:.4417;--y:.5400" aria-hidden="true">9</span>
+        <span class="dot" style="--x:.6035;--y:.5806" aria-hidden="true">10</span>
+        <span class="dot" style="--x:.5502;--y:.6764" aria-hidden="true">11</span>
+        <span class="dot" style="--x:.4929;--y:.5836" aria-hidden="true">12</span>
+      </div>
+      <figcaption>Concept render of the printed case &middot; parts at their datasheet sizes</figcaption>
+    </figure>
+    <ol class="partlist">
+      <li><b>2.42&Prime; OLED</b><span>SSD1309, 128&times;64, under a smoked acrylic lens</span></li>
+      <li><b>Raspberry Pi Pico 2 W</b><span>RP2350, two Cortex-M33 cores, Wi-Fi and Bluetooth</span></li>
+      <li><b>CC1101 radio</b><span>Sub-GHz at 433&nbsp;MHz, on an SMA antenna</span></li>
+      <li><b>SX1278 LoRa</b><span>Ai-Thinker Ra-02, 410 to 525&nbsp;MHz</span></li>
+      <li><b>PN532 NFC</b><span>13.56&nbsp;MHz, reads through the back of the case</span></li>
+      <li><b>IR LED and receiver</b><span>940&nbsp;nm out, 38&nbsp;kHz in</span></li>
+      <li><b>EC11 encoder</b><span>Turn to move, press to choose</span></li>
+      <li><b>Home and Back</b><span>6&nbsp;mm tact switches</span></li>
+      <li><b>microSD slot</b><span>Captures, dumps and files</span></li>
+      <li><b>TP4056 charger</b><span>USB-C at the right end</span></li>
+      <li><b>1000&nbsp;mAh LiPo</b><span>A 503450-size cell</span></li>
+      <li><b>Active buzzer</b><span>12&nbsp;mm, under the grille</span></li>
+    </ol>
   </div>
 </section>
 
-<section class="wrap sec" id="interface">
-  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Screens</div><h2>The interface</h2><p>{{d1.iface_intro}}</p></div>
-  <div class="shots">{{d1_shots}}</div>
-  <p class="progress-note"><a href="{{root}}d1-sim.html">▶ Open the live simulator</a></p>
+<section class="wrap sec" id="simulator">
+  <div class="paused glass">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="12" rx="2"/><line x1="9" y1="21" x2="15" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="10" y1="9" x2="10" y2="13"/><line x1="14" y1="9" x2="14" y2="13"/></svg>
+    <div>
+      <div class="kicker" style="margin-bottom:8px">Simulator</div>
+      <h3>The browser simulator is paused for now</h3>
+      <p>The simulator runs the real Nova D1 software, compiled to WebAssembly, right in the page. It is offline for a while because the Nova D1 &amp; D2 software is changing: the D2 uses a D-pad instead of a knob, and the screens have to work with both. It comes back once that settles.</p>
+    </div>
+  </div>
 </section>
 
 <section class="wrap sec" id="progress">

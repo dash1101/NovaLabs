@@ -1,89 +1,113 @@
-# Nova D2: concept
+# Nova D2
 
-**Status: in planning.** The Nova D2 is the next Nova device: a refined, better-built and more
-expensive design than the D1, and its hardware is being designed now. The D1 stays a DIY kit of
-off-the-shelf modules and gets software work only. Nothing on this page is a final spec: parts,
-prices, size and dates for the D2 are not decided.
+**Status: in development.** The schematic is done and checked, an independent review of it is
+under way, and the board layout is next, followed by the first prototype board. Nothing has been
+built or ordered yet. Parts, size and dates can still change; prices are not set.
 
-This doc collects the features deferred from D1 so D1 stays scoped. Nothing here is in D1's plan.
+The Nova D2 is the next Nova device: one purpose-built board in a proper case, with more radios
+and better power than the D1. The Nova D1 is mostly finished and stays a kit prototype of
+off-the-shelf modules, delivered as an RPCortex package; from here on it gets software work. The
+[Nova D2 page](https://novalabs.app/d2) walks through the D2 part by part.
 
-## Rationale
+## Why a second device
 
-D1 runs on an RP2350 (Pico 2 W); PIO is required for its RF/IR/LF timing. Two targeted
-features can't be met on that hardware or within its ~100 KB RAM: **WiFi packet capture**
-and **125 kHz LF emulation**. Rather than compromise D1, they define D2.
+The D1 runs on a Raspberry Pi Pico 2 W, and its PIO is what makes the RF, IR and LF timing work.
+Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi packet capture**,
+**5 GHz**, and **125 kHz emulation**. Rather than compromise the D1, they define the D2.
 
-## Architecture: two processors
-
-D1 uses one MCU for everything. D2 splits the work:
+## Two processors
 
 ```
-   RP2350 (brain)  ── UART / SPI ──  ESP32-C5 (radio co-processor)
-   UI · PIO · sub-GHz                dual-band WiFi + BT
-   IR · LF · LoRa/mesh               promiscuous / pcap
+   RP2350B (brain)  ── UART ──  ESP32-C5 (radio co-processor)
+   UI · PIO · sub-GHz           dual-band Wi-Fi
+   IR · 125 kHz · LoRa          scanning and .pcap capture
    apps · storage
 ```
 
-- **RP2350** keeps everything D1 does: PIO, UI, sub-GHz/IR/LF, LoRa mesh, apps.
-- **ESP32-C5** is a dedicated networking + sniffing radio: dual-band (2.4 + 5 GHz),
-  ESP-IDF promiscuous capture, streaming frames to the RP2350 or SD over UART/SPI. One
-  co-processor provides both pcap and dual-band, off the RP2350's heap.
+- **RP2350B** keeps everything the D1 does: PIO, the UI, sub-GHz, IR, 125 kHz, LoRa and the
+  apps. It has 16 MB of flash and 8 MB of PSRAM beside it, and an RM2 module for Wi-Fi and
+  Bluetooth (the same CYW43439 radio as the Pico 2 W, so RPCortex's network stack carries over).
+- **ESP32-C5** is a dedicated radio for looking at networks: dual-band (2.4 and 5 GHz) scanning
+  and promiscuous capture. Captures are written to its own flash or the SD card and copied off
+  afterwards. It has its own power switch, so software can turn it off and on quickly. The
+  `.pcap` writer (`novapcap`) already exists.
 
-Keeping PIO rules out returning D1/D2 to an ESP32-S3. ESP32 promiscuous capture is
-well-documented, so the C5 firmware is a contained C/C++ job.
+## What is on the board
 
-## Features
+- **Screen:** a 2.42" 128×64 monochrome OLED, as on the D1, used as a bare panel on a plug-in
+  connector so it can be replaced.
+- **Sub-GHz:** two CC1101 radios, one for 315/433 MHz and one for 868/915 MHz, each following
+  TI's reference design, joined to one antenna by an RF switch.
+- **LoRa:** an SX1276 on 433 and 868/915 MHz with its own antenna, so the mesh keeps listening
+  during sub-GHz work.
+- **NFC:** a PN532 on its own I2C bus.
+- **125 kHz read and emulate:** a front end modelled on the Flipper Zero's, with the RP2350's PIO
+  generating the carrier. Emulation works by load modulation: a transistor across the coil
+  switches its load in the card's bit pattern (EM4100 is Manchester, about 64 bits), so the reader
+  sees a tag. The coil tunes itself by sweeping the carrier. Read range has to be measured on a
+  built board.
+- **GPS:** a Quectel L86 module with its own patch antenna, with a power switch of its own.
+- **Infrared**, **iButton** contact pads, a vibration motor, a buzzer and a small RGB light.
+- **Power:** a larger cell than the D1's, USB-C charging that keeps working while the device is
+  off, a fuel gauge, and a power button that wakes it from sleep.
+- **Controls:** a D-pad with OK, Home and Back, in place of the D1's knob.
+- **Radio kill switch:** a slide switch cuts the power to every radio. Software gets a short
+  warning to shut each one down, the power goes either way, and software cannot turn the radios
+  back on while the switch is off. A light wired to the radio supply shows when they have power.
 
-- **WiFi pcap / Wireshark**: ESP32-C5 co-processor. The `.pcap` writer (`novapcap`)
-  already exists.
-- **Dual-band WiFi** (2.4 + 5 GHz): same co-processor.
-- **125 kHz LF RFID read and emulate**: a PIO coil front-end with the RAM and pins to
-  host it. (D1 offers optional LF read only.) *Emulate approach (to revisit):* PIO
-  generates the 125 kHz carrier; the coil couples to the reader's field, and emulation
-  works by **load modulation**: a FET across the coil switches the load in the card's
-  bit pattern (EM4100 = Manchester, ~64 bits) so the reader sees a tag. Read = envelope-
-  detect the returned modulation on the same coil. Reference: the Flipper's LF analog
-  front-end. Needs the coil + FET + detector tuned on real hardware.
-- **PSRAM / larger flash**: Pico Plus 2 W class; capture buffers, every module resident.
-- **Richer UI**: larger panel, more on-screen, more animation.
-- **Built on RPCortex v2.** v2 has no interpreter, so the custom firmware D2 once needed
-  (frozen modules, `@native`/`@viper`, a MicroPython fork, an architecture label on
-  packages) is not needed: Nova D2 is a native C++ package that runs from a flash slot, as
-  the D1 package does. D2 is a single known target, so the package can use PIO and both
-  cores directly.
-- **Both cores**: RPCortex v2 already schedules tasks on both RP2350 cores, so PIO and
-  radio work can live on core 1 while the UI owns core 0. The heavy sniffing is still
-  offloaded to the C5.
+## Software
 
-## Deferred from D1
+The D2 is built on RPCortex v2. v2 has no interpreter, so the custom firmware the D2 once needed
+(frozen modules, a MicroPython fork, an architecture label on packages) is not needed. The D2
+ships as an RPCortex image built for it, or as RPCortex plus a D2 package; the Nova D1 stays its
+own package. RPCortex already schedules tasks on both RP2350 cores, so PIO and radio work can live
+on one core while the UI owns the other.
 
-| Feature | D1 | D2 |
+The Nova screens are driven by the D1's knob today. On the D2, up and down take the place of
+turning, and left and right are new, so the screens will need to work with both.
+
+## Nova D1 & D2 compared
+
+| Feature | Nova D1 | Nova D2 |
 |---|---|---|
-| WiFi pcap / Wireshark | no | yes (ESP32-C5) |
-| Dual-band WiFi | no | yes |
-| LF RFID emulate | no | yes (PIO coil) |
-| LF RFID read | optional (RDM6300) | yes |
+| Build | Off-the-shelf modules | One purpose-built board |
+| Wi-Fi | 2.4 GHz | 2.4 GHz, plus 5 GHz on the ESP32-C5 |
+| Wi-Fi capture (.pcap) | no | yes |
+| Sub-GHz | one CC1101, 433 MHz | two CC1101s, 315 to 915 MHz |
+| 125 kHz | optional add-on, read only | read and emulate |
+| GPS | optional add-on | built in |
+| Memory | Pico 2 W | 8 MB PSRAM |
+| Radio kill switch | planned, in software | in hardware |
 | Both cores | yes (RPCortex v2) | yes |
-| PSRAM / richer UI | tight | yes |
 
-D1 keeps: sub-GHz, IR, NFC, LoRa mesh, GPS, BLE, the app system.
+Both keep sub-GHz, IR, NFC, LoRa, BLE and the app system.
 
-## Nova mesh standard (shared D1 ↔ D2)
+## Nova mesh standard (shared by the D1 & D2)
 
-Nova devices share a compact LoRa mesh (`novamesh`): addressed packets, TTL hop-limit,
-managed-flood relay, `(src,id)` dedup, with AES-128 payload encryption (`novacrypt`). Two
+Nova devices share a compact LoRa mesh (`novamesh`): addressed packets, a TTL hop limit,
+managed-flood relay and `(src,id)` dedup, with AES-128 payload encryption (`novacrypt`). Two
 explicit modes formalise it:
 
-- **Open broadcast**: unencrypted, plaintext to any nearby Nova device. (Works today as
-  the no-key path; needs to be an explicit choice.)
+- **Open broadcast**: unencrypted, plaintext to any nearby Nova device. (Works today as the no-key
+  path; needs to be an explicit choice.)
 - **Encrypted channels**: named channels with pre-shared keys, Meshtastic-style.
 
-True Meshtastic interop (real Meshtastic hardware) requires their LoRa PHY params, protobuf
-payloads, and AES-256-CTR channel PSKs: a D2-era stretch. The Nova
-standard is compatible in spirit, not on the wire.
+True Meshtastic interop (real Meshtastic hardware) requires their LoRa PHY parameters, protobuf
+payloads and AES-256-CTR channel keys: a stretch goal for later. The Nova standard is compatible in
+spirit, not on the wire.
 
-## Sequencing
+## Roadmap
 
-The D2 hardware is designed first. The software then follows the same order as these
-features: ESP32-C5 co-processor + capture firmware → the D2 package on RPCortex v2 → LF emulate
-→ richer UI. Each is a distinct phase. The D1 keeps getting software work alongside.
+1. Schematic, checked against the datasheets. **Done.**
+2. An independent review of the schematic. **In progress.**
+3. Board layout and routing. **Next.**
+4. The first prototype board, built and brought up on the bench.
+5. The ESP32-C5 capture firmware, then the D2 package on RPCortex v2, then 125 kHz emulation.
+
+The D1 keeps getting software work alongside.
+
+**Concept: a shared library.** A community repository of scripts and codes that a Nova device
+can browse and download from its own menus. Someone records the remote layout for their Samsung TV
+and uploads it, and anyone with the same TV picks it from a list. The same would work for sub-GHz
+codes for the CC1101, wardriving profiles, infrared sets and BadUSB scripts. This is an idea, not
+a plan with a date.

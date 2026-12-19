@@ -171,59 +171,7 @@
       "note": "USB HID (keyboard, BadUSB) is built into RPCortex v2 for the Pico's USB port and is host-tested; 125 kHz needs an LF module."
     }
   ],
-  "shots": [
-    {
-      "img": "img/d1/home_folders.png",
-      "alt": "Nova D1 home: category folders",
-      "caption": "Home: apps organised in folders"
-    },
-    {
-      "img": "img/d1/app_nfc.png",
-      "alt": "NFC app",
-      "caption": "NFC: scan &amp; save cards (Flipper .nfc)"
-    },
-    {
-      "img": "img/d1/app_subghz.png",
-      "alt": "Sub-GHz app",
-      "caption": "Sub-GHz: save &amp; replay codes (Flipper .sub)"
-    },
-    {
-      "img": "img/d1/app_ble.png",
-      "alt": "BLE app",
-      "caption": "BLE: scan &amp; ping nearby devices"
-    },
-    {
-      "img": "img/d1/app_msg.png",
-      "alt": "LoRa messages app",
-      "caption": "Messages: encrypted LoRa P2P"
-    },
-    {
-      "img": "img/d1/app_settings.png",
-      "alt": "Settings",
-      "caption": "Settings: grouped, on-device"
-    },
-    {
-      "img": "img/d1/app_led.png",
-      "alt": "LED control app",
-      "caption": "LED: live colour control"
-    },
-    {
-      "img": "img/d1/app_store.png",
-      "alt": "App Store",
-      "caption": "App Store: browse &amp; install apps"
-    },
-    {
-      "img": "img/d1/app_diag.png",
-      "alt": "Diagnostics",
-      "caption": "Diagnostics: module self-tests"
-    }
-  ],
   "resources": [
-    {
-      "title": "▶ Browser simulator",
-      "text": "The C++ build, running in your browser. No hardware needed.",
-      "href": "d1-sim.html"
-    },
     {
       "title": "Nova D1 on RPCortex v2",
       "text": "The C++ build: how it installs, how it runs, and what has run on a board.",
@@ -261,14 +209,13 @@
     },
     {
       "title": "Nova D2",
-      "text": "The next device, in planning: a refined, better-built Nova.",
+      "text": "The next device, in development: one purpose-built board with more radios. The schematic is done.",
       "href": "docs/novad2.html"
     }
   ],
-  "iface_intro": "The 128&times;64 OLED, driven by a rotary encoder and its buttons. These are real renders of the actual UI, and you can <a href=\"d1-sim.html\">drive it yourself in the browser</a>.",
   "built_on": "Built on <a href=\"https://rpc.novalabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>novad1</code> package · from about $20 in off-the-shelf modules, and up to about $75 with everything.",
   "runs_on": "Runs on <a href=\"https://rpc.novalabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · packages: <a href=\"https://github.com/dash1101/RPCortex-repo\" target=\"_blank\" rel=\"noopener\">RPCortex-repo</a>",
-  "resources_intro": "Everything Nova D1 in one place: the build guide, the Flipper compatibility map, the roadmap, and the design specs.",
+  "resources_intro": "Everything Nova D1 in one place: the build guides, the Flipper compatibility map, the parts list and the plans for the Nova D2.",
   "legend": {
     "done": "done",
     "hw": "done · board test next",
@@ -379,7 +326,7 @@
               "status": "done"
             },
             {
-              "text": "The browser simulator: the same C++, compiled to WebAssembly",
+              "text": "The browser simulator: the same C++, compiled to WebAssembly (offline for now while the software changes)",
               "status": "done"
             },
             {
@@ -412,7 +359,7 @@
           "name": "Still to do",
           "items": [
             {
-              "text": "Nova D1 work continues on RPCortex v2.1, after the stable v2.0; the D1 stays a kit of off-the-shelf modules, so from here on it is software work",
+              "text": "Nova D1 work continues on RPCortex v2.1, after the stable v2.0. The D1 is mostly finished and stays a kit of off-the-shelf modules, so from here on it is software work",
               "status": "next"
             },
             {
@@ -432,7 +379,7 @@
               "status": "next"
             },
             {
-              "text": "A livelier simulator: scans, files, settings and the clock",
+              "text": "The simulator back online, with scans, files, settings and the clock",
               "status": "next"
             },
             {

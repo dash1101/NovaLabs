@@ -11,8 +11,8 @@ It's **fully DIY**: every part is an off-the-shelf module, no custom PCB, no
 soldering iron strictly required if you use a breadboard. The software is free and
 source-available.
 
-**Try it before you buy anything:** the [browser simulator](https://novalabs.app/d1-sim)
-runs the real Nova D1 modules, in your browser.
+**Trying it before you buy anything:** the browser simulator runs the real Nova D1 software in
+a web page. It is offline for now while the Nova D1 & D2 software changes, and will be back.
 
 > **Prices below are indicative, gathered July 2026, in USD, before shipping and tax.**
 > The microcontroller and display prices are stable. The radio and sensor modules are
@@ -207,7 +207,7 @@ natural home if WiFi packet capture ever needs big buffers.
 | **RPCortex OS**: the operating system | Free, source-available | [rpc.novalabs.app](https://rpc.novalabs.app): flash it from your browser |
 | **Nova D1 package**: the multi-tool itself | Free | `pkg install NovaD1` on the device |
 | Apps, and the app store | Free | Built in |
-| **Browser simulator** | Free | [novalabs.app/d1-sim](https://novalabs.app/d1-sim) |
+| **Browser simulator** | Free | Offline for now; it comes back once the software settles |
 
 Install is two commands once RPCortex is on the board. Full walkthrough:
 [SETUP.md](https://github.com/dash1101/RPCortex-repo/blob/main/repo/packages/novad1/SETUP.md).

@@ -1,0 +1,241 @@
+---
+title: Nova D2
+description: The Nova D2, part by part: an RP2350B with PSRAM, a 2.42-inch OLED, Wi-Fi and Bluetooth, 5 GHz Wi-Fi, two sub-GHz radios, LoRa, NFC, 125 kHz, GPS, infrared, iButton and a hardware radio kill switch. In development; the schematic is done.
+nav: d2
+path: d2.html
+scripts: js/d2.js
+---
+<main>
+<section class="wrap d2-hero" id="home">
+  <div class="d2-hero-in">
+    <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Nova D1 &amp; D2</div>
+    <h1>Nova D2, part by part.</h1>
+    <p class="lede">The Nova D1 proved the idea with modules you can buy. The Nova D2 puts it, and everything the D1 could not hold, on one purpose-built board in a proper case. It is in development: the schematic is done, and nothing has been built yet.</p>
+    <div class="pills"><span class="pill ok"><i></i>Schematic done</span><span class="pill next"><i></i>Board layout next</span><span class="pill idle"><i></i>Nothing built yet</span></div>
+    <a class="scroll-cue" href="#tour">Scroll to take it apart <span aria-hidden="true">&darr;</span></a>
+  </div>
+</section>
+
+<section class="wrap tour" id="tour" aria-label="The Nova D2, part by part">
+  <div class="stage-wrap">
+    <figure class="stage glass" aria-hidden="true">
+      <svg class="d2svg" viewBox="0 0 1200 700" role="presentation" focusable="false">
+        <defs>
+          <pattern id="d2-cell" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0V14" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="1"/></pattern>
+          <linearGradient id="d2-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d0f14"/><stop offset="1" stop-color="#050608"/></linearGradient>
+          <linearGradient id="d2-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2027"/><stop offset="1" stop-color="#121418"/></linearGradient>
+        </defs>
+        <g class="cam">
+          <!-- antennas, behind the body -->
+          <g class="part radio" data-part="subghz"><rect class="ant" x="237" y="14" width="26" height="124" rx="13" transform="rotate(-9 250 138)"/><rect class="sma" x="230" y="128" width="40" height="26" rx="4"/></g>
+          <g class="part radio" data-part="lora"><rect class="ant" x="457" y="14" width="26" height="124" rx="13" transform="rotate(7 470 138)"/><rect class="sma" x="450" y="128" width="40" height="26" rx="4"/></g>
+          <!-- side controls and ports -->
+          <g class="part" data-part="kill"><rect class="slot" x="712" y="138" width="116" height="16" rx="8"/><rect class="knob" x="718" y="133" width="50" height="24" rx="7"/><text class="lbl" x="770" y="190" text-anchor="middle">RADIO KILL</text><text class="killstate on-txt" x="1000" y="98" text-anchor="middle">RADIOS ON</text><text class="killstate off-txt" x="1000" y="98" text-anchor="middle">RADIOS OFF</text></g>
+          <g class="part" data-part="controls"><rect class="side-btn" x="1156" y="250" width="12" height="64" rx="5"/></g>
+          <g class="part" data-part="power"><rect class="side-btn" x="30" y="370" width="14" height="60" rx="5"/></g>
+          <!-- the body -->
+          <rect class="shell" x="40" y="150" width="1120" height="500" rx="62"/>
+          <rect class="shell-grid" x="40" y="150" width="1120" height="500" rx="62" fill="url(#d2-cell)"/>
+
+          <!-- inside: shown in x-ray -->
+          <g class="internal">
+            <g class="part bat" data-part="power"><rect x="110" y="200" width="590" height="410" rx="22"/><path class="glyph" d="M392 392h36M410 374v36M470 392h22"/><text class="lbl" x="420" y="450" text-anchor="middle">BATTERY</text></g>
+            <g class="part" data-part="power"><rect class="chip" x="58" y="300" width="40" height="40" rx="5"/><rect class="chip" x="58" y="356" width="40" height="34" rx="5"/><rect class="chip" x="58" y="450" width="40" height="40" rx="5"/><text class="lbl" x="78" y="516" text-anchor="middle">POWER</text></g>
+            <g class="part radio" data-part="c5"><rect class="mod" x="100" y="190" width="150" height="112" rx="6"/><path class="meander" d="M110 202h20v14h20v-14h20v14h20v-14h20v14h20"/><rect class="chip" x="150" y="238" width="50" height="50" rx="4"/><text class="lbl" x="175" y="326" text-anchor="middle">ESP32-C5</text></g>
+            <g class="part radio" data-part="wifi"><rect class="mod" x="290" y="190" width="112" height="88" rx="6"/><path class="meander" d="M298 200h16v12h16v-12h16v12h16v-12h16v12h14"/><rect class="chip" x="322" y="226" width="44" height="40" rx="4"/><text class="lbl" x="346" y="300" text-anchor="middle">RM2</text></g>
+            <g class="part" data-part="brain"><rect class="chip big" x="480" y="300" width="104" height="104" rx="6"/><path class="pins" d="M492 300v-10M508 300v-10M524 300v-10M540 300v-10M556 300v-10M572 300v-10M492 404v10M508 404v10M524 404v10M540 404v10M556 404v10M572 404v10M480 312h-10M480 328h-10M480 344h-10M480 360h-10M480 376h-10M480 392h-10M584 312h10M584 328h10M584 344h10M584 360h10M584 376h10M584 392h10"/><rect class="chip" x="612" y="300" width="56" height="42" rx="4"/><rect class="chip" x="612" y="362" width="56" height="42" rx="4"/><text class="lbl" x="532" y="446" text-anchor="middle">RP2350B</text><text class="lbl" x="640" y="292" text-anchor="middle">FLASH</text><text class="lbl" x="640" y="428" text-anchor="middle">PSRAM</text></g>
+            <g class="part radio" data-part="subghz"><path class="trace" d="M250 154V290M237 330v-22h26v22M297 330v-22h-34"/><rect class="chip" x="236" y="282" width="28" height="22" rx="3"/><rect class="chip" x="212" y="330" width="48" height="48" rx="4"/><rect class="chip" x="276" y="330" width="48" height="48" rx="4"/><text class="lbl" x="268" y="404" text-anchor="middle">2 × CC1101</text></g>
+            <g class="part radio" data-part="lora"><path class="trace" d="M470 154V198"/><rect class="chip" x="438" y="198" width="64" height="64" rx="4"/><text class="lbl" x="470" y="286" text-anchor="middle">SX1276</text></g>
+            <g class="part radio" data-part="nfc"><rect class="coil" x="130" y="420" width="220" height="180" rx="28"/><rect class="coil" x="144" y="434" width="192" height="152" rx="22"/><rect class="coil" x="158" y="448" width="164" height="124" rx="16"/><rect class="chip" x="376" y="436" width="58" height="58" rx="4"/><text class="lbl" x="405" y="518" text-anchor="middle">PN532</text><text class="lbl" x="240" y="624" text-anchor="middle">NFC COIL</text></g>
+            <g class="part radio" data-part="lf"><circle class="coil" cx="540" cy="520" r="76"/><circle class="coil" cx="540" cy="520" r="62"/><circle class="coil" cx="540" cy="520" r="48"/><rect class="chip" x="640" y="452" width="44" height="44" rx="4"/><rect class="chip" x="640" y="512" width="44" height="30" rx="4"/><text class="lbl" x="540" y="526" text-anchor="middle">125 kHz</text></g>
+            <g class="part radio" data-part="ir"><circle class="chip" cx="1118" cy="378" r="14"/><rect class="chip" x="1102" y="404" width="30" height="28" rx="4"/><text class="lbl" x="1096" y="458" text-anchor="end">IR</text></g>
+            <g class="part" data-part="ibutton"><path class="trace" d="M590 612V560h64v52"/><text class="lbl" x="622" y="548" text-anchor="middle">1-WIRE</text></g>
+          </g>
+
+          <!-- the front -->
+          <g class="front">
+            <g class="part" data-part="screen">
+              <rect class="glass" x="90" y="196" width="624" height="386" rx="18" fill="url(#d2-glass)"/>
+              <g class="ui">
+                <text x="124" y="248">12:04</text>
+                <text x="680" y="248" text-anchor="end">87%</text>
+                <path d="M124 262h556"/>
+                <circle cx="402" cy="384" r="62"/>
+                <path d="M362 384c12-30 28-30 40 0s28 30 40 0"/>
+                <text class="big" x="402" y="502" text-anchor="middle">Sub-GHz</text>
+                <circle class="dot" cx="380" cy="540" r="5"/><circle class="dot on" cx="402" cy="540" r="5"/><circle class="dot" cx="424" cy="540" r="5"/>
+              </g>
+            </g>
+            <g class="part radio" data-part="gps"><rect class="mod" x="1000" y="186" width="124" height="124" rx="10"/><rect class="patch" x="1020" y="206" width="84" height="84" rx="6"/><circle class="feed" cx="1050" cy="236" r="5"/><text class="lbl" x="1062" y="334" text-anchor="middle">GPS</text></g>
+            <g class="part" data-part="controls">
+              <path class="dpad" d="M850 266h60a12 12 0 0 1 12 12v58h58a12 12 0 0 1 12 12v60a12 12 0 0 1-12 12h-58v58a12 12 0 0 1-12 12h-60a12 12 0 0 1-12-12v-58h-58a12 12 0 0 1-12-12v-60a12 12 0 0 1 12-12h58v-58a12 12 0 0 1 12-12z"/>
+              <circle class="ok" cx="880" cy="378" r="30"/>
+              <path class="arrow" d="M880 290l-12 16h24zM880 466l-12-16h24zM792 378l16-12v24zM968 378l-16-12v24z"/>
+              <circle class="key" cx="818" cy="566" r="32"/><path class="arrow-line" d="M806 570l12-12 12 12M810 566v14h16v-14"/>
+              <circle class="key" cx="942" cy="566" r="32"/><path class="arrow-line" d="M952 566h-20M940 556l-10 10 10 10"/>
+            </g>
+            <g class="part" data-part="kill"><circle class="led radio-led" cx="1060" cy="566" r="8"/><text class="tiny" x="1060" y="600" text-anchor="middle">RF</text></g>
+            <g class="part" data-part="controls"><circle class="led rgb" cx="1104" cy="566" r="8"/></g>
+            <g class="part" data-part="ir"><rect class="window" x="1148" y="356" width="16" height="88" rx="6"/></g>
+            <g class="part" data-part="ibutton"><rect class="pad" x="574" y="638" width="44" height="18" rx="6"/><rect class="pad" x="626" y="638" width="44" height="18" rx="6"/></g>
+            <g class="part" data-part="power"><rect class="window" x="34" y="380" width="10" height="40" rx="4"/></g>
+          </g>
+        </g>
+      </svg>
+      <figcaption><span class="stage-cap">The whole device</span><span class="stage-note">Illustration, not the board layout</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="chapters">
+    <article class="chapter" data-title="The whole device" data-focus="0 0 1200 700">
+      <div class="card glass reveal"><div class="tag">00 &middot; Overview</div><h2>One board, every radio</h2>
+        <p>The Nova D1 is a kit of modules wired together. The Nova D2 keeps what the D1 does and adds what it could not hold, on one board designed for it, with better power and a real case. Scroll on to take it apart, one part at a time.</p>
+        <p class="aside">The picture is an illustration. The board layout is the next step, so where each part sits is not final.</p></div>
+    </article>
+
+    <article class="chapter" data-title="01 · RP2350B and memory" data-parts="brain" data-xray data-focus="440 260 260 180">
+      <div class="card glass reveal"><div class="tag">01 &middot; Brain</div><h3>RP2350B, flash and PSRAM</h3>
+        <p>The same family of chip as the Pico 2 W in the Nova D1, in the larger package with 48 pins to give out: two Cortex-M33 cores at 150&nbsp;MHz and 520&nbsp;KB of RAM on the chip, with 16&nbsp;MB of flash and 8&nbsp;MB of PSRAM beside it. RPCortex already runs both cores, so radio work can live on one while the screen and menus own the other. Its PIO blocks take care of the timing-critical signals for sub-GHz, infrared and 125&nbsp;kHz.</p>
+        <div class="was"><span class="d1crop" style="--x:.3760;--y:.4422"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> a Raspberry Pi Pico 2 W: the same RP2350, on a module.</p></div></div>
+    </article>
+
+    <article class="chapter" data-title="02 · Screen" data-parts="screen" data-focus="70 180 670 420">
+      <div class="card glass reveal"><div class="tag">02 &middot; Screen</div><h3>2.42-inch OLED</h3>
+        <p>A 128 by 64 monochrome OLED, the size every Nova screen is drawn for, sharp and easy on the battery. The D2 uses the bare panel instead of a module, so the glass runs close to the edge of the case. It plugs into a connector rather than being soldered, so a cracked screen can be swapped, and a small converter on the board makes its drive voltage and switches it fully off when the screen sleeps.</p>
+        <div class="was"><span class="d1crop" style="--x:.4201;--y:.2749"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> the same size of screen, as a ready-made module.</p></div></div>
+    </article>
+
+    <article class="chapter" data-title="03 · Wi-Fi and Bluetooth" data-parts="wifi" data-xray data-focus="260 160 180 150">
+      <div class="card glass reveal"><div class="tag">03 &middot; Wireless</div><h3>Wi-Fi and Bluetooth</h3>
+        <p>An RM2 module carries the same CYW43439 radio the Pico 2 W has, so RPCortex&rsquo;s network stack works as it is: Wi-Fi, SSH, updates over the air, and Bluetooth LE and Classic.</p>
+        <div class="was"><span class="d1crop" style="--x:.3760;--y:.4422"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> the radio built into the Pico 2 W.</p></div></div>
+    </article>
+
+    <article class="chapter" data-title="04 · 5 GHz Wi-Fi" data-parts="c5" data-xray data-focus="70 160 220 170">
+      <div class="card glass reveal"><div class="tag">04 &middot; New on the D2</div><h3>5&nbsp;GHz Wi-Fi</h3>
+        <p>An ESP32-C5 sits beside the main chip as a radio co-processor, on both 2.4 and 5&nbsp;GHz. It is there for looking at networks: scanning both bands and capturing packets to a <code>.pcap</code> file you can open in Wireshark, kept on its own flash or the SD card and copied off afterwards. It has a power switch of its own, so software can turn it off and on in a moment.</p>
+        <p class="aside">The Nova D1 sees 2.4&nbsp;GHz only.</p></div>
+    </article>
+
+    <article class="chapter" data-title="05 · Sub-GHz" data-parts="subghz" data-xray data-focus="170 0 200 400">
+      <div class="card glass reveal"><div class="tag">05 &middot; Sub-GHz</div><h3>Two CC1101 radios</h3>
+        <p>One CC1101 is built for 315 and 433&nbsp;MHz and the other for 868 and 915&nbsp;MHz, each laid out after the chip maker&rsquo;s own reference design. A small RF switch joins them to one antenna. Between them they cover the common bands for remotes, sensors and doorbells.</p>
+        <div class="was"><span class="d1crop" style="--x:.5809;--y:.4958"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> one CC1101 module, at 433&nbsp;MHz.</p></div></div>
+    </article>
+
+    <article class="chapter" data-title="06 · LoRa" data-parts="lora" data-xray data-focus="390 0 160 300">
+      <div class="card glass reveal"><div class="tag">06 &middot; Long range</div><h3>LoRa</h3>
+        <p>An SX1276 for long-range messages, on 433 and 868/915&nbsp;MHz, with an antenna of its own. Because it does not share with the sub-GHz radios, the mesh keeps listening while you work on something else.</p>
+        <div class="was"><span class="d1crop" style="--x:.5023;--y:.4520"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> an SX1278 module at 433&nbsp;MHz.</p></div></div>
+    </article>
+
+    <article class="chapter" data-title="07 · NFC" data-parts="nfc" data-xray data-focus="100 400 360 230">
+      <div class="card glass reveal"><div class="tag">07 &middot; 13.56&nbsp;MHz</div><h3>NFC</h3>
+        <p>A PN532 for cards and tags, with its coil behind the back of the case. It has a bus to itself, so if its power is cut the screen and the rest of the board carry on.</p>
+        <div class="was"><span class="d1crop" style="--x:.4081;--y:.5682"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> a PN532 board that reads through the back.</p></div></div>
+    </article>
+
+    <article class="chapter" data-title="08 · 125 kHz" data-parts="lf" data-xray data-focus="440 420 270 220">
+      <div class="card glass reveal"><div class="tag">08 &middot; New on the D2</div><h3>125&nbsp;kHz</h3>
+        <p>A low-frequency front end for the older access fobs, able to read them and to emulate one. It is modelled on the Flipper Zero&rsquo;s, with the main chip&rsquo;s PIO making the carrier. The coil tunes itself: the software sweeps the frequency and keeps the best. How far it reads is one of the things only a built board can tell.</p>
+        <p class="aside">On the Nova D1, 125&nbsp;kHz needs an add-on module, and only reads.</p></div>
+    </article>
+
+    <article class="chapter" data-title="09 · GPS" data-parts="gps" data-focus="970 170 180 160">
+      <div class="card glass reveal"><div class="tag">09 &middot; Location</div><h3>GPS</h3>
+        <p>A Quectel L86 module with its own patch antenna, under a thin part of the front. It gives position, the time from the satellites, and the location for wardriving logs. It has a power switch of its own too, because a GPS has no good way to sit idle.</p>
+        <p class="aside">On the Nova D1, GPS is an optional add-on module.</p></div>
+    </article>
+
+    <article class="chapter" data-title="10 · Infrared" data-parts="ir" data-xray data-focus="1030 320 170 160">
+      <div class="card glass reveal"><div class="tag">10 &middot; Infrared</div><h3>IR LED and receiver</h3>
+        <p>At the end of the case, for learning remotes and playing them back.</p>
+        <div class="was"><span class="d1crop" style="--x:.4345;--y:.3760"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> the same pair, bent to fit the printed case.</p></div></div>
+    </article>
+
+    <article class="chapter" data-title="11 · iButton" data-parts="ibutton" data-xray data-focus="510 540 220 140">
+      <div class="card glass reveal"><div class="tag">11 &middot; New on the D2</div><h3>iButton</h3>
+        <p>Contact pads on the outside of the case for 1-Wire keys, the small metal buttons some doors, lockers and intercoms use.</p></div>
+    </article>
+
+    <article class="chapter" data-title="12 · Battery and charging" data-parts="power" data-xray data-focus="20 180 720 470">
+      <div class="card glass reveal"><div class="tag">12 &middot; Power</div><h3>Battery and charging</h3>
+        <p>A flat cell behind the board, larger than the D1&rsquo;s 1,000&nbsp;mAh. USB-C charging keeps working while the device is switched off, a fuel gauge reports what is left, and a buck-boost converter holds 3.3&nbsp;V steady as the cell runs down. A button on the side wakes it from sleep.</p>
+        <div class="was"><span class="d1crop" style="--x:.5502;--y:.6764"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> a 1,000&nbsp;mAh LiPo and a TP4056 charger board.</p></div></div>
+    </article>
+
+    <article class="chapter" data-title="13 · Radio kill switch" data-parts="kill" data-xray data-kill data-focus="0 0 1200 700">
+      <div class="card glass reveal"><div class="tag">13 &middot; New on the D2</div><h3>Radio kill switch</h3>
+        <p>A slide switch on the body cuts the power to every radio at once: Wi-Fi, Bluetooth, 5&nbsp;GHz, sub-GHz, LoRa, NFC, 125&nbsp;kHz, GPS and infrared. The software gets a short warning to shut each one down cleanly, but the power goes either way, even if the software has hung, and nothing in software can turn the radios back on while the switch is off.</p>
+        <p>A separate light is wired to the radio supply itself, so it is lit only while the radios really have power.</p>
+        <p class="aside">On the Nova D1 a kill switch is planned in software only.</p></div>
+    </article>
+
+    <article class="chapter" data-title="14 · D-pad and buttons" data-parts="controls" data-focus="750 240 440 400">
+      <div class="card glass reveal"><div class="tag">14 &middot; Controls</div><h3>D-pad and buttons</h3>
+        <p>A D-pad with OK in the centre, Home and Back below it, and a power button on the side. It replaces the D1&rsquo;s knob: the case is flatter without a shaft and cap, and left and right become new moves. A small vibration motor, a buzzer and a tiny RGB light give feedback.</p>
+        <div class="was"><span class="d1crop" style="--x:.5725;--y:.3066"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> a knob that turns and presses, with Home and Back beside it.</p></div></div>
+    </article>
+  </div>
+</section>
+
+<section class="wrap sec" id="compare">
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Side by side</div><h2>Nova D1 &amp; D2</h2><p>Both run RPCortex. The D1 stays the kit; the D2 is the purpose-built one.</p></div>
+  <div class="glass compare reveal">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th></th><th>Nova D1</th><th>Nova D2</th></tr></thead>
+      <tbody>
+        <tr><td>Status</td><td>Mostly finished, a kit prototype</td><td>In development: schematic done</td></tr>
+        <tr><td>Build</td><td>Off-the-shelf modules, on a breadboard or in a printed case</td><td>One purpose-built board in a proper case</td></tr>
+        <tr><td>Brain</td><td>Raspberry Pi Pico 2 W (RP2350)</td><td>RP2350B, 16&nbsp;MB flash, 8&nbsp;MB PSRAM</td></tr>
+        <tr><td>Wi-Fi</td><td>2.4&nbsp;GHz</td><td>2.4&nbsp;GHz, plus 5&nbsp;GHz on an ESP32-C5</td></tr>
+        <tr><td>Sub-GHz</td><td>One CC1101, 433&nbsp;MHz</td><td>Two CC1101s, 315 to 915&nbsp;MHz</td></tr>
+        <tr><td>LoRa</td><td>SX1278, 433&nbsp;MHz</td><td>SX1276, 433 and 868/915&nbsp;MHz</td></tr>
+        <tr><td>125&nbsp;kHz</td><td>Optional add-on, read only</td><td>Read and emulate</td></tr>
+        <tr><td>GPS</td><td>Optional add-on</td><td>Built in</td></tr>
+        <tr><td>iButton</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Controls</td><td>Knob, Home, Back</td><td>D-pad with OK, Home, Back</td></tr>
+        <tr><td>Radio kill switch</td><td>Planned, in software</td><td>In hardware</td></tr>
+        <tr><td>Software</td><td>The <code>novad1</code> RPCortex package</td><td>RPCortex, with a D2 package or a D2 image</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="wrap sec" id="roadmap">
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Roadmap</div><h2>Where the Nova D1 &amp; D2 go next</h2><p>Direction, not a promise, and no dates. The RPCortex side is on the <a href="https://rpc.novalabs.app/roadmap" target="_blank" rel="noopener">RPCortex roadmap</a>.</p></div>
+  <div class="road">
+    <div class="panel reveal"><div class="road-head"><h3>Nova D1</h3><span class="pill ok"><i></i>Mostly finished</span></div>
+      <div class="feat">Settled as a kit of off-the-shelf modules on a Pico 2 W <span class="badge b-done">done</span></div>
+      <div class="feat">Delivered as the <code>novad1</code> RPCortex package <span class="badge b-done">done</span></div>
+      <div class="feat">Software on RPCortex v2.1: infrared, Bluetooth, and the radios on a v2 board <span class="badge b-next">next</span></div>
+      <div class="feat">The browser simulator back online <span class="badge b-next">next</span></div>
+      <div class="feat">LoRa mesh messaging with encrypted channels <span class="badge b-late">later</span></div>
+    </div>
+    <div class="panel reveal"><div class="road-head"><h3>Nova D2</h3><span class="pill next"><i></i>In development</span></div>
+      <div class="feat">Requirements settled and parts chosen <span class="badge b-done">done</span></div>
+      <div class="feat">Schematic drawn and checked against the datasheets <span class="badge b-done">done</span></div>
+      <div class="feat">An independent review of the schematic <span class="badge b-done">done</span></div>
+      <div class="feat">Board layout and routing <span class="badge b-next">next</span></div>
+      <div class="feat">The first prototype board, built and brought up <span class="badge b-next">next</span></div>
+      <div class="feat">D2 software on RPCortex: the D-pad, the ESP32-C5 firmware, the kill switch <span class="badge b-late">later</span></div>
+    </div>
+  </div>
+  <div class="concept glass reveal">
+    <div><span class="pill"><i></i>Concept</span></div>
+    <div>
+      <h3>A shared library the device can pull from</h3>
+      <p>A community repository of scripts and codes that a Nova device can browse and download from its own menus. Someone records the remote layout for their Samsung TV and uploads it; anyone with the same TV picks it from a list. The same would work for sub-GHz codes for the CC1101, wardriving profiles, infrared sets, BadUSB scripts and more, all shared by people for their own gear.</p>
+      <p class="aside">This is an idea being thought through, not a plan with a date.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap sec" id="more">
+  <div class="links">
+    <a class="link-card" href="{{root}}d1.html"><h3>The Nova D1</h3><p>The kit as it stands: renders, parts and build progress.</p></a>
+    <a class="link-card" href="{{root}}docs/novad2.html"><h3>Nova D2 notes</h3><p>The longer write-up: the two-processor design and what moved over from the D1.</p></a>
+    <a class="link-card" href="{{root}}contact.html"><h3>Ideas welcome</h3><p>Suggestions, hardware mods and feature requests, by email or on Discord.</p></a>
+  </div>
+</section>
+</main>
