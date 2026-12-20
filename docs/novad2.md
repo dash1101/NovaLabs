@@ -2,7 +2,8 @@
 
 **Status: in development.** The schematic is done and checked, an independent review of it is
 under way, and the board layout is next, followed by the first prototype board. Nothing has been
-built or ordered yet. Parts, size and dates can still change; prices are not set.
+built or ordered yet. Parts, size and dates can still change. The target price is $169 for a first production run of
+500; it is an estimate, not a final price.
 
 The Nova D2 is the next Nova device: one purpose-built board in a proper case, with more radios
 and better power than the D1. The Nova D1 is mostly finished and stays a kit prototype of
