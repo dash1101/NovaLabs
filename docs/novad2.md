@@ -40,7 +40,7 @@ Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi pa
   TI's reference design, joined to one antenna by an RF switch.
 - **LoRa:** an SX1276 on 433 and 868/915 MHz with its own antenna, so the mesh keeps listening
   during sub-GHz work.
-- **NFC:** a PN532 on its own I2C bus.
+- **NFC:** an ST25R3916, the NFC chip the Flipper Zero uses: reads and emulates NFC-A, B, F and V cards and tags.
 - **125 kHz read and emulate:** a front end modelled on the Flipper Zero's, with the RP2350's PIO
   generating the carrier. Emulation works by load modulation: a transistor across the coil
   switches its load in the card's bit pattern (EM4100 is Manchester, about 64 bits), so the reader
@@ -48,6 +48,7 @@ Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi pa
   built board.
 - **GPS:** a Quectel L86 module with its own patch antenna, with a power switch of its own.
 - **Infrared**, **iButton** contact pads, a vibration motor, a buzzer and a small RGB light.
+- **Audio (planned):** a small speaker and microphone for push-to-talk voice.
 - **Power:** a larger cell than the D1's, USB-C charging that keeps working while the device is
   off, a fuel gauge, and a power button that wakes it from sleep.
 - **Controls:** a D-pad with OK, Home and Back, in place of the D1's knob.

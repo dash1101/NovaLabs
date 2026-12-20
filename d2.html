@@ -73,9 +73,9 @@
           <div class="was"><span class="d1crop" style="--x:.5023;--y:.4520"><img src="./img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> an SX1278 module at 433&nbsp;MHz.</p></div></div>
       </article>
 
-      <article class="chapter" id="part-07" data-i="07" data-title="NFC" data-parts="nfc" data-s="nfc" data-call="PN532 NFC reader" data-xray>
+      <article class="chapter" id="part-07" data-i="07" data-title="NFC" data-parts="nfc" data-s="nfc" data-call="ST25R3916 NFC" data-xray>
         <div class="card glass reveal"><div class="tag">07 &middot; 13.56&nbsp;MHz</div><h3>NFC</h3>
-          <p>A PN532 for cards and tags, with its coil drawn into the board behind the back of the case. It has a bus to itself, so if its power is cut the screen and the rest of the board carry on.</p>
+          <p>An ST25R3916, the same NFC chip as the Flipper Zero, reads and emulates cards and tags, ISO&nbsp;15693 ones included, with its antenna inside the back of the case.</p>
           <div class="was"><span class="d1crop" style="--x:.4081;--y:.5682"><img src="./img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> a PN532 board that reads through the back.</p></div></div>
       </article>
 
@@ -166,7 +166,9 @@
         <tr><td>125&nbsp;kHz</td><td>Optional add-on, read only</td><td>Read and emulate</td></tr>
         <tr><td>GPS</td><td>Optional add-on</td><td>Built in</td></tr>
         <tr><td>iButton</td><td>No</td><td>Yes</td></tr>
+        <tr><td>NFC</td><td>PN532</td><td>ST25R3916, read and emulate</td></tr>
         <tr><td>Controls</td><td>Knob, Home, Back</td><td>D-pad with OK, Home, Back</td></tr>
+        <tr><td>Audio</td><td>Buzzer</td><td>Planned: speaker and microphone for push-to-talk voice</td></tr>
         <tr><td>Radio kill switch</td><td>Planned, in software</td><td>In hardware</td></tr>
         <tr><td>Software</td><td>The <code>novad1</code> RPCortex package</td><td>RPCortex, with a D2 package or a D2 image</td></tr>
       </tbody>
