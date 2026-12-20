@@ -6,12 +6,17 @@
 
 nd_art.py draws the D2 and its RPCortex screens for every picture of the device: the promo set,
 the D2 page on rpc.novalabs.app and this one. Nothing here redraws the device. This script only
-picks screens, adds three screens nd_art does not have (125 kHz, iButton, and a 2.4 GHz Wi-Fi
-page for the RM2, built from its own helpers), and fills three marked blocks in the page:
+picks screens, adds the screens nd_art does not have (125 kHz, iButton, a 2.4 GHz Wi-Fi page for
+the RM2, Flipper files, packages, push-to-talk and the companion link, all built from its own
+helpers), and fills these marked blocks in the page:
 
-  <!-- d2-hero -->    the opening picture: the device, its screen cycling through a few apps
-  <!-- d2-stage -->   the tour's drawing: every screen, the parts inside, the classes js/d2.js moves
-  <!-- d2-icons -->   the app icons on the summary tiles
+  <!-- d2-hero -->       the opening picture: the device, its screen cycling through a few apps
+  <!-- d2-stage -->      the tour's drawing: every screen, the parts inside, the classes js/d2.js moves
+  <!-- d2-companion -->  the companion app: the device beside a phone, joined by a locked link
+  <!-- d2-ico-NN -->     the app icons on the summary tiles
+
+With --site, the companion picture also goes into rpc.novalabs.app's D2 page
+(site/pages/nova-d2.html in that repository, between <!-- nd-companion --> markers).
 
 The hero and the stage are two inline SVGs in one document, so the hero's gradient and clip ids
 are renamed (nd- to ndh-); otherwise both would point at the stage's copies.
@@ -57,7 +62,25 @@ EXTRA_GLYPHS = {
             '<circle cx="8" cy="10" r="1.3" fill="#fff" stroke="none"/><circle cx="12" cy="10" r="1.3" fill="#fff" stroke="none"/>'
             '<circle cx="16" cy="10" r="1.3" fill="#fff" stroke="none"/>',
     "mic": '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4M8.5 21.5h7"/>',
+    "lock": '<rect x="5" y="10.5" width="14" height="10.5" rx="2.2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>'
+            '<circle cx="12" cy="15.6" r="1.4" fill="#fff" stroke="none"/>',
+    "down": '<path d="M12 3.5v12M6.5 10.5L12 16l5.5-5.5M5 20.5h14"/>',
+    "up": '<path d="M12 16.5v-12M6.5 9.5L12 4l5.5 5.5M5 20.5h14"/>',
+    "usb": '<rect x="3" y="7" width="18" height="10" rx="2.2"/><path d="M7 10.5h2M11 10.5h2M15 10.5h2M8 14h8"/>',
+    "search": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L21 21"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2"/>',
+    "chart": '<path d="M3.5 20.5h17M7 17v-5M12 17V6.5M17 17v-8"/>',
 }
+
+# the files on the Flipper files screen: name, kind, app colour, glyph (the kinds the D2 aims to open)
+FLIPPER_FILES = [("garage-door.sub", "Sub-GHz", "violet", "subghz"), ("living-room-tv.ir", "Infrared", "amber", "ir"),
+                 ("office-badge.nfc", "NFC", "magenta", "nfc"), ("hello-world.txt", "BadUSB", "blue", "usb")]
+
+# the App store screen: real packages from the RPCortex package repository (RPCortex-repo/repo/index.json)
+PACKAGES = [("PicoFetch", "System info at a glance", "slate", "system", "Installed", "#3ddc97"),
+            ("WebSearch", "Answers from the shell", "cyan", "search", "Install", "#5b9bff"),
+            ("NTP", "Network time sync", "green", "clock", "Update", "#fcc44a"),
+            ("SysMon", "Live system monitor", "violet", "chart", "Installed", "#3ddc97")]
 
 
 def load_art(path):
@@ -115,7 +138,153 @@ def extra_screens(A):
         # the RM2 is 2.4 GHz only; nd_art's Wi-Fi scan lists 5 GHz networks, which only the C5 sees
         return A.bg() + A.statusbar("Wireless") + A.ring(A.WIRELESS, 0, "Wi-Fi", "2.4 GHz · Wi-Fi and Bluetooth")
 
-    return {"lf": scr_lf, "ibutton": scr_ibutton, "wifi24": scr_wifi24}
+    def label(s):
+        return t(14, 41, s, 8.5, MONO, 600, "#7d8aa6", ls=1)
+
+    def scr_files():
+        # Flipper Zero files on the SD card, laid out like the Wi-Fi scan list
+        o = [A.bg(), A.statusbar("Files"), label("SD CARD · FLIPPER FILES")]
+        for i, (name, kind, colour, g) in enumerate(FLIPPER_FILES):
+            y = 48 + i * 36
+            cur = i == 0
+            o.append('<rect x="10" y="%g" width="300" height="31" rx="7" fill="%s" stroke="%s"/>'
+                     % (y, "#16233d" if cur else "#121826", "#2f5fae" if cur else "#1f2940"))
+            o.append(A.tile(29, y + 15.5, 21, colour, g))
+            o.append(t(48, y + 20, name, 12, BODY, 600, "#eef2fa"))
+            o.append(A.chip(306 - 64, y + 8, kind, A.COLOURS[colour][0], 64))
+        o.append(t(16, 216, "OK  open", 9.5, MONO, 600, "#8d9ab3")
+                 + t(304, 216, "4 files", 9.5, MONO, 600, "#8d9ab3", "end"))
+        return "".join(o)
+
+    def scr_store():
+        o = [A.bg(), A.statusbar("Packages"), label("PACKAGE REPOSITORY")]
+        for i, (name, desc, colour, g, state, col) in enumerate(PACKAGES):
+            y = 48 + i * 43
+            o.append(A.card_row(y, 38))
+            o.append(A.tile(32, y + 19, 26, colour, g))
+            o.append(t(54, y + 17, name, 12, BODY, 600, "#eef2fa") + t(54, y + 30, desc, 8.5, MONO, 500, "#8d9ab3"))
+            o.append(A.chip(300 - 70, y + 11.5, state, col, 70, state != "Installed"))
+        o.append(t(160, 228, "On the device, or from RPCortex Studio", 9.5, MONO, 500, "#8d9ab3", "middle"))
+        return "".join(o)
+
+    def scr_ptt():
+        o = [A.bg(), A.statusbar("Voice"), label("PUSH-TO-TALK · BASE CAMP"),
+             '<circle cx="160" cy="112" r="66" fill="none" stroke="#ff7d93" stroke-opacity=".14" stroke-width="2"/>',
+             '<circle cx="160" cy="112" r="56" fill="none" stroke="#ff7d93" stroke-opacity=".28" stroke-width="2"/>',
+             '<circle cx="160" cy="112" r="44" fill="url(#nd-g-rose)"/>',
+             '<circle cx="160" cy="112" r="43.4" fill="none" stroke="#fff" stroke-opacity=".22"/>',
+             A.glyph("mic", 138, 90, 44, "#fff", 2)]
+        lv = [6, 12, 20, 14, 26, 18, 10]
+        for i, h in enumerate(lv):
+            for side in (-1, 1):
+                x = 160 + side * (80 + i * 9) - 2
+                o.append('<rect x="%g" y="%g" width="4" height="%g" rx="2" fill="#ff7d93" fill-opacity="%g"/>'
+                         % (x, 112 - h / 2.0, h, .9 - i * .1))
+        o.append(t(160, 200, "Talking", 19, A.DISPLAY, 700, "#ff8fa0", "middle"))
+        o.append(t(160, 220, "Hold OK to talk, let go to listen", 9.5, MONO, 500, "#8d9ab3", "middle"))
+        return "".join(o)
+
+    def scr_link():
+        # the device side of the companion app: paired, sending a capture to the phone
+        o = [A.bg(), A.statusbar("Companion"),
+             '<rect x="22" y="44" width="122" height="78" rx="10" fill="url(#nd-g-blue)"/>',
+             '<rect x="22.6" y="44.6" width="120.8" height="76.8" rx="9.4" fill="none" stroke="#fff" stroke-opacity=".25"/>',
+             A.glyph("bt", 36, 58, 46, "#fff", 2.2), A.glyph("lock", 96, 70, 34, "#fff", 2.2),
+             '<circle cx="168" cy="54" r="4" fill="#3ddc97"/>', t(178, 58, "Phone paired", 11.5, BODY, 600, "#3ddc97"),
+             t(162, 80, "LINK", 8, MONO, 600, "#7d8aa6", ls=1), t(162, 94, "Bluetooth, encrypted", 11, MONO, 600, "#e8edf7"),
+             t(162, 112, "TO PHONE", 8, MONO, 600, "#7d8aa6", ls=1), t(162, 126, "capture-07.pcap", 11, MONO, 600, "#e8edf7"),
+             '<rect x="22" y="146" width="276" height="6" rx="3" fill="#1e2638"/>',
+             '<rect x="22" y="146" width="171" height="6" rx="3" fill="#5b9bff"/>',
+             t(22, 170, "62%", 10, MONO, 600, "#5b9bff") + t(298, 170, "1.4 of 2.3 MB", 10, MONO, 600, "#8d9ab3", "end"),
+             t(160, 204, "Messages and files sync both ways", 9.5, MONO, 500, "#8d9ab3", "middle")]
+        return "".join(o)
+
+    return {"lf": scr_lf, "ibutton": scr_ibutton, "wifi24": scr_wifi24, "files": scr_files, "store": scr_store,
+            "ptt": scr_ptt, "link": scr_link}
+
+
+def phone_app(A):
+    """The companion app on a phone, 240 x 480, in the same parts and colours as the D2's screens."""
+    t, MONO, BODY, DISPLAY = A.t, A.MONO, A.BODY, A.DISPLAY
+
+    def head(y, s):
+        return t(14, y, s, 8, MONO, 600, "#7d8aa6", ls=1)
+
+    o = ['<rect width="240" height="480" fill="url(#nd-scr-glow)"/>',
+         '<rect width="240" height="22" fill="#0e121a"/><path d="M0 22.5h240" stroke="#212a3d"/>',
+         t(14, 15.5, "12:04", 10.5, MONO, 500, "#c3cde0"),
+         '<rect x="204" y="7" width="22" height="10" rx="2.4" fill="none" stroke="#9fb0cc" stroke-width="1.3"/>'
+         '<rect x="206" y="9" width="15.5" height="6" rx="1.2" fill="#3ddc97"/>',
+         t(14, 48, "Nova D2", 18, DISPLAY, 700, "#ffffff", ls=-0.3),
+         '<circle cx="168" cy="43" r="3.5" fill="#3ddc97"/>', t(176, 46.5, "Paired", 10.5, BODY, 600, "#3ddc97"),
+         A.glyph("lock", 13, 56, 11, "#5b9bff", 2.4), t(28, 65, "ENCRYPTED BLUETOOTH LINK", 7.5, MONO, 600, "#5b9bff", ls=.8),
+         # LoRa messages: read and send
+         head(92, "LORA MESSAGES")]
+    for mine, who, text, y in [(False, "node-3", "Anyone near the bridge?", 100), (True, "me", "On my way.", 140)]:
+        w = len(text) * 6.2 + 22
+        x = 228 - w if mine else 12
+        o.append('<rect x="%g" y="%g" width="%g" height="34" rx="9" fill="%s" stroke="%s"/>'
+                 % (x, y, w, "#123b3a" if mine else "#141b2a", "#1f6f68" if mine else "#222c44"))
+        o.append(t(x + 10, y + 13, who, 8, MONO, 600, "#2dd4bf" if mine else "#8d9ab3"))
+        o.append(t(x + 10, y + 27, text, 11, BODY, 500, "#eef2fa"))
+    o.append('<rect x="12" y="182" width="216" height="26" rx="13" fill="#0e131d" stroke="#222c44"/>'
+             + t(24, 199, "Write a message", 10, BODY, 500, "#5d6a85") + A.tile(214, 195, 18, "teal", "lora"))
+    # files and scripts, both ways
+    o.append(head(232, "FILES AND SCRIPTS"))
+    for i, (name, colour, g, d) in enumerate([("garage-door.sub", "violet", "subghz", "down"),
+                                               ("tv-remote.ir", "amber", "ir", "up"),
+                                               ("hello-world.txt", "blue", "usb", "up")]):
+        y = 240 + i * 32
+        o.append('<rect x="12" y="%g" width="216" height="27" rx="7" fill="#121826" stroke="#1f2940"/>' % y)
+        o.append(A.tile(26, y + 13.5, 17, colour, g))
+        o.append(t(42, y + 17.5, name, 10.5, BODY, 600, "#eef2fa"))
+        o.append(A.glyph(d, 206, y + 6.5, 14, "#3ddc97" if d == "down" else "#5b9bff", 2.4))
+    # captures forwarded from the device
+    o.append(head(358, "FROM THE DEVICE"))
+    for i, (name, sub, colour, g) in enumerate([("capture-07.pcap", "5 GHz · 12,480 packets", "cyan", "wifi"),
+                                                 ("433.92 MHz", "Sub-GHz · 2.1 s raw", "violet", "subghz")]):
+        y = 366 + i * 42
+        o.append('<rect x="12" y="%g" width="216" height="36" rx="8" fill="#121826" stroke="#1f2940"/>' % y)
+        o.append(A.tile(29, y + 18, 22, colour, g))
+        o.append(t(48, y + 15, name, 10.5, BODY, 600, "#eef2fa") + t(48, y + 28, sub, 7.5, MONO, 500, "#8d9ab3"))
+        o.append(A.chip(222 - 50, y + 10.5, "Open", "#5b9bff", 44))
+    o.append('<rect x="90" y="466" width="60" height="4" rx="2" fill="#34405a"/>')
+    return "".join(o)
+
+
+def companion(A):
+    """The D2 beside a phone, joined by a dashed, locked Bluetooth link. Units are the device's
+    millimetres; the device is drawn at 0.62 and the phone is not to scale."""
+    k = .62
+    dev = A.device("link")
+    px, py, pw, ph = 112.0, 4.0, 58.0, 108.0       # the phone's body
+    sx, sy, sw = px + 3.5, py + 6.5, pw - 7.0      # its screen, 240 x 480 pixels
+    s = sw / 240.0
+    lx0, ly0, lx1, ly1 = 76.5, 66.0, px - 1.5, 56.0
+    mx, my = (lx0 + lx1) / 2.0, (ly0 + ly1) / 2.0 - 4
+    svg = ('<svg class="nd-svg nd-scene" viewBox="0 0 172 116" role="img" aria-label="Concept art of the companion app: '
+           'the Nova D2 beside a phone, joined by an encrypted Bluetooth link. The phone shows LoRa messages, files and '
+           'scripts going both ways, and captures sent from the device" focusable="false">' + A.defs()
+           + '<clipPath id="nd-phone"><rect width="240" height="480" rx="14"/></clipPath>'
+           + '<g transform="translate(4 26) scale(%g)">%s</g>' % (k, dev)
+           # the link
+           + '<path d="M%g %g Q%g %g %g %g" fill="none" stroke="#5b9bff" stroke-width=".7" stroke-dasharray="1.6 1.4" '
+             'stroke-linecap="round" opacity=".85"/>' % (lx0, ly0, mx, my - 6, lx1, ly1)
+           + '<circle cx="%g" cy="%g" r="5.2" fill="#0e121a" stroke="#5b9bff" stroke-width=".5"/>' % (mx, my)
+           + A.glyph("lock", mx - 3.2, my - 3.4, 6.4, "#5b9bff", 2.4)
+           + A.t(mx, my + 10, "ENCRYPTED", 2.4, A.MONO, 700, "#8fb4ff", "middle", .3)
+           # the phone, in the device's own materials
+           + '<rect x="%g" y="%g" width="%g" height="%g" rx="8" fill="#0b0c0f" transform="translate(0 1.4)" opacity=".55"/>'
+             % (px, py, pw, ph)
+           + '<rect x="%g" y="%g" width="%g" height="%g" rx="8" fill="url(#nd-case)" stroke="#40444f" stroke-width=".35"/>'
+             % (px, py, pw, ph)
+           + '<rect x="%g" y="%g" width="%g" height="%g" rx="2.6" fill="#040507"/>' % (sx - .5, sy - .5, sw + 1, 480 * s + 1)
+           + '<g transform="translate(%g %g) scale(%g)"><g clip-path="url(#nd-phone)">%s</g></g>' % (sx, sy, s, phone_app(A))
+           + '<rect x="%g" y="%g" width="%g" height="%g" rx="2.6" fill="url(#nd-sheen)" pointer-events="none"/>'
+             % (sx, sy, sw, 480 * s)
+           + '<rect x="%g" y="%g" width="10" height="1.4" rx=".7" fill="#0b0c0f"/>' % (px + pw / 2 - 5, py + 2.4)
+           + "</svg>")
+    return prefix_ids(svg, "nd-", "ndc-")
 
 
 def prefix_ids(svg, old="nd-", new="ndh-"):
@@ -155,10 +324,10 @@ def icon(A, n, colour, name):
             '</defs>%s</svg>' % (gid, a, b, A.tile(20, 20, 38, colour, name).replace("url(#nd-g-%s)" % colour, "url(#%s)" % gid)))
 
 
-def inject(text, marker, content):
+def inject(text, marker, content, page=PAGE):
     a, b = "<!-- %s -->" % marker, "<!-- /%s -->" % marker
     if a not in text or b not in text:
-        raise SystemExit("%s: markers %s ... %s not found" % (PAGE, a, b))
+        raise SystemExit("%s: markers %s ... %s not found" % (page, a, b))
     return re.sub(re.escape(a) + ".*?" + re.escape(b), lambda m: a + content + b, text, flags=re.S)
 
 
@@ -166,6 +335,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--art", default=os.path.join(ROOT, "..", "hardware", "nova-d2", "promo"),
                     help="the folder holding nd_art.py (default: ../hardware/nova-d2/promo beside this repository)")
+    ap.add_argument("--site", nargs="?", const=os.path.join(ROOT, "..", "RPCortex-site"), default=None,
+                    help="also write the companion picture into the rpc.novalabs.app repository "
+                         "(default with no value: ../RPCortex-site beside this repository)")
     a = ap.parse_args()
     A = load_art(a.art)
     A.GLYPHS.update(EXTRA_GLYPHS)          # in this process only; nd_art.py is not touched
@@ -175,12 +347,23 @@ def main():
         text = f.read()
     new = inject(text, "d2-hero", hero(A))
     new = inject(new, "d2-stage", stage(A))
+    comp = companion(A)
+    new = inject(new, "d2-companion", comp)
     for n, colour, name in TILES:
         new = inject(new, "d2-ico-%s" % n, icon(A, n, colour, name))
     if new != text:
         with open(PAGE, "w", encoding="utf-8") as f:
             f.write(new)
     print("d2.html", "updated" if new != text else "unchanged")
+    if a.site:
+        sp = os.path.join(a.site, "site", "pages", "nova-d2.html")
+        with open(sp, encoding="utf-8") as f:
+            st = f.read()
+        sn = inject(st, "nd-companion", comp, sp)
+        if sn != st:
+            with open(sp, "w", encoding="utf-8") as f:
+                f.write(sn)
+        print("nova-d2.html", "updated" if sn != st else "unchanged")
 
 
 if __name__ == "__main__":

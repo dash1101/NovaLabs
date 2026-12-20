@@ -360,3 +360,10 @@ html.reveal-js .reveal.in { opacity: 1; transform: none; }
   .compare .tbl th, .compare .tbl td { padding-right: 10px; overflow-wrap: anywhere; }
 }
 @media (max-width: 520px) { .hotspots .dot { width: 20px; height: 20px; font-size: 10px; box-shadow: 0 0 0 3px rgba(91,155,255,.22), 0 3px 8px rgba(0,0,0,.5); } }
+
+/* the companion app figure inside its tour card, framed like the stage */
+.d2-fig { margin: 4px 0 0; padding: 10px 10px 6px; border-radius: 16px; background: rgba(255,255,255,.025); border: 1px solid var(--glass-line); }
+.d2-fig-box { border-radius: 12px; overflow: hidden; background: radial-gradient(110% 80% at 45% 62%, rgba(91,155,255,.10), transparent 70%); }
+.d2-fig-box .nd-svg { display: block; width: 100%; height: auto; }
+.d2-fig figcaption { font: 500 12px/1.4 var(--mono); color: var(--faint); padding: 8px 2px 2px; }
+.tm-note p { font: 400 12px/1.6 var(--mono); color: var(--faint); margin: 0; padding-bottom: 8px; }

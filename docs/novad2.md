@@ -1,6 +1,6 @@
 # Nova D2
 
-**Status: in development.** The schematic is done and checked against the datasheets, and an
+**Status: in development: board design.** The schematic is done and checked against the datasheets, and an
 independent review of it is finished with its fixes applied. The NFC chip is now the ST25R3916,
 the same one the Flipper Zero uses. Board layout and routing are in progress. No prototype has
 been built or ordered yet, and parts, size and dates can still change. The target price is $159 for
@@ -144,3 +144,7 @@ can browse and download from its own menus. Someone records the remote layout fo
 and uploads it, and anyone with the same TV picks it from a list. The same would work for sub-GHz
 codes for the CC1101, wardriving profiles, infrared sets and BadUSB scripts. This is an idea, not
 a plan with a date.
+
+---
+
+Flipper Zero is a trademark of Flipper Devices Inc. Nova is not affiliated with or endorsed by Flipper Devices.

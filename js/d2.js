@@ -3,6 +3,7 @@
    few apps. The tour: as each chapter reaches the reading line, the drawing lights that chapter's
    parts, a callout moves to them, and the screen crossfades to the matching app.
    The drawing is concept art from nd_art.py, written in by site/d2_art.py.
+   Replay puts the drawing together again and reruns the chapter on screen, without scrolling.
    With reduced motion nothing moves or cycles; the highlights and screens still change. */
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -174,9 +175,20 @@
     railNav.classList.toggle('show', e[0].isIntersecting);
   }, { rootMargin: '-40% 0px -40% 0px' }).observe(tour);
 
-  var replay = stage.querySelector('.replay');
+  // Replay: the drawing puts itself together again and the chapter on screen runs its own
+  // sequence again (the kill switch, the boot bar). The page stays where it is.
+  var replay = stage.querySelector('.replay'), assembleTimer = 0;
   if (replay) replay.addEventListener('click', function () {
-    tour.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+    if (!reduce.matches) {
+      clearTimeout(assembleTimer);
+      stage.classList.remove('assemble');
+      void stage.offsetWidth;            // restart the animations
+      stage.classList.add('assemble');
+      assembleTimer = setTimeout(function () { stage.classList.remove('assemble'); }, 2600);
+    }
+    var ch = current || chapters[0];
+    current = null;
+    show(ch);
   });
 
   // card entrances where scroll-driven animations are missing
