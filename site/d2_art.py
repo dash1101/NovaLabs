@@ -32,18 +32,31 @@ PAGE = os.path.join(HERE, "pages", "d2.html")
 HERO_SCREENS = ["wireless", "subghz", "nfc", "gps", "lora", "ir", "wifi", "home"]
 
 # the summary tiles: part number, app colour, glyph
-TILES = [("01", "slate", "chip"), ("02", "blue", "screen"), ("03", "cyan", "wifi"), ("04", "cyan", "wifi5"),
+TILES = [("01", "slate", "chip"), ("02", "blue", "screen"), ("03", "cyan", "wifi_bt"), ("04", "cyan", "wifi5"),
          ("05", "violet", "subghz"), ("06", "teal", "lora"), ("07", "magenta", "nfc"), ("08", "rose", "lf"),
          ("09", "green", "gps"), ("10", "amber", "ir"), ("11", "amber", "ibutton"), ("12", "green", "battery"),
-         ("13", "amber", "radio_off"), ("14", "blue", "dpad")]
+         ("13", "amber", "radio_off"), ("14", "blue", "dpad"), ("15", "violet", "file"), ("16", "blue", "store"),
+         ("17", "teal", "chat"), ("18", "rose", "mic")]
+
+# 03 and 04 share one Wi-Fi fan (centre 7.5,21; radii 8 and 4) in the lower left, with a Bluetooth rune
+# or a "5" in the same box at the upper right, so the two tiles differ only in that mark.
+WIFI_FAN = ('<path d="M1.84 15.34a8 8 0 0 1 11.31 0M4.67 18.17a4 4 0 0 1 5.66 0"/>'
+            '<circle cx="7.5" cy="21" r="1.4" fill="#fff" stroke="none"/>')
 
 EXTRA_GLYPHS = {
     "chip": '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 2.5v3M14.5 2.5v3M9.5 18.5v3M14.5 18.5v3'
             'M2.5 9.5h3M2.5 14.5h3M18.5 9.5h3M18.5 14.5h3"/>',
-    "screen": '<rect x="2.5" y="4.5" width="19" height="13.5" rx="2.2"/><path d="M6 8.5h5M6 12h8M9 21h6"/>',
-    "wifi5": '<path d="M3.5 9.5a12 12 0 0 1 17 0M6.8 13a7.4 7.4 0 0 1 10.4 0"/><path d="M10.6 15.6h3.2M10.6 15.6l-.3 2.6'
-             'a2 2 0 1 1 1.2 2.5" stroke-width="1.8"/>',
+    "screen": '<rect x="2.5" y="3.5" width="19" height="13.5" rx="2.2"/><path d="M6 7.5h5M6 11h8M9 20.5h6"/>',
+    "wifi_bt": WIFI_FAN + '<path d="M16 6L21.5 11.5 18.75 14.25V2.75l2.75 2.75L16 11"/>',
+    "wifi5": WIFI_FAN + '<path d="M21.5 3.2h-5.2l-.4 4.4c.7-.5 1.5-.7 2.4-.7a3.1 3.1 0 1 1-2.4 5.1"/>',
     "dpad": '<path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z"/><circle cx="12" cy="12" r="1.4" fill="#fff" stroke="none"/>',
+    "file": '<path d="M5.5 2.5h8l5 5v14h-13z"/><path d="M13 2.5V8h5.5M9 13h6M9 17h4"/>',
+    "store": '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/>'
+             '<rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><path d="M17 13.5v7M13.5 17h7"/>',
+    "chat": '<path d="M5 3.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/>'
+            '<circle cx="8" cy="10" r="1.3" fill="#fff" stroke="none"/><circle cx="12" cy="10" r="1.3" fill="#fff" stroke="none"/>'
+            '<circle cx="16" cy="10" r="1.3" fill="#fff" stroke="none"/>',
+    "mic": '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4M8.5 21.5h7"/>',
 }
 
 

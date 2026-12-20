@@ -1,9 +1,10 @@
 # Nova D2
 
-**Status: in development.** The schematic is done and checked, an independent review of it is
-under way, and the board layout is next, followed by the first prototype board. Nothing has been
-built or ordered yet. Parts, size and dates can still change. The target price is $169 for a first production run of
-500; it is an estimate, not a final price.
+**Status: in development.** The schematic is done and checked against the datasheets, and an
+independent review of it is finished with its fixes applied. The NFC chip is now the ST25R3916,
+the same one the Flipper Zero uses. Board layout and routing are in progress. No prototype has
+been built or ordered yet, and parts, size and dates can still change. The target price is $159 for
+a first production run of 500; it is an estimate, not a final price.
 
 The Nova D2 is the next Nova device: one purpose-built board in a proper case, with more radios
 and better power than the D1. The Nova D1 is mostly finished and stays a kit prototype of
@@ -41,7 +42,9 @@ Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi pa
   TI's reference design, joined to one antenna by an RF switch.
 - **LoRa:** an SX1276 on 433 and 868/915 MHz with its own antenna, so the mesh keeps listening
   during sub-GHz work.
-- **NFC:** an ST25R3916, the NFC chip the Flipper Zero uses: reads and emulates NFC-A, B, F and V cards and tags.
+- **NFC:** an ST25R3916, the same NFC chip as the Flipper Zero. It reads, writes and emulates
+  NFC-A, B, F and V cards and tags, ISO 15693 included, with its antenna inside the back of the
+  case. It replaced the PN532 from earlier drafts.
 - **125 kHz read and emulate:** a front end modelled on the Flipper Zero's, with the RP2350's PIO
   generating the carrier. Emulation works by load modulation: a transistor across the coil
   switches its load in the card's bit pattern (EM4100 is Manchester, about 64 bits), so the reader
@@ -49,13 +52,17 @@ Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi pa
   built board.
 - **GPS:** a Quectel L86 module with its own patch antenna, with a power switch of its own.
 - **Infrared**, **iButton** contact pads, a vibration motor, a buzzer and a small RGB light.
-- **Audio (planned):** a small speaker and microphone for push-to-talk voice.
-- **Power:** a larger cell than the D1's, USB-C charging that keeps working while the device is
-  off, a fuel gauge, and a power button that wakes it from sleep.
+- **Audio (planned):** an on-device speaker and microphone for push-to-talk voice. They are
+  planned as an audio version of the board, worked out once the first board is finished. Until
+  then, voice can go through a Bluetooth headset on the RM2, with no extra hardware.
+- **Power:** a 2,000 mAh cell, twice the D1's, with USB-C charging that keeps working while the
+  device is off, a fuel gauge, and a power button that wakes it from sleep. Estimated from
+  datasheet figures, not measured: about 20 hours in the menus at a comfortable brightness.
 - **Controls:** a D-pad with OK, Home and Back, in place of the D1's knob.
 - **Radio kill switch:** a slide switch cuts the power to every radio. Software gets a short
   warning to shut each one down, the power goes either way, and software cannot turn the radios
-  back on while the switch is off. A light wired to the radio supply shows when they have power.
+  back on while the switch is off. The switch position is read by software too, so the RGB status
+  light can show the radios as off.
 
 ## Software
 
@@ -64,6 +71,14 @@ The D2 is built on RPCortex v2. v2 has no interpreter, so the custom firmware th
 ships as an RPCortex image built for it, or as RPCortex plus a D2 package; the Nova D1 stays its
 own package. RPCortex already schedules tasks on both RP2350 cores, so PIO and radio work can live
 on one core while the UI owns the other.
+
+- **Apps:** apps come from the RPCortex package repository and install on the device itself or
+  from RPCortex Studio on a computer.
+- **Flipper Zero files:** the goal is for the D2 to read Flipper's `.sub`, `.ir` and `.nfc` files
+  and its BadUSB scripts, so existing captures and scripts work without converting them.
+- **Communication:** Wi-Fi and Bluetooth through the RM2, and LoRa messaging (planned) with
+  encrypted private chats and groups, open public rooms, and push-to-talk voice. See the mesh
+  section below.
 
 The Nova screens are driven by the D1's knob today. On the D2, up and down take the place of
 turning, and left and right are new, so the screens will need to work with both.
@@ -79,7 +94,9 @@ turning, and left and right are new, so the screens will need to work with both.
 | 125 kHz | optional add-on, read only | read and emulate |
 | GPS | optional add-on | built in |
 | Memory | Pico 2 W | 8 MB PSRAM |
+| NFC | PN532 | ST25R3916: read, write and emulate |
 | Radio kill switch | planned, in software | in hardware |
+| Audio | buzzer | planned: speaker and microphone |
 | Both cores | yes (RPCortex v2) | yes |
 
 Both keep sub-GHz, IR, NFC, LoRa, BLE and the app system.
@@ -94,6 +111,19 @@ explicit modes formalise it:
   path; needs to be an explicit choice.)
 - **Encrypted channels**: named channels with pre-shared keys, Meshtastic-style.
 
+Planned for the D2 on top of that (software, not built yet):
+
+- **Private chats and groups:** each contact has an identity key, swapped by an NFC tap or a QR
+  code on the screen. Messages are end-to-end encrypted, and no fixed ID is sent in the clear.
+  A private group shares a key that is handed to each member over their own encrypted link, and
+  changes when someone leaves. An identity can be reset, which makes a new key.
+- **Public rooms:** open channels anyone nearby can read, for local groups.
+- **Push-to-talk voice:** Codec2 at about 1,200 bit/s, half duplex, at a fast LoRa setting, with
+  a "call" that rings the other device until it is answered or times out.
+
+Radio rules still apply: transmissions can be direction-found, encryption is not allowed on
+amateur bands, and the EU 868 MHz duty-cycle limits and US 915 MHz dwell rules hold.
+
 True Meshtastic interop (real Meshtastic hardware) requires their LoRa PHY parameters, protobuf
 payloads and AES-256-CTR channel keys: a stretch goal for later. The Nova standard is compatible in
 spirit, not on the wire.
@@ -101,10 +131,11 @@ spirit, not on the wire.
 ## Roadmap
 
 1. Schematic, checked against the datasheets. **Done.**
-2. An independent review of the schematic. **In progress.**
-3. Board layout and routing. **Next.**
-4. The first prototype board, built and brought up on the bench.
-5. The ESP32-C5 capture firmware, then the D2 package on RPCortex v2, then 125 kHz emulation.
+2. An independent review of the schematic, with its fixes applied. **Done.**
+3. NFC moved to the ST25R3916. **Done.**
+4. Board layout and routing. **In progress.**
+5. The first prototype board, built and brought up on the bench.
+6. The ESP32-C5 capture firmware, then the D2 package on RPCortex v2, then 125 kHz emulation.
 
 The D1 keeps getting software work alongside.
 
