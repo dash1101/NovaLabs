@@ -71,7 +71,7 @@
     var tilt = { x: 0, y: 0, tx: 0, ty: 0 };
 
     // where each layer waits before it comes in: y and depth, and the slice of progress it moves in
-    var parts = { board: [7, -60, .04, .55], ant: [-15, 30, .34, .8], body: [0, 0, 0, .5], glass: [-5, 70, .14, .62],
+    var parts = { board: [4, -60, .04, .55], ant: [-15, 30, .34, .8], body: [0, 0, 0, .5], glass: [-5, 70, .14, .62],
                   keys: [-9, 125, .24, .7], fx: [0, 0, 0, 0] };
 
     function measure() {
@@ -116,7 +116,7 @@
         'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
       setS(stack, v);
       setO(shadow, lerp(.25, 1, e));
-      if (bar) setT(bar, 'translate(100 0) scale(' + seg(p, .74, .88).toFixed(3) + ' 1) translate(-100 0)');
+      if (bar) setS(bar, 'scaleX(' + seg(p, .74, .88).toFixed(3) + ')');
       power(p);
     }
     function tick() {

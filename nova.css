@@ -196,7 +196,7 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 .sweep-band { transform: translateX(0); }
 /* a cue that the opening plays as it scrolls (wide screens only, see below) */
 .d2-cue { display: none; }
-.d2-hero-art figcaption { font: 400 12px/1.5 var(--mono); color: var(--faint); text-align: center; margin-top: 4px; }
+.d2-hero-art figcaption { position: relative; z-index: 1; font: 400 12px/1.5 var(--mono); color: var(--faint); text-align: center; margin-top: 4px; }
 .d2-open h1 { font-size: clamp(3rem, 8vw, 5.6rem); margin-bottom: 18px; letter-spacing: -.03em; }
 .d2-open .pills { margin-top: 22px; }
 @media (max-width: 900px) {
