@@ -14,7 +14,7 @@ scripts: js/d2.js
   <div class="d2-open-copy">
     <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Nova D1 &amp; D2 &middot; Concept</div>
     <h1>Nova D2</h1>
-    <p class="lede">A handheld multi-radio tool I&rsquo;m designing to run RPCortex. Everything the Nova D1 does, plus what it couldn&rsquo;t hold, on one board of its own behind a colour screen.</p>
+    <p class="lede">A pocket multi-radio tool built around RPCortex. Everything the Nova D1 does and what it couldn&rsquo;t hold, on one purpose-built board behind a colour screen.</p>
     <div class="pills"><span class="pill ok"><i></i>Schematic done</span><span class="pill next"><i></i>Board layout in progress</span><span class="pill idle"><i></i>Nothing built yet</span></div>
     <div class="actions">
       <a class="btn btn-primary" href="#tour">Take it apart</a>
@@ -38,8 +38,8 @@ scripts: js/d2.js
     <div class="chapters">
       <article class="chapter" id="part-00" data-i="00" data-title="The whole device" data-s="home">
         <div class="card glass reveal"><div class="tag">00 &middot; Overview</div><h2>One board, every radio</h2>
-          <p>The D1 is a kit of modules wired together. The D2 does everything the D1 does and adds what it couldn&rsquo;t hold, on one board I&rsquo;m designing for it, with better power and a proper case. Scroll on and I&rsquo;ll take it apart one piece at a time.</p>
-          <p class="aside">The drawing is concept art. I&rsquo;m laying out the board now, so where each part sits inside is not final.</p></div>
+          <p>The D1 is a kit of modules wired together. The D2 does everything the D1 does and adds what it couldn&rsquo;t hold, on one board designed for it, with better power and a proper case. Scroll on to take it apart one piece at a time.</p>
+          <p class="aside">The drawing is concept art. The board layout is in progress, so where each part sits inside is not final.</p></div>
       </article>
 
       <article class="chapter" id="part-01" data-i="01" data-title="RP2350B and memory" data-parts="brain" data-s="about" data-call="RP2350B, flash and PSRAM" data-xray>
@@ -87,7 +87,7 @@ scripts: js/d2.js
 
       <article class="chapter" id="part-08" data-i="08" data-title="125 kHz" data-parts="lf" data-s="lf" data-call="125 kHz coil" data-xray>
         <div class="card glass reveal"><div class="tag">08 &middot; New on the D2</div><h3>125&nbsp;kHz</h3>
-          <p>A low-frequency front end for the older access fobs. It can read them and emulate one. It&rsquo;s modelled on the Flipper Zero&rsquo;s, with the main chip&rsquo;s PIO making the carrier, and the software sweeps the frequency and keeps whatever works best. How far it reads is one of the things only a built board can tell me.</p>
+          <p>A low-frequency front end for the older access fobs. It can read them and emulate one. It&rsquo;s modelled on the Flipper Zero&rsquo;s, with the main chip&rsquo;s PIO making the carrier, and the software sweeps the frequency and keeps whatever works best. Read range will be measured on the first built boards.</p>
           <p class="aside">On the Nova D1, 125&nbsp;kHz needs an add-on module, and only reads.</p></div>
       </article>
 
@@ -111,7 +111,7 @@ scripts: js/d2.js
       <article class="chapter" id="part-12" data-i="12" data-title="Battery and charging" data-parts="power" data-s="battery" data-call="2,000 mAh cell" data-xray>
         <div class="card glass reveal"><div class="tag">12 &middot; Power</div><h3>Battery and charging</h3>
           <p>A flat 2,000&nbsp;mAh cell behind the board, twice the D1&rsquo;s 1,000&nbsp;mAh. USB-C charging keeps working while the device is off, a fuel gauge reports what&rsquo;s left, and a buck-boost converter holds 3.3&nbsp;V steady as the cell runs down. A button on the side wakes it from sleep.</p>
-          <p class="aside">The hours on the screen are my estimates from datasheet figures, not measurements. The real numbers come with the first board.</p>
+          <p class="aside">The hours shown are estimates from datasheet figures, not measurements. The real numbers come with the first board.</p>
           <div class="was"><span class="d1crop" style="--x:.5502;--y:.6764"><img src="{{root}}img/d1/render/render-exploded-720.webp" width="720" height="750" alt="" loading="lazy" decoding="async"></span><p><b>On the Nova D1</b> a 1,000&nbsp;mAh LiPo and a TP4056 charger board.</p></div></div>
       </article>
 
