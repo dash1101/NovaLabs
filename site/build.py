@@ -152,7 +152,7 @@ class Site:
             '<link rel="canonical" href="%s">'
             '<meta property="og:site_name" content="%s"><meta property="og:type" content="website">'
             '<meta property="og:title" content="%s"><meta property="og:description" content="%s">'
-            '<meta property="og:url" content="%s"><meta property="og:image" content="%simg/og.png">'
+            '<meta property="og:url" content="%s"><meta property="og:image" content="%simg/og.png?v=2">'
             '<meta name="twitter:card" content="summary_large_image">'
             % (self.site.get("theme_color", "#090f1d"), url, self.site["name"], ttl, desc, url, self.site["url"]))
         if meta.get("noindex"):
