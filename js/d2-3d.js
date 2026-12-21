@@ -24,7 +24,7 @@ const RED = new THREE.Color('#ef4444');
 const AMBER = new THREE.Color('#fbbf24');
 
 // the parts, in layers from the face down
-const FRONT = ['front_shell', 'end_cap', 'dpad', 'ok', 'cap_power', 'cap_home', 'cap_back', 'light_pipe', 'insert_H3', 'insert_H4'];
+const FRONT = ['front_shell', 'end_cap', 'dpad', 'ok', 'cap_power', 'cap_home', 'cap_back', 'light_pipe', 'kill_slider', 'insert_H3', 'insert_H4'];
 const PANEL = ['panel', 'retainer'];
 const CELL = ['cell', 'cell_foam'];
 const BACKIN = ['nfc', 'coil', 'motor', 'wifi'];
@@ -48,6 +48,7 @@ const VIEWS = {
   spin: { az: 24, el: 28, mode: 'closed', fit: 1.0, spin: 7 },
   screen: { az: 4, el: 64, mode: 'closed', fit: 1.0, focus: 0.95, look: 'screen', near: [1.3, 0.5] },
   keys: { az: 16, el: 54, mode: 'closed', fit: 1.0, focus: 1 },
+  audio: { az: 6, el: 62, mode: 'closed', fit: 0.82, focus: 0.9, near: [1.1, 0.5] },
   edge: { az: 150, el: 26, mode: 'closed', fit: 1.0, focus: 1 },
   lid: { az: 18, el: 50, mode: 'lid', fit: 1.0, focus: 1 },
   tray: { az: 12, el: 58, mode: 'tray', fit: 1.0, focus: 1 },
@@ -129,7 +130,7 @@ export function mount(box, opt) {
   scene.environmentIntensity = 0.62;
   const key = new THREE.DirectionalLight(0xfff1e6, 2.4);
   key.position.set(0.35, 0.7, 0.45);
-  const rim = new THREE.DirectionalLight(0xff4d45, 2.2);
+  const rim = new THREE.DirectionalLight(0xff4d45, 1.3);
   rim.position.set(-0.55, 0.28, -0.6);
   const fill = new THREE.HemisphereLight(0xb8c4dc, 0x0a0a0c, 0.35);
   scene.add(key, rim, fill);

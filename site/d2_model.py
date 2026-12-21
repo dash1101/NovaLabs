@@ -5,6 +5,14 @@
     python3 site/d2_model.py --case DIR           the model, from another case folder (a new design)
     python3 site/d2_model.py --stills             the model, then the stills in img/d2/render/
 
+The model on the site today is the chosen layout (concept A0C) over the case's internals:
+
+    python3 site/d2_model.py --concept ../hardware/nova-d2/layout-study/round2/out/scene2.json:A0C \
+        --concept-gen ../hardware/nova-d2/layout-study/round2/gen/render2.py
+
+--concept SCENE_JSON:KEY swaps the case's exterior for a layout concept's (see concept_exterior); drop it
+once the re-laid-out case generator writes the contract below.
+
 Options: --blender PATH (default $BLENDER, else "blender"), --gpu "CMD" (a command prefix for the
 stills render, for example "flock LOCK blender-gpu"; default: --blender), --gpu-setup FILE (a Python
 file Blender runs before the stills script, to switch Cycles to the GPU), --samples N (stills),
@@ -63,7 +71,7 @@ PART = {
     "retainer": (0, 0, 106), "panel": (0, 0, 120), "light_pipe": (0, 0, 110),
     "dpad": (0, 0, 114), "cap_power": (0, 0, 114), "cap_home": (0, 0, 114), "cap_back": (0, 0, 114),
     "ok": (0, 0, 126), "insert_H3": (16, 0, 134), "insert_H4": (16, 0, 134),
-    "front_shell": (0, 0, 144), "end_cap": (16, 0, 144),
+    "front_shell": (0, 0, 144), "end_cap": (16, 0, 144), "kill_slider": (0, 12, 140),
 }
 
 # The tour's chapters: which part keys and which board parts light for each. Board parts match by
@@ -89,7 +97,8 @@ FEATURES = [
     ("sd", r"microSD"),
     ("screen", r"^LCD"),
 ]
-REF_FEATURE = {"U17": "subghz"}            # the sub-GHz RF switch: its value is shared with others
+REF_FEATURE = {"U17": "subghz"}
+MIC_HOLE = (-52.0, -22.3)                 # the concept's microphone port, under the face just below the glass            # the sub-GHz RF switch: its value is shared with others
 
 # materials: base colour (sRGB hex), metallic, roughness, clear coat, coat roughness
 MATS = {
@@ -136,6 +145,9 @@ def host():
     ap.add_argument("--gpu-setup", default=None)
     ap.add_argument("--samples", default="160")
     ap.add_argument("--keep", default=None)
+    ap.add_argument("--concept", default=None, help="SCENE_JSON:KEY, a layout concept's exterior in place of the case's")
+    ap.add_argument("--concept-gen", default=None, help="the concept generator (layout-study round2/gen/render2.py)")
+    ap.add_argument("--wordmark", default="img/brand/wordmark-v2.svg")
     a = ap.parse_args()
     os.chdir(ROOT)
     case = os.path.abspath(a.case)
@@ -149,6 +161,10 @@ def host():
     os.makedirs(os.path.dirname(out), exist_ok=True)
     cmd = shlex.split(a.blender) + ["-b", "--factory-startup", "--python", os.path.abspath(__file__), "--",
                                     "build", "--case", case, "--out", out, "--work", work]
+    if a.concept:
+        sj, k = a.concept.rsplit(":", 1)
+        cmd += ["--concept", os.path.abspath(sj) + ":" + k, "--concept-gen", os.path.abspath(a.concept_gen),
+                "--wordmark", os.path.abspath(a.wordmark)]
     print(" ".join(cmd))
     subprocess.run(cmd, check=True)
     print("%s: %.2f MB" % (a.out, os.path.getsize(out) / 1e6))
@@ -510,9 +526,14 @@ def build(opt):
         if o.type != "MESH" and o.name not in coll.objects:
             bpy.data.objects.remove(o)
 
+    # a concept's exterior in place of the case's (--concept): the internals stay
+    concept = opt.get("concept")
+    if concept:
+        concept_exterior(opt, groups, hl, coll, mats)
+
     # the SMA jacks, on the board
     sz = info["size"]
-    for ref in ("J5", "J6"):
+    for ref in (() if concept else ("J5", "J6")):
         p = parts_by_ref.get(ref)
         if not p:
             continue
@@ -732,6 +753,141 @@ def build(opt):
         export_draco_position_quantization=14, export_draco_normal_quantization=12,
         export_draco_texcoord_quantization=12)
     print("wrote", out)
+
+
+# the case parts a concept replaces; the board, screen, cell and back-skin parts stay
+CONCEPT_REPLACES = ("front_shell", "end_cap", "dpad", "ok", "cap_power", "cap_home", "cap_back", "light_pipe",
+                    "back", "screw_H1", "screw_H2", "screw_H3", "screw_H4", "insert_H3", "insert_H4")
+# the concept generator's materials -> this model's
+CONCEPT_MATS = {"charcoal": "case", "charcoal_dark": "key", "red": "red", "steel": "metal", "blackglass": "glass",
+                "pipe": "clear_pipe", "hole": "black", "inlay_white": "white", "gold": "gold", "sma_gold": "gold",
+                "ptfe": "ptfe"}
+
+
+def concept_exterior(opt, groups, hl, coll, mats):
+    """Swap the case for a layout concept's exterior (layout-study round2/gen/render2.py, a concept key in
+    its scene JSON): its body with the end bump, split at the board's back face into a back and a front
+    shell and hollowed; its D-pad, keys, flush power button and kill slider, wordmark, speaker holes and
+    SMA jacks. A 1 mm microphone hole goes where the concept spec puts it (MIC_HOLE). The board,
+    screen, cell and the parts in the back skin stay from the case assembly.
+
+    --concept SCENE_JSON:KEY  --concept-gen render2.py  [--wordmark SVG]   (render2 frame: z from the
+    case's bottom; the board's back face is at board_z, which is z 0 here)."""
+    import bpy
+    from mathutils import Matrix
+    scene_json, key = opt["concept"].rsplit(":", 1)
+    gen = opt["concept-gen"]
+    # the generator renders when run; take its definitions without its last line (main2())
+    src = open(gen).read()
+    src = src[:src.rstrip().rfind("\n")]
+    saved = sys.argv
+    sys.argv = ["render2", "--", "--scene", scene_json, "--wordmark", opt.get("wordmark", "")]
+    ns = {"__name__": "concept_gen", "__file__": gen}
+    try:
+        exec(compile(src, gen, "exec"), ns)
+    finally:
+        sys.argv = saved
+    d = [c for c in ns["SCENE"]["concepts"] if c["key"] == key]
+    if not d:
+        raise SystemExit("no concept %s in %s" % (key, scene_json))
+    d = d[0]
+    # out with the case's own exterior
+    for k in CONCEPT_REPLACES:
+        for o in groups.pop(k, []):
+            hl.pop(o, None)
+            bpy.data.objects.remove(o)
+    for o in list(groups.get("board", [])):
+        if o.name.startswith("board_J6_"):                 # the LoRa jack moves with the concept
+            groups["board"].remove(o)
+            hl.pop(o, None)
+            bpy.data.objects.remove(o)
+    before = set(bpy.data.objects)
+    objs = ns["build_device2"](d)
+    cw, ch = d["case"]
+    W2, H2, t, bz = cw / 2, ch / 2, d["t"], d["board_z"]
+    box, cut = ns["box"], ns["cut"]
+    body = [o for o in objs if o.name.startswith("body")][0]
+
+    def boolean(target, cutter, op):
+        m = target.modifiers.new("b", "BOOLEAN")
+        m.operation = op
+        m.object = cutter
+        m.solver = "EXACT"
+        ns["apply_mods"](target)
+        bpy.data.objects.remove(cutter, do_unlink=True)
+    # the microphone hole: 1 mm through the face, a dark disc in it
+    mx, my = MIC_HOLE
+    cut(body, ns["cyl"](mx, my, t - 2.0, t + 2.0, 0.5, ns["CHAR"](), name="michole"))
+    mic = ns["cyl"](mx, my, t - 1.0, t - 0.9, 0.5, ns["principled"]("hole", "#000000", rough=1), name="mic")
+    # split at the board's back face, and hollow both halves to a 1.6 mm wall
+    front = body.copy()
+    front.data = body.data.copy()
+    bpy.context.scene.collection.objects.link(front)
+    boolean(body, box(-W2 - 5, -H2 - 5, -5, W2 + 5, H2 + 5, bz, ns["CHAR"](), name="lo"), "INTERSECT")
+    boolean(front, box(-W2 - 5, -H2 - 5, bz, W2 + 5, H2 + 5, t + 10, ns["CHAR"](), name="hi"), "INTERSECT")
+    for o in (body, front):
+        cut(o, box(-W2 + 1.6, -H2 + 1.6, 1.6, W2 - 1.6, H2 - 1.6, t - 1.6, ns["CHAR"](), bevel=2.4, name="cavity"))
+    new = [o for o in bpy.data.objects if o not in before and o.type == "MESH"] + [front]
+    new = list(dict.fromkeys(new))
+    bpy.context.view_layer.update()
+    shift = Matrix.Translation((0, 0, -bz * MM))
+    lockup = {o for o in new if o.data.materials and o.data.materials[0].name.split(".")[0].startswith("inlay")}
+    for o in new:
+        if o.name.startswith(("Plane", "bezel")):
+            bpy.data.objects.remove(o)
+            continue
+        bake_transform(o, shift @ o.matrix_world)
+        for c in o.users_collection:
+            c.objects.unlink(o)
+        coll.objects.link(o)
+        for i, slot in enumerate(o.material_slots):
+            base = slot.material.name.split(".")[0] if slot.material else ""
+            if base in CONCEPT_MATS:
+                o.material_slots[i].material = mats[CONCEPT_MATS[base]]
+        n = o.name.split(".")[0]
+        if o is body:
+            part = "back"
+        elif o is front or o in lockup or n in ("irwin", "lever", "hole", "mic"):
+            part = "front_shell"
+        elif n.startswith(("xarm", "Cone")):
+            part = "dpad"
+        elif n == "ok":
+            part = "ok"
+        elif n == "cap":
+            part = "cap_home" if o.matrix_world.translation.y > 0 or bbox([o])[0][1] > 0 else "cap_back"
+        elif n == "pwrcap":
+            part = "cap_power"
+        elif n in ("flag", "floor", "slider"):
+            part = "kill_slider"
+        elif n == "led":
+            part = "light_pipe"
+        elif n == "screwb":
+            part = "screw_H1"
+        elif n.startswith("sma_") or n == "usbtongue":
+            part = "board"
+        else:                                          # the port blocks, the iButton contacts, the arrows
+            part = "back" if n in ("portblk", "ibc") else "front_shell"
+        if o is not body and o is not front:
+            smooth_case(o) if part in ("dpad", "ok", "cap_home", "cap_back", "cap_power") else None
+        else:
+            smooth_case(o)
+        o.name = "%s_%s" % (part, n)
+        groups.setdefault(part, []).append(o)
+        f = None
+        if part in PART_FEATURE:
+            f = PART_FEATURE[part]
+        elif n.startswith("sma_"):
+            x = bbox([o])
+            f = "lora" if (x[0][0] + x[1][0]) / 2 > -20 * MM else "subghz"
+        elif part == "kill_slider":
+            f = "kill"
+        elif n == "hole":
+            f = "speaker"
+        elif n == "mic":
+            f = "mic"
+        if f:
+            hl[o] = f
+    print("concept %s: %d exterior objects" % (key, len(new)))
 
 
 def board_material(atlas_png, orm_png):
