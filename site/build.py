@@ -173,6 +173,7 @@ class Site:
         if meta.get("noindex"):
             social += '<meta name="robots" content="noindex">'
             self.noindex.add(path)
+        social += faq_jsonld(body, url)
         self.social = social
         return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
@@ -260,6 +261,21 @@ class Site:
             short = re.sub(r"^(?:Nova|Phylax) D(\d)\s*[:—-]?\s*", r"D\1 ", titles[n])
             out += '<a href="%s.html"%s>%s</a>' % (n, ' aria-current="page"' if n == active else "", html.escape(titles[n]))
         return out + "</nav>"
+
+
+def faq_jsonld(body, url):
+    """FAQPage structured data from the page's own questions, so it can never say something
+    the page doesn't: each <details class="faq-q"> gives its <summary> as the question and
+    its <div class="faq-a"> as the answer, as plain text."""
+    qs = re.findall(r'<details class="faq-q"[^>]*>\s*<summary>(.*?)</summary>\s*<div class="faq-a">(.*?)</div>\s*</details>', body, re.S)
+    if not qs:
+        return ""
+    def text(h):
+        return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h))).replace(" ,", ",").replace(" .", ".").strip()
+    data = {"@context": "https://schema.org", "@type": "FAQPage", "url": url,
+            "mainEntity": [{"@type": "Question", "name": text(q),
+                            "acceptedAnswer": {"@type": "Answer", "text": text(a)}} for q, a in qs]}
+    return '<script type="application/ld+json">%s</script>' % json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
 
 def link_map(url):

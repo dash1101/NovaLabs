@@ -518,3 +518,21 @@ html.reveal-js .reveal.in { opacity: 1; transform: none; }
 }
 @keyframes moved-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes moved-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- questions, in plain words (Phylax D1 and D2 pages): one native <details> per question,
+   so it opens with the keyboard and works without script. The marker is a red plus that turns. ---- */
+.faq-list { max-width: 78ch; border-top: 1px solid var(--line); }
+.faq-q { border-bottom: 1px solid var(--line); }
+.faq-q > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 18px; cursor: pointer;
+  padding: 18px 4px; font: 600 clamp(1.02rem, 1.6vw, 1.14rem)/1.4 var(--display); color: var(--text); border-radius: 8px; }
+.faq-q > summary::-webkit-details-marker { display: none; }
+.faq-q > summary::after { content: ""; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--red-line);
+  background: linear-gradient(var(--red-hi), var(--red-hi)) center / 11px 2px no-repeat, linear-gradient(var(--red-hi), var(--red-hi)) center / 2px 11px no-repeat; }
+.faq-q > summary:hover { color: var(--red-hi); }
+.faq-q > summary:hover::after { background-color: rgba(239, 68, 68, .1); }
+.faq-q[open] > summary { color: var(--red-hi); }
+.faq-q[open] > summary::after { transform: rotate(45deg); background-color: var(--red-tile); }
+.faq-a { padding: 0 4px 20px; color: var(--dim); }
+.faq-a p { margin: 0 0 12px; max-width: 68ch; }
+.faq-a p:last-child { margin-bottom: 0; }
+@media (prefers-reduced-motion: no-preference) { .faq-q > summary::after { transition: transform .2s ease, background-color .2s ease; } }
