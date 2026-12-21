@@ -117,11 +117,26 @@ class Site:
             links += '<a href="%s"%s>%s</a>' % (resolve(n["href"], root), cur, n["label"])
         e = self.site["external"]
         links += '<a class="ext" href="%s" target="_blank" rel="noopener">%s</a>' % (e["href"], e["label"])
+        formerly = '<small class="formerly">%s</small>' % self.site["formerly"] if self.site.get("formerly") else ""
         return ('<header class="nav"><div class="wrap nav-in">'
-                '<a class="brand" href="%s"><img src="%slogo.svg" alt="">%s</a>'
+                '<a class="brand" href="%s"><img src="%slogo.svg" alt="">%s%s</a>'
                 '<button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>'
                 '<nav id="menu" class="menu" aria-label="Main">%s</nav></div></header>'
-                % (root, root, self.site["name"], links))
+                % (root, root, self.site["name"], formerly, links))
+
+    def moved(self):
+        """The notice for visitors the old domain redirected here (?from=novalabs); ds/ds.js shows it."""
+        m = self.site.get("moved")
+        if not m:
+            return ""
+        return ('<template id="moved-t"><dialog class="moved" aria-labelledby="moved-h" aria-describedby="moved-p">'
+                '<div class="moved-in"><button class="moved-x" type="button" data-close aria-label="Close" autofocus>'
+                '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>'
+                '<p class="moved-k"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>%s</p>'
+                '<h2 id="moved-h">%s</h2><p id="moved-p">%s</p>'
+                '<button class="btn btn-primary moved-ok" type="button" data-close>%s</button>'
+                '</div></dialog></template>'
+                % (m["kicker"], m["heading"], m["body"], m.get("button", "Got it")))
 
     def footer(self, root):
         links = ""
@@ -166,11 +181,11 @@ class Site:
                 '<link rel="preload" as="font" type="font/woff2" crossorigin href="%sds/fonts/BricolageGrotesque-latin.woff2">'
                 '<link rel="preload" as="font" type="font/woff2" crossorigin href="%sds/fonts/InstrumentSans-latin.woff2">'
                 '<link rel="stylesheet" href="%sds/ds.css"><link rel="stylesheet" href="%snova.css">'
-                '</head><body><a class="skip" href="#main">Skip to content</a>%s%s%s%s%s</body></html>\n'
+                '</head><body><a class="skip" href="#main">Skip to content</a>%s%s%s%s%s%s</body></html>\n'
                 % (html.escape(title), html.escape(meta.get("description", ""), quote=True), self.social,
                    root, root, root, root, root, root,
                    self.statusbar(root), self.nav(meta.get("nav", ""), root), body,
-                   self.footer(root), scripts))
+                   self.footer(root), self.moved(), scripts))
 
     # ---- generated blocks ---------------------------------------------------
     def d1_blocks(self, root):
