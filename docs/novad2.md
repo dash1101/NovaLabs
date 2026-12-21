@@ -44,7 +44,7 @@ Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi pa
   on a 40-pin FPC connector, driven over SPI, with a four-channel backlight driver.
 - **Sub-GHz:** two CC1101 radios, one for 315/433 MHz and one for 868/915 MHz, each following
   TI's reference design, joined to one antenna by an RF switch.
-- **LoRa:** an SX1276 on 433 and 868/915 MHz with its own antenna, so the mesh keeps listening
+- **LoRa:** an SX1276 on 868/915 MHz (915 MHz in the US) with its own antenna, so the mesh keeps listening
   during sub-GHz work.
 - **NFC:** an ST25R3916, the same NFC chip as the Flipper Zero. It reads, writes and emulates
   NFC-A, B, F and V cards and tags, ISO 15693 included, with its antenna inside the back of the
@@ -56,16 +56,16 @@ Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi pa
   built board.
 - **GPS:** a Quectel L86 module with its own patch antenna, with a power switch of its own.
 - **Infrared**, **iButton** contact pads, a vibration motor, a buzzer and a small RGB light.
-- **Audio (planned):** an on-device speaker and microphone for push-to-talk voice. They are
-  planned as an audio version of the board, worked out once the first board is finished. Until
-  then, voice can go through a Bluetooth headset on the RM2, with no extra hardware.
+- **Audio:** a built-in speaker and microphone, for voice notes in Messages and push-to-talk
+  voice over LoRa (software in development). The radio kill switch also physically disconnects
+  the microphone.
 - **Power:** a 2,000 mAh cell, twice the D1's, with USB-C charging that keeps working while the
   device is off, a fuel gauge, and a power button that wakes it from sleep. Estimated from
   datasheet figures, not measured: about 20 hours in the menus at a comfortable brightness.
 - **Controls:** a D-pad with OK, Home and Back, in place of the D1's knob.
 - **Radio kill switch:** a slide switch cuts the power to every radio. Software gets a short
   warning to shut each one down, the power goes either way, and software cannot turn the radios
-  back on while the switch is off. The switch position is read by software too, so the RGB status
+  back on while the switch is off. It also physically disconnects the microphone. The switch position is read by software too, so the RGB status
   light can show the radios as off.
 
 ## Software
@@ -80,8 +80,10 @@ on one core while the UI owns the other.
   from RPCortex Studio on a computer.
 - **Flipper Zero files:** the goal is for the D2 to read Flipper's `.sub`, `.ir` and `.nfc` files
   and its BadUSB scripts, so existing captures and scripts work without converting them.
-- **Communication:** Wi-Fi and Bluetooth through the RM2, and LoRa messaging (planned) with
-  encrypted private chats and groups, open public rooms, and push-to-talk voice. See the mesh
+- **Communication:** Wi-Fi and Bluetooth through the RM2, and one Messages app over LoRa (in
+  development): text and voice messages (hold to record; the other D2 plays it through its
+  built-in speaker), a push-to-talk walkie-talkie mode, encrypted private chats and groups, and
+  open public rooms. No cell signal or internet needed; range depends on terrain. See the mesh
   section below.
 
 The D1 screens are driven by the D1's knob today. On the D2, up and down take the place of
@@ -100,7 +102,7 @@ turning, and left and right are new, so the screens will need to work with both.
 | Memory | Pico 2 W | 8 MB PSRAM |
 | NFC | PN532 | ST25R3916: read, write and emulate |
 | Radio kill switch | planned, in software | in hardware |
-| Audio | buzzer | planned: speaker and microphone |
+| Audio | buzzer | built-in speaker and microphone: voice notes and push-to-talk voice over LoRa (software in development) |
 | Both cores | yes (RPCortex v2) | yes |
 
 Both keep sub-GHz, IR, NFC, LoRa, BLE and the app system.

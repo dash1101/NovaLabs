@@ -80,7 +80,7 @@ STORE_APPS = [("LoRa mesh", "Messages over LoRa", "teal", "lora", "Installed", "
 
 # the gallery labels as the Wireless menu scrolls (the D-pad and screen chapters)
 MENU = [("Wi-Fi", "2.4 and 5 GHz"), ("Bluetooth", "LE and Classic"), ("Sub-GHz", "315 \u00b7 433 \u00b7 868 \u00b7 915 MHz"),
-        ("LoRa", "433 and 868/915 MHz"), ("NFC", "13.56 MHz"), ("125 kHz", "Read and emulate"), ("Infrared", "Send and learn")]
+        ("LoRa", "868/915 MHz"), ("NFC", "13.56 MHz"), ("125 kHz", "Read and emulate"), ("Infrared", "Send and learn")]
 
 # the radios the kill switch cuts, as app tiles: colour, glyph
 KILL_TILES = [("cyan", "wifi"), ("blue", "bt"), ("cyan", "wifi5"), ("violet", "subghz"), ("teal", "lora"),
