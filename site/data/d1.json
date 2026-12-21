@@ -1,5 +1,5 @@
 {
-  "progress_intro": "What is left, on the operating system first and then on the Nova D1 itself. The percentage counts each item as done, half done or not started; &ldquo;board test next&rdquo; means it works and is tested on a computer, and is waiting to be tried on hardware.",
+  "progress_intro": "What is left, on the operating system first and then on the Phylax D1 itself. The percentage counts each item as done, half done or not started; &ldquo;board test next&rdquo; means it works and is tested on a computer, and is waiting to be tried on hardware.",
   "categories": [
     {
       "name": "Core platform",
@@ -118,7 +118,7 @@
           "status": "next"
         },
         {
-          "text": "Downloadable Nova-UI apps",
+          "text": "Downloadable Phylax UI apps",
           "status": "late"
         }
       ],
@@ -173,7 +173,7 @@
   ],
   "resources": [
     {
-      "title": "Nova D1 on RPCortex v2",
+      "title": "Phylax D1 on RPCortex v2",
       "text": "The C++ build: how it installs, how it runs, and what has run on a board.",
       "href": "docs/novad1-v2.html"
     },
@@ -213,9 +213,9 @@
       "href": "docs/novad2.html"
     }
   ],
-  "built_on": "Built on <a href=\"https://rpc.novalabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>novad1</code> package · from about $20 in off-the-shelf modules, and up to about $75 with everything.",
-  "runs_on": "Runs on <a href=\"https://rpc.novalabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · packages: <a href=\"https://github.com/dash1101/RPCortex-repo\" target=\"_blank\" rel=\"noopener\">RPCortex-repo</a>",
-  "resources_intro": "Everything Nova D1 in one place: the build guides, the Flipper compatibility map, the parts list and the plans for the Phylax D2.",
+  "built_on": "Built on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>novad1</code> package · from about $20 in off-the-shelf modules, and up to about $75 with everything.",
+  "runs_on": "Runs on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · packages: <a href=\"https://github.com/dash1101/RPCortex-repo\" target=\"_blank\" rel=\"noopener\">RPCortex-repo</a>",
+  "resources_intro": "Everything Phylax D1 in one place: the build guides, the Flipper compatibility map, the parts list and the plans for the Phylax D2.",
   "legend": {
     "done": "done",
     "hw": "done · board test next",
@@ -227,8 +227,8 @@
     {
       "id": "os",
       "name": "RPCortex v2",
-      "sub": "The operating system the Nova D1 runs on, in C++ for the Raspberry Pi Pico family and the ESP32-S3.",
-      "href": "https://rpc.novalabs.app/roadmap",
+      "sub": "The operating system the Phylax D1 runs on, in C++ for the Raspberry Pi Pico family and the ESP32-S3.",
+      "href": "https://rpc.phylaxlabs.app/roadmap",
       "link": "RPCortex roadmap",
       "groups": [
         {
@@ -309,10 +309,10 @@
     },
     {
       "id": "d1",
-      "name": "Nova D1 on RPCortex v2",
+      "name": "Phylax D1 on RPCortex v2",
       "sub": "The <code>novad1</code> package: the GUI, its apps and its radios.",
       "href": "docs/novad1-v2.html",
-      "link": "Nova D1 on RPCortex v2",
+      "link": "Phylax D1 on RPCortex v2",
       "groups": [
         {
           "name": "Done",
@@ -359,7 +359,7 @@
           "name": "Still to do",
           "items": [
             {
-              "text": "Nova D1 work continues on RPCortex v2.1, after the stable v2.0. The D1 is mostly finished and stays a kit of off-the-shelf modules, so from here on it is software work",
+              "text": "Phylax D1 work continues on RPCortex v2.1, after the stable v2.0. The D1 is mostly finished and stays a kit of off-the-shelf modules, so from here on it is software work",
               "status": "next"
             },
             {
@@ -367,7 +367,7 @@
               "status": "part"
             },
             {
-              "text": "On a board running v2: the screen and knob work (Nova D1 1.8.0); the radio modules are not wired yet",
+              "text": "On a board running v2: the screen and knob work (Phylax D1 1.8.0); the radio modules are not wired yet",
               "status": "part"
             },
             {

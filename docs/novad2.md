@@ -6,10 +6,10 @@ the same one the Flipper Zero uses. Board layout and routing are in progress. No
 been built or ordered yet, and parts, size and dates can still change. The target price is $159 for
 a first production run of 500; it is an estimate, not a final price.
 
-The Phylax D2 is the next device after the Nova D1: one purpose-built board in a proper case, with more radios
-and better power than the D1. The Nova D1 is mostly finished and stays a kit prototype of
+The Phylax D2 is the next device after the Phylax D1: one purpose-built board in a proper case, with more radios
+and better power than the D1. The Phylax D1 is mostly finished and stays a kit prototype of
 off-the-shelf modules, delivered as an RPCortex package; from here on it gets software work. The
-[Phylax D2 page](https://novalabs.app/d2) walks through the D2 part by part.
+[Phylax D2 page](https://phylaxlabs.app/d2) walks through the D2 part by part.
 
 ## Why a second device
 
@@ -68,7 +68,7 @@ Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi pa
 
 The D2 is built on RPCortex v2. v2 has no interpreter, so the custom firmware the D2 once needed
 (frozen modules, a MicroPython fork, an architecture label on packages) is not needed. The D2
-ships as an RPCortex image built for it, or as RPCortex plus a D2 package; the Nova D1 stays its
+ships as an RPCortex image built for it, or as RPCortex plus a D2 package; the Phylax D1 stays its
 own package. RPCortex already schedules tasks on both RP2350 cores, so PIO and radio work can live
 on one core while the UI owns the other.
 
@@ -80,12 +80,12 @@ on one core while the UI owns the other.
   encrypted private chats and groups, open public rooms, and push-to-talk voice. See the mesh
   section below.
 
-The Nova screens are driven by the D1's knob today. On the D2, up and down take the place of
+The D1 screens are driven by the D1's knob today. On the D2, up and down take the place of
 turning, and left and right are new, so the screens will need to work with both.
 
-## Nova D1 & Phylax D2 compared
+## Phylax D1 & Phylax D2 compared
 
-| Feature | Nova D1 | Phylax D2 |
+| Feature | Phylax D1 | Phylax D2 |
 |---|---|---|
 | Build | Off-the-shelf modules | One purpose-built board |
 | Wi-Fi | 2.4 GHz | 2.4 GHz, plus 5 GHz on the ESP32-C5 |
@@ -101,13 +101,13 @@ turning, and left and right are new, so the screens will need to work with both.
 
 Both keep sub-GHz, IR, NFC, LoRa, BLE and the app system.
 
-## Nova mesh standard (shared by the D1 & D2)
+## Phylax mesh standard (shared by the D1 & D2)
 
-Nova devices share a compact LoRa mesh (`novamesh`): addressed packets, a TTL hop limit,
+Phylax devices share a compact LoRa mesh (`novamesh`): addressed packets, a TTL hop limit,
 managed-flood relay and `(src,id)` dedup, with AES-128 payload encryption (`novacrypt`). Two
 explicit modes formalise it:
 
-- **Open broadcast**: unencrypted, plaintext to any nearby Nova device. (Works today as the no-key
+- **Open broadcast**: unencrypted, plaintext to any nearby Phylax device. (Works today as the no-key
   path; needs to be an explicit choice.)
 - **Encrypted channels**: named channels with pre-shared keys, Meshtastic-style.
 
@@ -125,7 +125,7 @@ Radio rules still apply: transmissions can be direction-found, encryption is not
 amateur bands, and the EU 868 MHz duty-cycle limits and US 915 MHz dwell rules hold.
 
 True Meshtastic interop (real Meshtastic hardware) requires their LoRa PHY parameters, protobuf
-payloads and AES-256-CTR channel keys: a stretch goal for later. The Nova standard is compatible in
+payloads and AES-256-CTR channel keys: a stretch goal for later. The Phylax standard is compatible in
 spirit, not on the wire.
 
 ## Roadmap
@@ -139,7 +139,7 @@ spirit, not on the wire.
 
 The D1 keeps getting software work alongside.
 
-**Concept: a shared library.** A community repository of scripts and codes that a Nova device
+**Concept: a shared library.** A community repository of scripts and codes that a Phylax device
 can browse and download from its own menus. Someone records the remote layout for their Samsung TV
 and uploads it, and anyone with the same TV picks it from a list. The same would work for sub-GHz
 codes for the CC1101, wardriving profiles, infrared sets and BadUSB scripts. This is an idea, not
@@ -147,4 +147,4 @@ a plan with a date.
 
 ---
 
-Flipper Zero is a trademark of Flipper Devices Inc. Nova is not affiliated with or endorsed by Flipper Devices.
+Flipper Zero is a trademark of Flipper Devices Inc. Phylax is not affiliated with or endorsed by Flipper Devices.

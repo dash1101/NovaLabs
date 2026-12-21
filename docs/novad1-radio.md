@@ -1,6 +1,6 @@
-# What the Nova D1 can see
+# What the Phylax D1 can see
 
-The Nova D1 has two radios and needs no external modules to use either. This page
+The Phylax D1 has two radios and needs no external modules to use either. This page
 is about what they can and cannot observe, because that ceiling decides which
 features are worth building and which are not possible at all.
 
@@ -35,12 +35,11 @@ Anything on this list belongs to a device with a radio that supports it.
 ### The one WiFi client view that does work
 
 There is a single exception, and it is worth knowing about: **devices joined to
-the Nova D1's own access point are visible.** The CYW43 driver exposes the
+the Phylax D1's own access point are visible.** The CYW43 driver exposes the
 association table of an AP it is hosting, so `WLAN(AP_IF).status('stations')`
 returns the MAC of every connected client, up to 32.
 
-This is not passive: a device has to actually join. But for "tell me when I get
-home", having your phone auto-join the Nova D1's network is a perfectly good way
+This is not passive: a device has to actually join. But for an "arrived home" alert, having your phone auto-join the Phylax D1's network is a perfectly good way
 to be told, and it costs nothing. The observer folds these in automatically
 whenever an access point is running.
 
@@ -49,9 +48,9 @@ whenever an access point is running.
 Almost certainly one of three things, none of which is packet capture:
 
 1. **It is on your network and sees your phone join.** A device already on the
-   LAN can watch the association table or ARP traffic. The Nova D1 can do the
+   LAN can watch the association table or ARP traffic. The Phylax D1 can do the
    equivalent once it joins that network.
-2. **Bluetooth.** Many do this, and it is the channel the Nova D1 is best at.
+2. **Bluetooth.** Many do this, and it is the channel the Phylax D1 is best at.
 3. **The phone app knows.** Geofencing on the phone, reported to the camera over
    the internet. Nothing radio-side is happening locally at all.
 
@@ -85,7 +84,7 @@ the strongest signal available: it identifies the manufacturer even when the
 address is randomised.
 
 **The MAC prefix.** The first three bytes of an address are assigned to a
-manufacturer by the IEEE. The Nova D1 carries a subset of that registry covering
+manufacturer by the IEEE. The Phylax D1 carries a subset of that registry covering
 camera, IoT, phone and network vendors.
 
 Two rules govern the result, and both matter:
@@ -108,7 +107,7 @@ module", which narrows things considerably even though it is not a brand name.
 A WiFi camera that knows when you get home is not doing anything exotic. It is
 watching for a radio it recognises and noting when that radio appears.
 
-Name a device in Radar and the Nova D1 does the same thing. Named devices appear
+Name a device in Radar and the Phylax D1 does the same thing. Named devices appear
 in Presence as here or away, and arrivals and departures raise a notification.
 Nothing is transmitted and no network is joined; it is passive listening.
 
@@ -160,7 +159,7 @@ Random ID* controls both together, and it is **on by default**. The cost is that
 a network using MAC-based access control sees a new device each time, which is
 what the switch is there for.
 
-**Incognito** is a hard stop, not a request. Earlier it was a flag that Nova D1
+**Incognito** is a hard stop, not a request. Earlier it was a flag that Phylax D1
 code checked, which meant anything else (the shell's own `wifi scan`, most
 obviously) went straight past it and brought the radio back up. The lock now
 lives underneath the OS network layer, so there is no path left that can quietly
@@ -188,7 +187,7 @@ already recorded:
 - **Rogue access points.** A familiar network name appearing with an unfamiliar
   BSSID falls straight out of the WiFi scan.
 - **Channel congestion.** Which WiFi channels are busy, from the same data.
-- **Devices on a joined network.** Once the Nova D1 joins a network it has a full
+- **Devices on a joined network.** Once the Phylax D1 joins a network it has a full
   TCP/IP stack and can enumerate what is on it. That is a different capability
   from listening to the air, and it is the reliable way to find something that has
   no radio presence of its own.

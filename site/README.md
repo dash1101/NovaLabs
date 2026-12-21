@@ -1,4 +1,4 @@
-# Working on novalabs.app
+# Working on phylaxlabs.app
 
 The site is static and is served from this repository as it stands, so **a push to `main` is a
 deployment**. Pages are generated from sources in `site/`; the generated `.html` files are committed
@@ -17,13 +17,14 @@ A build fails on a broken link, a missing anchor, or a `{{placeholder}}` left un
 
 | To change | Edit |
 |---|---|
-| Wording on the home, Nova D1, Nova D2, simulator, contact or privacy page | `site/pages/<page>.html` (the front matter at the top sets the title, description and which nav item is lit) |
-| The Nova D1 build progress, the docs and tools list | `site/data/d1.json` |
+| Wording on the home, Phylax D1, Phylax D2, simulator, contact or privacy page | `site/pages/<page>.html` (the front matter at the top sets the title, description and which nav item is lit) |
+| The Phylax D1 build progress, the docs and tools list | `site/data/d1.json` |
 | The nav, the footer, the one-line status bar | `site/data/site.json` |
-| A Nova D1 doc | `docs/<name>.md`; it is rendered to `docs/<name>.html` with a sidebar |
-| A Nova D1 render | `img/d1/render/`: each render in AVIF, WebP and JPEG at a few widths, made from the case model's `preview/photo_*.png`. The numbered dots on the Nova D1 page and the round crops on the Nova D2 page are positions in the exploded render, as fractions of its width and height |
-| Look and feel | `ds/` (shared with rpc.novalabs.app, see `ds/README.md`) and `nova.css` |
-| The Nova D2 drawings | `python3 site/d2_art.py`, then rebuild. It writes the device and its screens into `site/pages/d2.html` from `nd_art.py`, the concept-art source the promo set and rpc.novalabs.app use (`--art` points at its folder; the default is `../hardware/nova-d2/promo`) |
+| A Phylax D1 doc | `docs/<name>.md`; it is rendered to `docs/<name>.html` with a sidebar |
+| A Phylax D1 render | `img/d1/render/`: each render in AVIF, WebP and JPEG at a few widths, made from the case model's `preview/photo_*.png`. The numbered dots on the Phylax D1 page and the round crops on the Phylax D2 page are positions in the exploded render, as fractions of its width and height |
+| The brand mark, favicon and profile pictures | `logo.svg` (the P mark on transparent), `favicon.svg` (on the dark red tile, #3a0a0f), and `img/brand/`: `profile.svg` is the source of the square profile picture (`profile-1080.png`, `profile-400.png`, `apple-touch-icon.png`), `profile-circle.svg` the round one on transparent (`profile-circle-1080.png`, `profile-circle-400.png`); `profile-circle-preview.png` shows the circle crop |
+| Look and feel | `ds/` (shared with rpc.phylaxlabs.app, see `ds/README.md`) and `nova.css` |
+| The Phylax D2 drawings | `python3 site/d2_art.py`, then rebuild. It writes the device and its screens into `site/pages/d2.html` from `nd_art.py`, the concept-art source the promo set and rpc.phylaxlabs.app use (`--art` points at its folder; the default is `../hardware/nova-d2/promo`) |
 
 ## Links
 
@@ -33,14 +34,14 @@ the sitemap use the short form too.
 
 ## Everyday jobs
 
-**Mark a Nova D1 feature as done.** In `site/data/d1.json`, find the item and change its `status` to
+**Mark a Phylax D1 feature as done.** In `site/data/d1.json`, find the item and change its `status` to
 `done`, `part`, `next`, `late` or `hw`. Rebuild.
 
 **Add a feature or a category.** Add an object to `items` or `categories` in `d1.json`. The page,
 the percentages and the legend follow.
 
 **Add a doc.** Drop `docs/<name>.md` in. It appears in the sidebar and needs a card in the
-`resources` list of `d1.json` only if it should be on the Nova D1 page too. A link to another doc
+`resources` list of `d1.json` only if it should be on the Phylax D1 page too. A link to another doc
 is written `[text](other-doc.md)` and becomes the page link.
 
 **Show a notice on every page.** Set `status.text` in `site.json` (and optionally `link` and
@@ -50,14 +51,14 @@ is written `[text](other-doc.md)` and becomes the page link.
 `sim/novad1-sim.wasm` stay in the repository. To bring it back, restore `scripts: js/sim.js` and the simulator
 markup in `site/pages/d1-sim.html` from git history, and put it back in the nav.
 
-**Update the simulator.** `sim/novad1-sim.wasm` is the Nova D1 package for RPCortex v2 compiled to
+**Update the simulator.** `sim/novad1-sim.wasm` is the Phylax D1 package for RPCortex v2 compiled to
 WebAssembly. It does not follow the source on its own: after a change to `RPCortex-v2/os/apps/novad1`,
 run `os/host/build_sim.sh <this repo>/sim/novad1-sim.wasm` there (it needs `zig`; the script header says how
 to get it from pip) and commit the result. The line under the simulator shows the build it came from.
 
 ## Writing about the products
 
-The home page, the Nova D1 page and `docs/novad1-v2.md` describe the current state of the C++ build.
+The home page, the Phylax D1 page and `docs/novad1-v2.md` describe the current state of the C++ build.
 Say only what has run on a board: the v2 page lists what exists, and what has run on a Pico 2 W, separately.
 
 ## Statements that must follow the products
@@ -65,5 +66,5 @@ Say only what has run on a board: the v2 page lists what exists, and what has ru
 The site describes things that live in other repositories. When they change, these pages need to:
 
 - RPCortex (what it is written in, what version is current): the home page and the privacy page.
-- Nova D1 hardware (the C++ build runs on the Pico 2 W; the MicroPython line also supports the ESP32-S3): `d1.json`, the docs and the home page.
+- Phylax D1 hardware (the C++ build runs on the Pico 2 W; the MicroPython line also supports the ESP32-S3): `d1.json`, the docs and the home page.
   The wiring doc and the board profile in the package repository must agree.

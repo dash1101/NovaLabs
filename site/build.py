@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build novalabs.app from its sources.
+"""Build phylaxlabs.app from its sources.
 
     python3 site/build.py                  write the site into the repository root
     python3 site/build.py --out DIR        write a complete copy into DIR (for a preview)
@@ -10,7 +10,7 @@ SOURCES
 -------
   site/pages/*.html     one page each: a front-matter block, then the body
   site/data/site.json   the name, the nav, the footer and the status bar
-  site/data/d1.json     the Nova D1 progress list and resource links
+  site/data/d1.json     the Phylax D1 progress list and resource links
   docs/*.md             rendered to docs/*.html, with a sidebar
   ds/                   the shared design system (a copy; see ds/README.md)
 
@@ -162,13 +162,13 @@ class Site:
         return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
                 '<title>%s</title><meta name="description" content="%s">%s'
-                '<link rel="icon" type="image/svg+xml" href="%sfavicon.svg">'
+                '<link rel="icon" type="image/svg+xml" href="%sfavicon.svg"><link rel="apple-touch-icon" href="%simg/brand/apple-touch-icon.png">'
                 '<link rel="preload" as="font" type="font/woff2" crossorigin href="%sds/fonts/BricolageGrotesque-latin.woff2">'
                 '<link rel="preload" as="font" type="font/woff2" crossorigin href="%sds/fonts/InstrumentSans-latin.woff2">'
                 '<link rel="stylesheet" href="%sds/ds.css"><link rel="stylesheet" href="%snova.css">'
                 '</head><body><a class="skip" href="#main">Skip to content</a>%s%s%s%s%s</body></html>\n'
                 % (html.escape(title), html.escape(meta.get("description", ""), quote=True), self.social,
-                   root, root, root, root, root,
+                   root, root, root, root, root, root,
                    self.statusbar(root), self.nav(meta.get("nav", ""), root), body,
                    self.footer(root), scripts))
 
@@ -189,7 +189,7 @@ class Site:
             ext = ' target="_blank" rel="noopener"' if r["href"].startswith("http") else ""
             res += ('<a class="link-card" href="%s"%s><h3>%s</h3><p>%s</p></a>'
                     % (resolve(r["href"], root), ext, r["title"], r["text"]))
-        # The two tracks: what is left on the OS, then on the Nova D1. The
+        # The two tracks: what is left on the OS, then on the Phylax D1. The
         # percentage is worked out here from the items, never typed by hand:
         # done (and done-but-not-yet-on-a-board) count 1, partial a half.
         weight = {"done": 1.0, "hw": 1.0, "part": 0.5}
@@ -242,7 +242,7 @@ class Site:
         out = '<nav class="docs-nav" aria-label="Documents"><div class="tag">Documents</div>'
         out += '<a href="./"%s>Overview</a>' % (' aria-current="page"' if active == "index" else "")
         for n in names:
-            short = re.sub(r"^Nova D(\d)\s*[:—-]?\s*", r"D\1 ", titles[n])
+            short = re.sub(r"^(?:Nova|Phylax) D(\d)\s*[:—-]?\s*", r"D\1 ", titles[n])
             out += '<a href="%s.html"%s>%s</a>' % (n, ' aria-current="page"' if n == active else "", html.escape(titles[n]))
         return out + "</nav>"
 
@@ -278,7 +278,7 @@ def build(out_dir, status=None):
             body, title = md.convert(f.read(), link_map)
         main = ('<main id="main"><div class="wrap docs">%s<article class="docs-body prose">%s</article></div></main>'
                 % (s.docs_nav(names, titles, n), body))
-        meta = {"title": titles[n], "description": "Nova D1 documentation: " + titles[n] + ".", "nav": "docs", "path": "docs/%s.html" % n}
+        meta = {"title": titles[n], "description": "Phylax D1 documentation: " + titles[n] + ".", "nav": "docs", "path": "docs/%s.html" % n}
         write("docs/%s.html" % n, s.page(meta, main, root).replace('<main id="main">', '<main id="main">', 1))
 
     # the docs overview is the "Docs, specs & tools" list
@@ -287,7 +287,7 @@ def build(out_dir, status=None):
             '<p class="lede" style="margin-bottom:28px">%s</p><div class="links">%s</div>'
             '<p class="progress-note">%s</p></div></div></main>'
             % (s.docs_nav(names, titles, "index"), s.d1["resources_intro"], cards, s.d1["runs_on"]))
-    write("docs/index.html", s.page({"title": "Docs", "description": "Nova D1 documentation, specs and tools.", "nav": "docs", "path": "docs/index.html"},
+    write("docs/index.html", s.page({"title": "Docs", "description": "Phylax D1 documentation, specs and tools.", "nav": "docs", "path": "docs/index.html"},
                                     main, root))
     # the files a crawler asks for
     base = s.site["url"]

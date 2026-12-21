@@ -12,7 +12,7 @@
       "href": "index.html#projects"
     },
     {
-      "label": "Nova D1",
+      "label": "Phylax D1",
       "href": "d1.html",
       "key": "d1"
     },
@@ -38,15 +38,15 @@
   ],
   "external": {
     "label": "RPCortex &#8599;",
-    "href": "https://rpc.novalabs.app"
+    "href": "https://rpc.phylaxlabs.app"
   },
   "footer": [
     {
       "label": "RPCortex",
-      "href": "https://rpc.novalabs.app"
+      "href": "https://rpc.phylaxlabs.app"
     },
     {
-      "label": "Nova D1",
+      "label": "Phylax D1",
       "href": "d1.html"
     },
     {
@@ -71,6 +71,6 @@
     }
   ],
   "copyright": "An independent lab built by dash1101 &middot; &copy; 2026 Phylax &middot; all rights reserved",
-  "url": "https://novalabs.app/",
+  "url": "https://phylaxlabs.app/",
   "theme_color": "#0b0c0f"
 }

@@ -1,0 +1,15 @@
+<svg viewBox="0 0 1080 1080" width="1080" height="1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Phylax">
+<!-- Phylax profile picture: the P mark centred (by its painted bounds) on the dark red ground,
+     sized to sit inside the inscribed circle, so a circle crop keeps all of it. -->
+<defs><radialGradient id="bg" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#4a0d14"/><stop offset=".65" stop-color="#3a0a0f"/><stop offset="1" stop-color="#2a0609"/></radialGradient></defs>
+<rect width="1080" height="1080" fill="url(#bg)"/>
+<g transform="translate(154.381 133.078) scale(2.8885)">
+  <polygon points="196,42 230,42 214,76 180,76" fill="#ef4444"/>
+  <g transform="skewX(-13) translate(82.572,176.0) scale(0.089844,-0.089844)"><path d="M188 1493H827Q1112 1493 1264.5 1366.5Q1417 1240 1417 1006Q1417 771 1264.5 644.5Q1112 518 827 518H573V0H188ZM573 1214V797H786Q898 797 959.0 851.5Q1020 906 1020 1006Q1020 1106 959.0 1160.0Q898 1214 786 1214Z" fill="#ffffff"/></g>
+  <g transform="skewX(-13)">
+    <rect x="92" y="196" width="150" height="12" rx="2" fill="#38bdf8"/>
+    <rect x="92" y="212" width="150" height="12" rx="2" fill="#3b82f6"/>
+    <rect x="92" y="228" width="150" height="12" rx="2" fill="#ef4444"/>
+  </g>
+</g>
+</svg>

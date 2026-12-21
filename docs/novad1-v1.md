@@ -1,10 +1,10 @@
-# Nova D1: V1 reference
+# Phylax D1: V1 reference
 
-The build reference and status for Nova D1 V1, the MicroPython build: supported modules, the Pico 2 W pinout,
+The build reference and status for Phylax D1 V1, the MicroPython build: supported modules, the Pico 2 W pinout,
 the parts list, and remaining work. Features that need hardware D1 can't provide are
 [Phylax D2](novad2.md).
 
-The C++ build for RPCortex v2 is described in [Nova D1 on RPCortex v2](novad1-v2.md); module status for it
+The C++ build for RPCortex v2 is described in [Phylax D1 on RPCortex v2](novad1-v2.md); module status for it
 moves there as each module is brought up on a board.
 
 Status keys: **done** · **hw** (verified on hardware) · **code** (written, needs hardware)
@@ -90,7 +90,7 @@ Drivers exist for every module; the gap is on-hardware bring-up, one at a time.
 
 ## Feature status
 
-### Privacy (Nova D standard)
+### Privacy (Phylax D standard)
 - **code**: Incognito kill switch: `incognito on` silences all radios instantly
   (WiFi/BLE/LoRa/sub-GHz/NFC). Also in the GUI power menu (STEALTH splash + notification)
   and via a physical `killsw` button (GPIO 8). `off` / `toggle` / `status`. `novastealth`.

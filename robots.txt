@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://novalabs.app/sitemap.xml
+Sitemap: https://phylaxlabs.app/sitemap.xml

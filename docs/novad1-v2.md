@@ -1,12 +1,12 @@
-# Nova D1 on RPCortex v2
+# Phylax D1 on RPCortex v2
 
-Nova D1 is a package for RPCortex v2 "Vela II", the C++ rewrite of the operating system. It is not
+Phylax D1 is a package for RPCortex v2 "Vela II", the C++ rewrite of the operating system. It is not
 firmware: install the OS on a Raspberry Pi Pico 2 W, install the package, and the device has a
 screen, an app system and the radio tools. Remove the package and it is an ordinary RPCortex
 board again.
 
-The Nova D1 is a DIY kit: off-the-shelf modules wired on a breadboard or in a printed case, with no
-custom board. Its hardware is settled, so from here on the work is software. Nova D1 is not part of
+The Phylax D1 is a DIY kit: off-the-shelf modules wired on a breadboard or in a printed case, with no
+custom board. Its hardware is settled, so from here on the work is software. Phylax D1 is not part of
 RPCortex v2.0; its next steps land with v2.1, after the stable v2.0. The next device, the
 [Phylax D2](novad2.md), is in planning.
 
@@ -15,7 +15,7 @@ v1 is tracked in the [V1 reference](novad1-v1.md).
 
 ## Install
 
-On a Pico 2 W running RPCortex v2 (see [Get RPCortex](https://rpc.novalabs.app/get)):
+On a Pico 2 W running RPCortex v2 (see [Get RPCortex](https://rpc.phylaxlabs.app/get)):
 
 ```
 pkg update
@@ -39,9 +39,9 @@ screens are checked without a panel attached.
 ## How it runs
 
 - **From a flash slot.** A package built position-independent executes from a reserved 256 KB slot in
-  flash instead of being copied into RAM. On a Pico 2 W, Nova D1 1.7.1 runs from it with about 80 KB
+  flash instead of being copied into RAM. On a Pico 2 W, Phylax D1 1.7.1 runs from it with about 80 KB
   resident, which leaves the heap free for the radios and the network. The Pico 2 W and Pico 2 have
-  the slot; the RP2040 boards do not, so Nova D1 targets the RP2350 boards.
+  the slot; the RP2040 boards do not, so Phylax D1 targets the RP2350 boards.
 - **In a sandbox.** On RP2350 a package runs unprivileged with the memory protection unit limiting
   what it can touch, so a bad screen costs a command and not the device.
 - **On both cores.** The OS schedules tasks on both cores; the GUI and the input reader are separate
@@ -58,7 +58,7 @@ text on the host and fails the test run if it draws nothing.
 
 ## What has run on a board
 
-The package has run on a bare Pico 2 W, drawing its screens into a framebuffer, and from Nova D1
+The package has run on a bare Pico 2 W, drawing its screens into a framebuffer, and from Phylax D1
 1.8.0 it has driven the screen and the knob on a board running v2. The current version is 1.8.2.
 
 The radio and sensor modules have **not** been wired to a board running v2 yet. Every module therefore starts at "written and host-tested" and moves to
@@ -70,4 +70,4 @@ confirmed on the MicroPython build, which is the same hardware and the same scre
 The reference board is the Raspberry Pi Pico 2 W; the pin map, the parts and their prices are in
 [Wiring](novad1-wiring.md) and [Parts & prices](novad1-bom.md). The browser simulator is this C++
 build compiled to WebAssembly, so it draws the same screens the device does. It is offline for now
-while the Nova D1 & Phylax D2 software changes, and comes back once that settles.
+while the Phylax D1 & Phylax D2 software changes, and comes back once that settles.

@@ -1,8 +1,8 @@
-# Nova D1: what it does, and what it costs to build
+# Phylax D1: what it does, and what it costs to build
 
-The Nova D1 is a pocket multi-tool for radio, RFID and infrared: a small OLED, a
+The Phylax D1 is a pocket multi-tool for radio, RFID and infrared: a small OLED, a
 rotary encoder and three buttons on top of a microcontroller running
-[RPCortex](https://rpc.novalabs.app), our operating system, written in C++. It reads and
+[RPCortex](https://rpc.phylaxlabs.app), the Phylax operating system, written in C++. It reads and
 replays IR remotes, captures and replays sub-GHz signals, reads NFC tags, sends
 encrypted LoRa messages across a self-relaying mesh, and reads Flipper Zero files
 directly.
@@ -11,8 +11,8 @@ It's **fully DIY**: every part is an off-the-shelf module, no custom PCB, no
 soldering iron strictly required if you use a breadboard. The software is free and
 source-available.
 
-**Trying it before you buy anything:** the browser simulator runs the real Nova D1 software in
-a web page. It is offline for now while the Nova D1 & Phylax D2 software changes, and will be back.
+**Trying it before you buy anything:** the browser simulator runs the real Phylax D1 software in
+a web page. It is offline for now while the Phylax D1 & Phylax D2 software changes, and will be back.
 
 > **Prices below are indicative, gathered July 2026, in USD, before shipping and tax.**
 > The microcontroller and display prices are stable. The radio and sensor modules are
@@ -45,7 +45,7 @@ brought up on real hardware it is marked, and the
 - Configurable frequency, and a saved-code library on the device.
 - **Deliberately not supported: rolling-code / keeloq rotation.** Modern car keys and
   good garage openers change their code every press. Replaying an old capture will not
-  open them, and we don't pretend otherwise.
+  open them, and the D1 does not pretend otherwise.
 
 ### NFC / RFID (13.56 MHz)
 - **Read tags** (UID, type, and stored blocks) from MIFARE Classic, NTAG and other
@@ -54,7 +54,7 @@ brought up on real hardware it is marked, and the
 - Save a tag to the device and browse your collection.
 
 ### LoRa: long-range mesh messaging
-- **Encrypted text messaging** between Nova D1 units, AES-128, kilometres of range
+- **Encrypted text messaging** between Phylax D1 units, AES-128, kilometres of range
   with a clear path.
 - **Multi-hop mesh routing.** Messages relay through other units to reach further than
   any single radio can, using managed flooding with a hop limit and duplicate
@@ -89,7 +89,7 @@ brought up on real hardware it is marked, and the
 - **WiFi packet capture** to `.pcap` is not possible with the Pico 2 W's stock radio
   firmware, which has no monitor mode. The file writer is built, but the capture itself
   would need different radio firmware.
-- **Sub-GHz rolling codes**: see above. Not a limitation we plan to remove.
+- **Sub-GHz rolling codes**: see above. Not a limitation planned for removal.
 
 ---
 
@@ -204,8 +204,8 @@ natural home if WiFi packet capture ever needs big buffers.
 
 | What | Cost | Where |
 |---|---|---|
-| **RPCortex OS**: the operating system | Free, source-available | [rpc.novalabs.app](https://rpc.novalabs.app): flash it from your browser |
-| **Nova D1 package**: the multi-tool itself | Free | `pkg install NovaD1` on the device |
+| **RPCortex OS**: the operating system | Free, source-available | [rpc.phylaxlabs.app](https://rpc.phylaxlabs.app): flash it from your browser |
+| **Phylax D1 package**: the multi-tool itself | Free | `pkg install NovaD1` on the device |
 | Apps, and the app store | Free | Built in |
 | **Browser simulator** | Free | Offline for now; it comes back once the software settles |
 
@@ -224,9 +224,9 @@ Install is two commands once RPCortex is on the board. Full walkthrough:
 - **The PN532 has DIP switches.** Set them to I2C mode or it won't answer.
 - **You don't need everything at once.** Wire the essentials, confirm the screen and
   menu work, then add one radio at a time: the built-in System Check tells you what it
-  can see. The [wiring guide](https://github.com/dash1101/NovaLabs/blob/main/docs/novad1-wiring.md)
+  can see. The [wiring guide](novad1-wiring.md)
   has the pin table for each board, and `d1 pins` on the device shows the live map.
 - **Check your local radio rules.** Receiving is broadly fine; transmitting on
   sub-GHz bands is regulated, and the legal band differs by country.
 
-Questions, or want to show off a build? [Get in touch](https://novalabs.app/contact).
+Questions, or want to show off a build? [Get in touch](https://phylaxlabs.app/contact).

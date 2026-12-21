@@ -1,15 +1,15 @@
 ---
-title: Nova D1
-description: The Nova D1 is a build-it-yourself pocket multi-tool on a Raspberry Pi Pico 2 W, made from off-the-shelf modules and delivered as an RPCortex package. Mostly finished, and a kit prototype.
+title: Phylax D1
+description: The Phylax D1 is a build-it-yourself pocket multi-tool on a Raspberry Pi Pico 2 W, made from off-the-shelf modules and delivered as an RPCortex package. Mostly finished, and a kit prototype.
 nav: d1
 path: d1.html
 ---
 <main>
 <section class="wrap lab-hero" id="home">
   <div>
-    <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Nova D1</div>
+    <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Phylax D1</div>
     <h1>A multi-tool you build yourself.</h1>
-    <p class="lede">A pocket tool for sub-GHz radio, LoRa, NFC, infrared, Wi-Fi and Bluetooth. You build it around a Raspberry Pi Pico 2 W from modules anyone can buy. It runs RPCortex, and the Nova D1 itself is an RPCortex package.</p>
+    <p class="lede">A pocket tool for sub-GHz radio, LoRa, NFC, infrared, Wi-Fi and Bluetooth. You build it around a Raspberry Pi Pico 2 W from modules anyone can buy. It runs RPCortex, and the Phylax D1 itself is an RPCortex package.</p>
     <div class="pills" style="margin-top:22px"><span class="pill ok"><i></i>Mostly finished</span><span class="pill idle"><i></i>Kit prototype</span><span class="pill idle"><i></i>Off-the-shelf modules</span></div>
     <div class="actions">
       <a class="btn btn-primary" href="#progress">Build progress &middot; {{d1_pct_d1}}%</a>
@@ -20,15 +20,15 @@ path: d1.html
     <picture>
       <source type="image/avif" srcset="{{root}}img/d1/render/render-clear-800.avif 800w, {{root}}img/d1/render/render-clear-1280.avif 1280w" sizes="(max-width: 900px) 94vw, 600px">
       <source type="image/webp" srcset="{{root}}img/d1/render/render-clear-800.webp 800w, {{root}}img/d1/render/render-clear-1280.webp 1280w" sizes="(max-width: 900px) 94vw, 600px">
-      <img src="{{root}}img/d1/render/render-clear-1280.jpg" width="1280" height="853" alt="The Nova D1 in a clear printed case, with the Wi-Fi screen lit and two antennas" fetchpriority="high" decoding="async">
+      <img src="{{root}}img/d1/render/render-clear-1280.jpg" width="1280" height="853" alt="The Phylax D1 in a clear printed case, with the Wi-Fi screen lit and two antennas" fetchpriority="high" decoding="async">
     </picture>
-    <figcaption>Nova D1 in a clear printed case &middot; concept render</figcaption>
+    <figcaption>Phylax D1 in a clear printed case &middot; concept render</figcaption>
   </figure>
 </section>
 
 <section class="wrap sec" id="what">
   <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Where it stands</div><h2>Mostly finished, and staying a kit</h2>
-    <p>The Nova D1 is mostly finished, and it&rsquo;s staying a breadboard and kit prototype. Every part is an off-the-shelf module and there&rsquo;s no custom circuit board, so you wire it up on a breadboard or inside a printed case of your own. Put RPCortex on a Pico 2 W, run <code>pkg install novad1</code>, and the Nova GUI comes up with its background services. The OS and the package both update over Wi-Fi. From here on most of the D1&rsquo;s work is in the software, and the hardware ideas it couldn&rsquo;t hold went into the <a href="{{root}}d2.html">Phylax D2</a>.</p></div>
+    <p>The Phylax D1 is mostly finished, and it&rsquo;s staying a breadboard and kit prototype. Every part is an off-the-shelf module and there&rsquo;s no custom circuit board, so you wire it up on a breadboard or inside a printed case of your own. Put RPCortex on a Pico 2 W, run <code>pkg install novad1</code>, and the Phylax D1 GUI comes up with its background services. The OS and the package both update over Wi-Fi. From here on most of the D1&rsquo;s work is in the software, and the hardware ideas it couldn&rsquo;t hold went into the <a href="{{root}}d2.html">Phylax D2</a>.</p></div>
   <div class="cap-grid">
     <div class="cap"><span class="cap-glyph" aria-hidden="true">RF</span><div><strong>Sub-1&nbsp;GHz RF</strong><span class="d">Capture, save and replay with a CC1101</span></div></div>
     <div class="cap"><span class="cap-glyph" aria-hidden="true">NFC</span><div><strong>NFC</strong><span class="d">Read, dump and save cards with a PN532</span></div></div>
@@ -41,14 +41,14 @@ path: d1.html
 </section>
 
 <section class="wrap sec" id="inside">
-  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Inside</div><h2>The reference build</h2><p>This is the reference build I drew the printed case around, with each module at the size its maker publishes. Nothing here is fixed. The plan is for you to pick your own screen, D-pad or knob, GPS and radio modules when you set up the package, so you can build it with what you have or make your own case and board. That setup isn&rsquo;t in the package yet. The optional GPS, sensor and vibration modules are left out of this build.</p></div>
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Inside</div><h2>The reference build</h2><p>This is the reference build the printed case was drawn around, with each module at the size its maker publishes. Nothing here is fixed. The plan is for you to pick your own screen, D-pad or knob, GPS and radio modules when you set up the package, so you can build it with what you have or make your own case and board. That setup isn&rsquo;t in the package yet. The optional GPS, sensor and vibration modules are left out of this build.</p></div>
   <div class="inside">
     <figure class="render glass" style="margin:0">
       <div class="hotspots">
         <picture>
           <source type="image/avif" srcset="{{root}}img/d1/render/render-exploded-720.avif 720w, {{root}}img/d1/render/render-exploded-1200.avif 1200w, {{root}}img/d1/render/render-exploded-1600.avif 1600w" sizes="(max-width: 900px) 94vw, 540px">
           <source type="image/webp" srcset="{{root}}img/d1/render/render-exploded-720.webp 720w, {{root}}img/d1/render/render-exploded-1200.webp 1200w, {{root}}img/d1/render/render-exploded-1600.webp 1600w" sizes="(max-width: 900px) 94vw, 540px">
-          <img src="{{root}}img/d1/render/render-exploded-1200.jpg" width="1200" height="1250" alt="The Nova D1 taken apart in layers: the lens, screen and knob on top, then the Pico 2 W, radios and NFC board on a printed deck, then the battery and the bottom of the case" loading="lazy" decoding="async">
+          <img src="{{root}}img/d1/render/render-exploded-1200.jpg" width="1200" height="1250" alt="The Phylax D1 taken apart in layers: the lens, screen and knob on top, then the Pico 2 W, radios and NFC board on a printed deck, then the battery and the bottom of the case" loading="lazy" decoding="async">
         </picture>
         <span class="dot" style="--x:.4201;--y:.2749" aria-hidden="true">1</span>
         <span class="dot" style="--x:.3760;--y:.4422" aria-hidden="true">2</span>
@@ -88,7 +88,7 @@ path: d1.html
     <div>
       <div class="kicker" style="margin-bottom:8px">Simulator</div>
       <h3>The browser simulator is paused for now</h3>
-      <p>The simulator runs the real Nova D1 software, compiled to WebAssembly, right in the page. It is offline for a while because the Nova D1 &amp; Phylax D2 software is changing: the D2 uses a D-pad instead of a knob, and the screens have to work with both. It comes back once that settles.</p>
+      <p>The simulator runs the real Phylax D1 software, compiled to WebAssembly, right in the page. It is offline for a while because the Phylax D1 &amp; Phylax D2 software is changing: the D2 uses a D-pad instead of a knob, and the screens have to work with both. It comes back once that settles.</p>
     </div>
   </div>
 </section>
@@ -97,7 +97,7 @@ path: d1.html
   <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Status</div><h2>Build progress</h2>
     <p>{{d1.progress_intro}}</p><div class="legend">{{d1_legend}}</div></div>
   <div class="tracks">{{d1_tracks}}</div>
-  <details class="v1-progress"><summary>The earlier build: Nova D1 on RPCortex v1 (MicroPython)</summary>
+  <details class="v1-progress"><summary>The earlier build: Phylax D1 on RPCortex v1 (MicroPython)</summary>
     <p class="progress-note">{{d1.v1_note}}</p>
     <div class="cats">{{d1_progress}}</div></details>
   <p class="progress-note">{{d1.built_on}}</p>

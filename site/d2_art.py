@@ -5,9 +5,9 @@
     python3 site/d2_art.py --art DIR       use nd_art.py from DIR
 
 nd_art.py draws the D2 and its RPCortex screens for every picture of the device: the promo set,
-the D2 page on rpc.novalabs.app and this one. Nothing here redraws the device. This script only
+the D2 page on rpc.phylaxlabs.app and this one. Nothing here redraws the device. This script only
 picks screens, adds the screens nd_art does not have (125 kHz, iButton, a 2.4 GHz Wi-Fi page for
-the RM2, Flipper files, the Nova App Store, push-to-talk and the companion link, all built from its own
+the RM2, Flipper files, the Phylax App Store, push-to-talk and the companion link, all built from its own
 helpers), and fills these marked blocks in the page:
 
   <!-- d2-hero -->       the opening picture, as stacked layers js/d2.js pulls apart and puts together
@@ -16,7 +16,7 @@ helpers), and fills these marked blocks in the page:
                          device (nd-world: a key fob, a skyline, an NFC card, satellites, the phone)
   <!-- d2-ico-NN -->     the app icons on the summary tiles
 
-With --site, the companion picture also goes into rpc.novalabs.app's D2 page
+With --site, the companion picture also goes into rpc.phylaxlabs.app's D2 page
 (site/pages/nova-d2.html in that repository, between <!-- nd-companion --> markers).
 
 The hero and the stage are inline SVGs in one document, so the hero's gradient and clip ids are
@@ -78,9 +78,9 @@ EXTRA_GLYPHS = {
 FLIPPER_FILES = [("garage-door.sub", "Sub-GHz", "violet", "subghz"), ("living-room-tv.ir", "Infrared", "amber", "ir"),
                  ("office-badge.nfc", "NFC", "magenta", "nfc"), ("hello-world.txt", "BadUSB", "blue", "usb")]
 
-# the Nova App Store screen (planned): background services for RPCortex, then apps for Nova devices.
+# the Phylax App Store screen (planned): background services for RPCortex, then apps for Phylax devices.
 # The services are real packages in the RPCortex v2 repository (RPCortex-repo/repo-v2/index.json); the apps are
-# the Nova radio apps drawn elsewhere on the page.
+# the radio apps drawn elsewhere on the page.
 STORE_SERVICES = [("tailnet", "Join a Tailscale network", "cyan", "lock", "Installed", "#3ddc97"),
                   ("httpd", "Status page over Wi-Fi", "slate", "system", "Install", "#5b9bff")]
 STORE_APPS = [("LoRa mesh", "Messages over LoRa", "teal", "lora", "Installed", "#3ddc97"),
@@ -275,7 +275,7 @@ def phone(A, clip, px, py):
 
 def companion(A):
     """The D2 beside a phone, joined by a dashed, locked Bluetooth link. Units are the device's
-    millimetres; the device is drawn at 0.62 and the phone is not to scale. Only rpc.novalabs.app uses this
+    millimetres; the device is drawn at 0.62 and the phone is not to scale. Only rpc.phylaxlabs.app uses this
     picture now (--site); on this page the phone slides into the tour's own drawing."""
     k = .62
     dev = A.device("link")
@@ -341,11 +341,11 @@ def children(xml):
 
 
 def store(A, live=False):
-    """The Nova App Store (planned): services for RPCortex, then apps for Nova devices. The live copy carries
+    """The Phylax App Store (planned): services for RPCortex, then apps for Phylax devices. The live copy carries
     a cursor that walks the list and an install that finishes."""
     t, MONO, BODY = A.t, A.MONO, A.BODY
-    o = [A.bg(), A.statusbar("Nova App Store")]
-    rows = [(40, "SERVICES · FOR RPCORTEX", STORE_SERVICES), (128, "APPS · FOR NOVA DEVICES", STORE_APPS)]
+    o = [A.bg(), A.statusbar("Phylax App Store")]
+    rows = [(40, "SERVICES · FOR RPCORTEX", STORE_SERVICES), (128, "APPS · FOR PHYLAX DEVICES", STORE_APPS)]
     last = None
     for y0, head, items in rows:
         o.append(t(14, y0, head, 8.5, MONO, 600, "#7d8aa6", ls=1))
@@ -600,7 +600,7 @@ def main():
     ap.add_argument("--art", default=os.path.join(ROOT, "..", "hardware", "nova-d2", "promo"),
                     help="the folder holding nd_art.py (default: ../hardware/nova-d2/promo beside this repository)")
     ap.add_argument("--site", nargs="?", const=os.path.join(ROOT, "..", "RPCortex-site"), default=None,
-                    help="also write the companion picture into the rpc.novalabs.app repository "
+                    help="also write the companion picture into the rpc.phylaxlabs.app repository "
                          "(default with no value: ../RPCortex-site beside this repository)")
     a = ap.parse_args()
     A = load_art(a.art)

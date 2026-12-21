@@ -1,6 +1,6 @@
 """A small markdown converter for the docs.
 
-Covers what the Nova D1 docs use: headings, paragraphs, bullet and numbered lists
+Covers what the Phylax D1 docs use: headings, paragraphs, bullet and numbered lists
 (nested by indentation), pipe tables, fenced code, block quotes, rules, and inline
 code, bold, italic and links. Raw HTML lines pass through untouched; the source
 files are the maintainer's own. Standard library only.

@@ -1,10 +1,10 @@
-# Nova D1: Wiring
+# Phylax D1: Wiring
 
-**Nova D1 V1 targets the Raspberry Pi Pico 2 W.** Its pinout leads below. The ESP32-S3
+**Phylax D1 V1 targets the Raspberry Pi Pico 2 W.** Its pinout leads below. The ESP32-S3
 devkit and the Pimoroni Pico Plus 2 W run the same code and are also supported, but the
 Pico 2 W is the reference build.
 
-Pins come from a board profile and every pin is configurable. Nova D1 detects the board
+Pins come from a board profile and every pin is configurable. Phylax D1 detects the board
 from `os.uname()`, so a fresh Pico gets the right pinmap unset. A value set by hand
 always wins over the profile and detection.
 
@@ -179,7 +179,7 @@ microSD module usually wants 5V because it regulates onboard. Check each module'
 silkscreen: 5V into a 3V3 part is a dead part.
 
 **`battery` and `vbus` ship unset on purpose.** An unconnected ADC pin floats, and a
-floating reading would show a confident, wrong battery level. Nova D1 only reads them
+floating reading would show a confident, wrong battery level. Phylax D1 only reads them
 once you've told it the pin, so leave them alone unless they're wired.
 
 ---
