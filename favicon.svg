@@ -1,13 +1,7 @@
 <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Phylax">
-  <!-- the P mark on the dark red tile (#3a0a0f at its middle), lit a little from the top -->
-  <defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#470d14"/><stop offset="1" stop-color="#2d070b"/></linearGradient></defs>
-  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#t)"/>
-  <rect x="9" y="9" width="238" height="238" rx="51" fill="none" stroke="#6b1f27" stroke-width="2"/>
-  <polygon points="196,42 230,42 214,76 180,76" fill="#ef4444"/>
-  <g transform="skewX(-13) translate(82.572,176) scale(0.089844,-0.089844)"><path d="M188 1493H827Q1112 1493 1264.5 1366.5Q1417 1240 1417 1006Q1417 771 1264.5 644.5Q1112 518 827 518H573V0H188ZM573 1214V797H786Q898 797 959.0 851.5Q1020 906 1020 1006Q1020 1106 959.0 1160.0Q898 1214 786 1214Z" fill="#ffffff"/></g>
-  <g transform="skewX(-13)">
-    <rect x="92" y="196" width="150" height="12" rx="2" fill="#fca5a5"/>
-    <rect x="92" y="212" width="150" height="12" rx="2" fill="#ef4444"/>
-    <rect x="92" y="228" width="150" height="12" rx="2" fill="#b91c1c"/>
-  </g>
+<!-- the P mark v2: the P of the wordmark (Bricolage Grotesque 700, outlined, slanted 13 degrees), the red spark, and the three bars under it, light to deep, on a near-black charcoal tile -->
+<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1a1c"/><stop offset="1" stop-color="#0e0e10"/></linearGradient></defs>
+<rect x="8" y="8" width="240" height="240" rx="52" fill="url(#t)"/>
+<rect x="9" y="9" width="238" height="238" rx="51" fill="none" stroke="#2c2b2f" stroke-width="2"/>
+<g transform="translate(0 158.09) skewX(-13) translate(0 -158.09)"><g fill="#ffffff"><path transform="translate(50.36 158.09) scale(0.17438 -0.17438)" d="M146.16485595703125 194.6676025390625V311.83270263671875H278.16595458984375Q346.33349609375 311.83270263671875 380.50067138671875 338.7496643066406Q414.6678466796875 365.6666259765625 414.6678466796875 427.3338623046875Q414.6678466796875 485.667724609375 383.33404541015625 514.2513122558594Q352.000244140625 542.8348999023438 288.16595458984375 542.8348999023438H146.16485595703125V660H297.666015625Q354.3326416015625 660 402.7492370605469 646.4166564941406Q451.16583251953125 632.8333129882812 487.165771484375 604.1666870117188Q523.1657104492188 575.5000610351562 543.2489929199219 532.0834655761719Q563.332275390625 488.6668701171875 563.332275390625 428.16705322265625Q563.332275390625 351.50067138671875 528.8323974609375 299.4174499511719Q494.33251953125 247.334228515625 428.2492980957031 221.00091552734375Q362.16607666015625 194.6676025390625 265.16607666015625 194.6676025390625ZM43.0003662109375 0V660H187.49822998046875V0Z"/></g><rect x="57.85" y="175.24" width="137.7" height="10.3" rx="1.71" fill="#fca5a5"/><rect x="57.85" y="188.97" width="137.7" height="10.3" rx="1.71" fill="#ef4444"/><rect x="57.85" y="202.7" width="137.7" height="10.3" rx="1.71" fill="#b91c1c"/></g><polygon points="181.64,43 210.82,43 197.09,72.18 167.91,72.18" fill="#ef4444"/>
 </svg>
