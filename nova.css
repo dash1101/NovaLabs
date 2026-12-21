@@ -1,10 +1,10 @@
 /* novalabs.app: the shared design system plus what only this site has.
-   This site re-values the ink and accent tokens to a neutral graphite with blue accents and a deep red
-   second accent from the Phylax mark,
+   This site re-values the ink and accent tokens to a neutral graphite with the Phylax reds
+   as the accent, from the Phylax mark,
    adds frosted-glass cards, the render frames, and the Nova D2 part-by-part page.
    The simulator styles stay for when it comes back. */
 
-/* ---- tokens: neutral graphite, blue accent ---- */
+/* ---- tokens: neutral graphite, Phylax red accent ---- */
 :root {
   --ink-0: #07080a;
   --ink-1: #0b0c0f;      /* page */
@@ -15,18 +15,19 @@
   --text: #eceef2;       /* 16:1 on the page */
   --dim: #aeb2bd;        /* 9:1 */
   --faint: #8b909c;      /* 5.9:1; labels and captions only */
-  --blue: #3b82f6;
-  --indigo: #6d7cff;
-  --accent: #5b9bff;
-  --on-accent: #050b16;
-  --accent-hover: #8db9ff;
+  --blue: #dc2626;       /* legacy token names kept; every one is a Phylax red now */
+  --cyan: #f87171;
+  --indigo: #be123c;
+  --accent: #f87171;     /* links, icons, highlights: 7:1 on the page */
+  --on-accent: #1a0507;
+  --accent-hover: #fca5a5;
   --glass: rgba(24, 26, 31, .58);
   --glass-solid: rgba(20, 21, 25, .94);
   --glass-line: rgba(255, 255, 255, .085);
   --glass-hi: rgba(255, 255, 255, .16);
   /* the deep red second accent, from the mark's red stripe and the brand tile.
      700-900 and the tile are for fills, borders and glows only (3:1 and below on the page);
-     text and focus rings use --red or --red-hi (5.2:1 and 7:1). Blue stays the action colour. */
+     text and focus rings use --red or --red-hi (5.2:1 and 7:1). Red is the action colour too. */
   --red-tile: #3a0a0f;   /* tinted surfaces */
   --red-900: #7f1d1d;
   --red-800: #991b1b;
@@ -38,10 +39,10 @@
 html { background: var(--ink-1); }
 /* the eyebrow stripes follow the Phylax mark: three reds, light to deep */
 .stripes i:nth-child(1) { background: #fca5a5; } .stripes i:nth-child(2) { background: #ef4444; } .stripes i:nth-child(3) { background: #b91c1c; }
-/* the sky, recoloured: the same stars, the glows pulled back to a faint blue */
+/* the sky, recoloured: the same stars, the glows pulled back to a faint red */
 body::before {
   background-image:
-    radial-gradient(1100px 620px at 12% -8%, rgba(91,155,255,.075), transparent 70%),
+    radial-gradient(1100px 620px at 12% -8%, rgba(239,68,68,.075), transparent 70%),
     radial-gradient(760px 520px at 92% 6%, rgba(153,27,27,.15), transparent 70%),
     radial-gradient(900px 640px at 94% 82%, rgba(127,29,29,.045), transparent 70%),
     radial-gradient(1px 1px at 23px 41px, rgba(255,255,255,.8), transparent),
@@ -82,7 +83,7 @@ body::before {
 .sec { border-image: linear-gradient(90deg, var(--red-800), var(--line) 38%) 1; }
 .btn-ghost:hover { border-color: var(--red-line); }
 .device { background: linear-gradient(160deg, #23262e, #111216 70%); }
-.screen { border-color: #1b1e25; box-shadow: inset 0 0 34px rgba(91,155,255,.08); }
+.screen { border-color: #1b1e25; box-shadow: inset 0 0 34px rgba(239,68,68,.08); }
 
 /* ---- frosted glass: the nav's material, used for cards on this site ---- */
 .glass, .panel, .cap-grid, a.link-card, a.contact-card, .info {
@@ -110,7 +111,7 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 .pill { display: inline-flex; align-items: center; gap: 8px; font: 500 12.5px/1 var(--mono); letter-spacing: .04em; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--glass-line); background: rgba(255,255,255,.04); color: var(--dim); }
 .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
 .pill.ok i { background: var(--ok); box-shadow: 0 0 8px rgba(74,222,128,.6); }
-.pill.next i { background: var(--accent); box-shadow: 0 0 8px rgba(91,155,255,.6); }
+.pill.next i { background: var(--accent); box-shadow: 0 0 8px rgba(239,68,68,.6); }
 .pill.idle i { background: var(--faint); }
 .pills { display: flex; flex-wrap: wrap; gap: 10px; }
 
@@ -150,7 +151,7 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 .inside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
 @media (max-width: 900px) { .inside { grid-template-columns: minmax(0, 1fr); } }
 .hotspots { position: relative; }
-.hotspots .dot { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 600 11px/1 var(--mono); color: var(--on-accent); background: var(--accent); box-shadow: 0 0 0 4px rgba(91,155,255,.22), 0 4px 12px rgba(0,0,0,.5); }
+.hotspots .dot { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 600 11px/1 var(--mono); color: var(--on-accent); background: var(--accent); box-shadow: 0 0 0 4px rgba(239,68,68,.22), 0 4px 12px rgba(0,0,0,.5); }
 .partlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 22px; counter-reset: p; }
 .partlist li { counter-increment: p; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 10px; padding: 12px 0; border-top: 1px solid var(--line); }
 .partlist li::before { content: counter(p, decimal-leading-zero); grid-row: span 2; font: 500 12px/1.6 var(--mono); color: var(--red-hi); }
@@ -165,7 +166,7 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 /* ---- simulator ---- */
 .sim { max-width: 760px; margin-inline: auto; }
 .sim-card { background: var(--ink-2); border: 1px solid var(--line); border-radius: 26px; padding: clamp(14px, 3vw, 28px); }
-.bezel { position: relative; width: 100%; padding: 12px; border-radius: 14px; background: var(--ink-0); border: 1px solid var(--line-hi); box-shadow: inset 0 0 24px rgba(56,189,248,.08); }
+.bezel { position: relative; width: 100%; padding: 12px; border-radius: 14px; background: var(--ink-0); border: 1px solid var(--line-hi); box-shadow: inset 0 0 24px rgba(248,113,113,.08); }
 #oled { display: block; image-rendering: pixelated; border-radius: 6px; width: 100%; height: auto; aspect-ratio: 2 / 1; background: #04080e; transition: opacity .25s; }
 /* The gaps between an OLED's pixels. One cell per panel pixel, so it stays aligned at any width. */
 .bezel .grid { position: absolute; inset: 12px; border-radius: 6px; pointer-events: none;
@@ -177,18 +178,18 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 .crow { display: flex; gap: 10px; }
 .ctl { touch-action: none; -webkit-touch-callout: none; flex: 1; min-height: 56px; background: var(--ink-2); color: var(--text); border: 1px solid var(--line-hi); border-radius: 12px; font: 600 16px/1.2 var(--body); cursor: pointer; transition: background .15s, transform .1s; -webkit-tap-highlight-color: transparent; user-select: none; }
 .ctl:hover { background: var(--ink-3); }
-.ctl:active { transform: scale(.97); background: rgba(56,189,248,.18); }
+.ctl:active { transform: scale(.97); background: rgba(248,113,113,.18); }
 .ctl small { display: block; font: 400 11px/1.3 var(--mono); color: var(--faint); margin-top: 3px; }
 .ctl-sel { border-color: var(--accent); color: var(--accent); }
 .ctl-turn { font-size: 22px; }
 .crow-aux { margin-top: 14px; justify-content: center; }
 .chip-btn { min-height: 36px; padding: 0 16px; background: transparent; color: var(--dim); border: 1px solid var(--line-hi); border-radius: 999px; font: 500 13px/1 var(--mono); cursor: pointer; }
 .chip-btn:hover { color: var(--text); border-color: var(--accent); }
-.ctl.down { transform: scale(.97); background: rgba(56,189,248,.18); }
+.ctl.down { transform: scale(.97); background: rgba(248,113,113,.18); }
 .stamp { color: var(--faint); font: 400 12px/1.4 var(--mono); text-align: center; margin: 14px 0 0; min-height: 1.4em; }
 #err { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line-hi); border-radius: 10px; color: var(--text); white-space: pre-wrap; font: 400 13px/1.5 var(--mono); }
-.filebtn { display: block; width: fit-content; margin: 22px auto 0; padding: 12px 18px; border-radius: 11px; cursor: pointer; font: 600 14px/1.3 var(--body); color: var(--text); border: 1px dashed var(--accent); background: rgba(56,189,248,.05); }
-.filebtn:hover { background: rgba(56,189,248,.14); }
+.filebtn { display: block; width: fit-content; margin: 22px auto 0; padding: 12px 18px; border-radius: 11px; cursor: pointer; font: 600 14px/1.3 var(--body); color: var(--text); border: 1px dashed var(--accent); background: rgba(248,113,113,.05); }
+.filebtn:hover { background: rgba(248,113,113,.14); }
 .device.drag { outline: 2px dashed var(--accent); outline-offset: 8px; }
 .simhint { color: var(--dim); font-size: .88rem; line-height: 1.7; margin-top: 22px; text-align: center; max-width: 62ch; margin-inline: auto; }
 #err { color: var(--hw); font: 400 13px/1.6 var(--mono); white-space: pre-wrap; text-align: left; background: rgba(251,154,125,.07); border: 1px solid rgba(251,154,125,.4); border-radius: 12px; padding: 16px; margin-top: 20px; display: none; }
@@ -225,7 +226,7 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 .d2-open-copy { grid-column: 1; grid-row: 1; }
 .d2-hero-art { grid-column: 2; grid-row: 1; margin: 0; min-width: 0; position: relative; isolation: isolate; }
 .d2-hero-art::before { content: ""; position: absolute; inset: 8% 2% 4%; z-index: -1; pointer-events: none;
-  background: radial-gradient(60% 55% at 40% 62%, rgba(91,155,255,.16), transparent 70%), radial-gradient(40% 40% at 72% 70%, rgba(153,27,27,.16), transparent 70%); filter: blur(8px); }
+  background: radial-gradient(60% 55% at 40% 62%, rgba(239,68,68,.16), transparent 70%), radial-gradient(40% 40% at 72% 70%, rgba(153,27,27,.16), transparent 70%); filter: blur(8px); }
 /* the opening drawing is a stack of layers (site/d2_art.py), so js/d2.js can pull them apart and put them
    back on the compositor. Without the script, or with reduced motion, they simply sit together. */
 .d2-hero-box { perspective: 1600px; perspective-origin: 50% 30%; }
@@ -235,7 +236,7 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 .ndh-shadow { position: absolute; left: 6%; right: 8%; top: 84%; height: 16%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(0,0,0,.6), rgba(0,0,0,.25) 60%, transparent); transform: translateZ(-120px); }
 .ndh-rip { position: absolute; width: 9%; aspect-ratio: 1; margin: -4.5% 0 0 -4.5%; border-radius: 50%; pointer-events: none; opacity: 0;
-  border: 1.5px solid rgba(121,170,255,.75); box-shadow: 0 0 14px rgba(91,155,255,.35); transform: translateZ(40px) scale(.3); }
+  border: 1.5px solid rgba(252,165,165,.75); box-shadow: 0 0 14px rgba(239,68,68,.35); transform: translateZ(40px) scale(.3); }
 .ndh-off { transition: opacity .35s ease; }
 .sweep-band { transform: translateX(0); }
 /* a cue that the opening plays as it scrolls (wide screens only, see below) */
@@ -324,21 +325,21 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 .stage-wrap { grid-column: 2; grid-row: 1; position: relative; }
 .chapters { grid-column: 1; grid-row: 1; min-width: 0; }
 .stage { position: sticky; top: max(84px, calc(50svh - 280px)); margin: 0; padding: 14px 14px 10px; border-radius: 22px; }
-.nd-svg-box { position: relative; border-radius: 14px; overflow: hidden; background: radial-gradient(110% 80% at 45% 62%, rgba(91,155,255,.10), transparent 70%); }
+.nd-svg-box { position: relative; border-radius: 14px; overflow: hidden; background: radial-gradient(110% 80% at 45% 62%, rgba(239,68,68,.10), transparent 70%); }
 .nd-svg-box .nd-svg { display: block; width: 100%; height: auto; }
 .stage figcaption { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 4px 2px; font: 500 12.5px/1.4 var(--mono); }
 .stage-cap { color: var(--text); }
 .stage-n { color: var(--accent); font-weight: 600; margin-right: 4px; }
 .stage-note { color: var(--faint); }
 .replay { margin-left: auto; font: 500 12px var(--mono); color: var(--dim); background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 999px; padding: 6px 12px; min-height: 32px; cursor: pointer; }
-.replay:hover { color: var(--text); border-color: rgba(91,155,255,.5); }
+.replay:hover { color: var(--text); border-color: rgba(239,68,68,.5); }
 
 /* lit: the step's parts get an outline and a glow, the rest step back (the screen never does) */
-.stage.lit .nd-part.on .nd-o { stroke: #5b9bff; stroke-width: .6; }
-.stage.lit .nd-part.on { filter: drop-shadow(0 0 1.6px rgba(91,155,255,.85)); }
+.stage.lit .nd-part.on .nd-o { stroke: #ef4444; stroke-width: .6; }
+.stage.lit .nd-part.on { filter: drop-shadow(0 0 1.6px rgba(239,68,68,.85)); }
 .stage.lit .nd-device > .nd-part:not(.on), .stage.lit .nd-front > .nd-part:not(.on):not([data-k="screen"]) { opacity: .45; }
 .stage.lit .nd-part.on .nd-lbl { opacity: 1; }
-.stage.lit .nd-part.on .nd-blk { fill: rgba(91,155,255,.16); }
+.stage.lit .nd-part.on .nd-blk { fill: rgba(239,68,68,.16); }
 /* x-ray: the case and controls fade so the parts behind them show; the screen stays */
 .stage.xray .nd-inside { opacity: 1; }
 .stage.xray .nd-front > *:not([data-k="screen"]) { opacity: .1 !important; }
@@ -359,8 +360,8 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 /* the callout: a soft ring round the lit parts and a label, in the screens' own style */
 .nd-call { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
 .nd-call.show { opacity: 1; }
-.nd-ring { position: absolute; border-radius: 10px; border: 1.5px solid rgba(91,155,255,.85);
-  box-shadow: 0 0 0 4px rgba(91,155,255,.12), 0 0 22px rgba(91,155,255,.35);
+.nd-ring { position: absolute; border-radius: 10px; border: 1.5px solid rgba(239,68,68,.85);
+  box-shadow: 0 0 0 4px rgba(239,68,68,.12), 0 0 22px rgba(239,68,68,.35);
   transition: left .8s cubic-bezier(.4, 0, .2, 1), top .8s cubic-bezier(.4, 0, .2, 1), width .8s cubic-bezier(.4, 0, .2, 1), height .8s cubic-bezier(.4, 0, .2, 1), border-color .5s, box-shadow .5s; }
 .nd-tip { position: absolute; --shift: -50%; transform: translate(var(--shift), calc(-100% - 10px)); white-space: nowrap;
   transition: left .8s cubic-bezier(.4, 0, .2, 1), top .8s cubic-bezier(.4, 0, .2, 1), transform .8s cubic-bezier(.4, 0, .2, 1); }
@@ -376,13 +377,13 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 .nd-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .nd-glow span { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; }
 .nd-glow span.on { opacity: 1; }
-.nd-glow [data-tone="blue"] { background: radial-gradient(70% 60% at 45% 58%, rgba(91,155,255,.12), transparent 72%); }
-.nd-glow [data-tone="violet"] { background: radial-gradient(70% 60% at 40% 45%, rgba(139,123,255,.16), transparent 72%); }
+.nd-glow [data-tone="blue"] { background: radial-gradient(70% 60% at 45% 58%, rgba(239,68,68,.12), transparent 72%); }
+.nd-glow [data-tone="violet"] { background: radial-gradient(70% 60% at 40% 45%, rgba(190,18,60,.16), transparent 72%); }
 .nd-glow [data-tone="teal"] { background: radial-gradient(70% 60% at 60% 40%, rgba(45,212,191,.13), transparent 72%); }
 .nd-glow [data-tone="magenta"] { background: radial-gradient(70% 60% at 35% 45%, rgba(211,107,255,.14), transparent 72%); }
 .nd-glow [data-tone="green"] { background: radial-gradient(70% 60% at 70% 35%, rgba(61,220,151,.11), transparent 72%); }
 .nd-glow [data-tone="amber"] { background: radial-gradient(70% 60% at 65% 45%, rgba(252,196,74,.10), transparent 72%); }
-.nd-glow [data-tone="cyan"] { background: radial-gradient(70% 60% at 50% 50%, rgba(56,189,248,.12), transparent 72%); }
+.nd-glow [data-tone="cyan"] { background: radial-gradient(70% 60% at 50% 50%, rgba(248,113,113,.12), transparent 72%); }
 .nd-glow [data-tone="rose"] { background: radial-gradient(70% 60% at 45% 50%, rgba(255,125,147,.11), transparent 72%); }
 .nd-cam { position: relative; transform-origin: 0 0; will-change: transform; }
 .nd-live, .nd-world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -432,7 +433,7 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 .chapter h2, .chapter h3 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); }
 .chapter p { color: var(--dim); }
 .chapter .aside, .concept .aside { font: 400 12.5px/1.6 var(--mono); color: var(--faint); }
-.chapter.active .card { border-color: rgba(91,155,255,.42); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 18px 48px rgba(0,0,0,.28), 0 0 0 1px rgba(91,155,255,.12); }
+.chapter.active .card { border-color: rgba(239,68,68,.42); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 18px 48px rgba(0,0,0,.28), 0 0 0 1px rgba(239,68,68,.12); }
 .was { display: flex; align-items: center; gap: 14px; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--glass-line); }
 .was p { font-size: .9rem; }
 .was b { color: var(--text); font-weight: 600; margin-right: 4px; }
@@ -501,7 +502,7 @@ html.reveal-js .reveal.in { opacity: 1; transform: none; }
 .compare .tbl td:nth-child(3) { color: var(--text); }
 .road { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; }
 .road-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.concept { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px 24px; align-items: start; margin-top: 18px; padding: 26px 28px; border-radius: 18px; border-style: dashed; border-color: rgba(91,155,255,.35); }
+.concept { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px 24px; align-items: start; margin-top: 18px; padding: 26px 28px; border-radius: 18px; border-style: dashed; border-color: rgba(239,68,68,.35); }
 .concept h3 { margin-bottom: 10px; }
 .concept p { color: var(--dim); max-width: 72ch; }
 .concept p + p { margin-top: 10px; }
@@ -515,11 +516,11 @@ html.reveal-js .reveal.in { opacity: 1; transform: none; }
   .compare .tbl th:first-child, .compare .tbl td:first-child { width: 24%; white-space: normal; font-size: 10.5px; letter-spacing: .04em; }
   .compare .tbl th, .compare .tbl td { padding-right: 10px; overflow-wrap: anywhere; }
 }
-@media (max-width: 520px) { .hotspots .dot { width: 20px; height: 20px; font-size: 10px; box-shadow: 0 0 0 3px rgba(91,155,255,.22), 0 3px 8px rgba(0,0,0,.5); } }
+@media (max-width: 520px) { .hotspots .dot { width: 20px; height: 20px; font-size: 10px; box-shadow: 0 0 0 3px rgba(239,68,68,.22), 0 3px 8px rgba(0,0,0,.5); } }
 
 /* the companion app figure inside its tour card, framed like the stage */
 .d2-fig { margin: 4px 0 0; padding: 10px 10px 6px; border-radius: 16px; background: rgba(255,255,255,.025); border: 1px solid var(--glass-line); }
-.d2-fig-box { border-radius: 12px; overflow: hidden; background: radial-gradient(110% 80% at 45% 62%, rgba(91,155,255,.10), transparent 70%); }
+.d2-fig-box { border-radius: 12px; overflow: hidden; background: radial-gradient(110% 80% at 45% 62%, rgba(239,68,68,.10), transparent 70%); }
 .d2-fig-box .nd-svg { display: block; width: 100%; height: auto; }
 .d2-fig figcaption { font: 500 12px/1.4 var(--mono); color: var(--faint); padding: 8px 2px 2px; }
 /* why carry one (Phylax D2 page): the audience tags in red, like the tour's */
@@ -564,3 +565,8 @@ html.reveal-js .reveal.in { opacity: 1; transform: none; }
 .faq-a p { margin: 0 0 12px; max-width: 68ch; }
 .faq-a p:last-child { margin-bottom: 0; }
 @media (prefers-reduced-motion: no-preference) { .faq-q > summary::after { transition: transform .2s ease, background-color .2s ease; } }
+
+/* long addresses (support@phylaxlabs.app) wrap inside their card instead of running past it */
+a.contact-card h3 { overflow-wrap: break-word; }
+/* five contact cards: one row of five on wide screens, then it wraps as usual */
+.contact { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
