@@ -1,5 +1,5 @@
 {
-  "name": "NovaLabs",
+  "name": "Phylax",
   "status": {
     "text": "",
     "tone": "warn",
@@ -70,7 +70,7 @@
       "href": "https://github.com/dash1101"
     }
   ],
-  "copyright": "An independent lab built by dash1101 &middot; &copy; 2026 NovaLabs &middot; all rights reserved",
+  "copyright": "An independent lab built by dash1101 &middot; &copy; 2026 Phylax &middot; all rights reserved",
   "url": "https://novalabs.app/",
   "theme_color": "#0b0c0f"
 }
