@@ -1,4 +1,4 @@
-/* The Nova D2 page, played like a short film as it scrolls.
+/* The Phylax D2 page, played like a short film as it scrolls.
 
    The opening: the drawing is a stack of layers (the board, the antennas, the body, the glass, the
    keys). On a wide screen the opening pins while it scrolls, the layers come together and the radios

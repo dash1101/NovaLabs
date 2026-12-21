@@ -12,7 +12,7 @@ soldering iron strictly required if you use a breadboard. The software is free a
 source-available.
 
 **Trying it before you buy anything:** the browser simulator runs the real Nova D1 software in
-a web page. It is offline for now while the Nova D1 & D2 software changes, and will be back.
+a web page. It is offline for now while the Nova D1 & Phylax D2 software changes, and will be back.
 
 > **Prices below are indicative, gathered July 2026, in USD, before shipping and tax.**
 > The microcontroller and display prices are stable. The radio and sensor modules are

@@ -25,6 +25,8 @@
   --glass-hi: rgba(255, 255, 255, .16);
 }
 html { background: var(--ink-1); }
+/* the eyebrow stripes follow the Phylax mark: cyan, blue, red */
+.stripes i:nth-child(1) { background: #38bdf8; } .stripes i:nth-child(2) { background: #3b82f6; } .stripes i:nth-child(3) { background: #ef4444; }
 /* the sky, recoloured: the same stars, the glows pulled back to a faint blue */
 body::before {
   background-image:

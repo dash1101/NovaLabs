@@ -2,7 +2,7 @@
 
 The build reference and status for Nova D1 V1, the MicroPython build: supported modules, the Pico 2 W pinout,
 the parts list, and remaining work. Features that need hardware D1 can't provide are
-[Nova D2](novad2.md).
+[Phylax D2](novad2.md).
 
 The C++ build for RPCortex v2 is described in [Nova D1 on RPCortex v2](novad1-v2.md); module status for it
 moves there as each module is brought up on a board.
@@ -127,7 +127,7 @@ Drivers exist for every module; the gap is on-hardware bring-up, one at a time.
 - **todo**: Footprint reduction (deferred to the custom-firmware phase; see the plan).
 - **todo**: IR TX off `esp32.RMT` → RP2 timing loop → PIO.
 
-## Not in V1 → Nova D2
+## Not in V1 → Phylax D2
 WiFi pcap/Wireshark, LF RFID emulate, dual-band WiFi, multi-threading, PSRAM / richer UI.
 See [novad2.md](novad2.md).
 

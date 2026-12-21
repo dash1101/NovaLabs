@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the Nova D2 concept art into site/pages/d2.html.
+"""Write the Phylax D2 concept art into site/pages/d2.html.
 
     python3 site/d2_art.py                 use nd_art.py from ../hardware/nova-d2/promo
     python3 site/d2_art.py --art DIR       use nd_art.py from DIR
@@ -219,7 +219,7 @@ def phone_app(A):
          t(14, 15.5, "12:04", 10.5, MONO, 500, "#c3cde0"),
          '<rect x="204" y="7" width="22" height="10" rx="2.4" fill="none" stroke="#9fb0cc" stroke-width="1.3"/>'
          '<rect x="206" y="9" width="15.5" height="6" rx="1.2" fill="#3ddc97"/>',
-         t(14, 48, "Nova D2", 18, DISPLAY, 700, "#ffffff", ls=-0.3),
+         t(14, 48, "Phylax D2", 18, DISPLAY, 700, "#ffffff", ls=-0.3),
          '<circle cx="168" cy="43" r="3.5" fill="#3ddc97"/>', t(176, 46.5, "Paired", 10.5, BODY, 600, "#3ddc97"),
          A.glyph("lock", 13, 56, 11, "#5b9bff", 2.4), t(28, 65, "ENCRYPTED BLUETOOTH LINK", 7.5, MONO, 600, "#5b9bff", ls=.8),
          # LoRa messages: read and send
@@ -283,7 +283,7 @@ def companion(A):
     lx0, ly0, lx1, ly1 = 76.5, 66.0, px - 1.5, 56.0
     mx, my = (lx0 + lx1) / 2.0, (ly0 + ly1) / 2.0 - 4
     svg = ('<svg class="nd-svg nd-scene" viewBox="0 0 172 116" role="img" aria-label="Concept art of the companion app: '
-           'the Nova D2 beside a phone, joined by an encrypted Bluetooth link. The phone shows LoRa messages, files and '
+           'the Phylax D2 beside a phone, joined by an encrypted Bluetooth link. The phone shows LoRa messages, files and '
            'scripts going both ways, and captures sent from the device" focusable="false">' + A.defs()
            + '<clipPath id="nd-phone"><rect width="240" height="480" rx="14"/></clipPath>'
            + '<g transform="translate(4 26) scale(%g)">%s</g>' % (k, dev)
@@ -440,7 +440,7 @@ def world(A):
     sc.append('<g class="sc" data-sc="subghz" data-d-w="-76" data-d-n="-104"><g class="w-fit"%s><g class="w-waves">%s</g>'
               '<g class="w-fob">%s</g></g></g>' % (fit((100, -27, 1), (104, -11, .76)), waves, fob))
 
-    # LoRa: a skyline, a relay on the tallest roof, and another Nova D2 on the hill; a message hops home
+    # LoRa: a skyline, a relay on the tallest roof, and another Phylax D2 on the hill; a message hops home
     blds = [(54, 7, 9), (61.5, 6, 15), (68, 8, 7), (76.5, 7, 21), (84, 9, 12), (93.5, 5, 16), (99, 7, 8)]
     city = ['<path d="M100 -4 C106 -4 108 -13 114 -13 S122 -9 128 -8 V-4Z" fill="#0f1522" stroke="#222c44" stroke-width=".3"/>']
     for i, (x, w, h) in enumerate(blds):
@@ -523,7 +523,7 @@ def fix_inside(s):
 
 def stage(A):
     svg = ('<svg class="nd-svg" viewBox="%s" data-vb="%s" data-vb-narrow="%s" '
-           'role="img" aria-label="Concept drawing of the Nova D2: a colour screen on the left, a D-pad with Home and Back '
+           'role="img" aria-label="Concept drawing of the Phylax D2: a colour screen on the left, a D-pad with Home and Back '
            'on the right, and two folding antennas on top" focusable="false">' % (STAGE_VB, STAGE_VB, STAGE_VB_NARROW)
            + A.defs() + fix_inside(A.device("home", site=True)) + "</svg>")
     glow = "".join('<span data-tone="%s"></span>' % k for k in ("blue", "violet", "teal", "magenta", "green", "amber", "cyan", "rose"))
@@ -575,7 +575,7 @@ def hero(A):
     # the radios coming on: a ring at the top of each antenna, as % of the frame
     rips = "".join('<span class="ndh-rip" style="left:%.2f%%;top:%.2f%%;--i:%d"></span>' % ((x + 4) / 126 * 100, (y + 52) / 110 * 100, i)
                    for i, (x, y) in enumerate([(14.7, -49.5), (49.8, -49.6)]))
-    return prefix_ids('<div class="ndh-stack" role="img" aria-label="Concept art of the Nova D2: a dark handheld with a colour '
+    return prefix_ids('<div class="ndh-stack" role="img" aria-label="Concept art of the Phylax D2: a dark handheld with a colour '
                       'screen on its left showing the RPCortex menus, a D-pad with Home and Back on its right, and two folding '
                       'antennas on top"><span class="ndh-shadow"></span>%s%s</div>' % (out, rips))
 

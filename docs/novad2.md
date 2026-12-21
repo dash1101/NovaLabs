@@ -1,4 +1,4 @@
-# Nova D2
+# Phylax D2
 
 **Status: in development: board design.** The schematic is done and checked against the datasheets, and an
 independent review of it is finished with its fixes applied. The NFC chip is now the ST25R3916,
@@ -6,10 +6,10 @@ the same one the Flipper Zero uses. Board layout and routing are in progress. No
 been built or ordered yet, and parts, size and dates can still change. The target price is $159 for
 a first production run of 500; it is an estimate, not a final price.
 
-The Nova D2 is the next Nova device: one purpose-built board in a proper case, with more radios
+The Phylax D2 is the next device after the Nova D1: one purpose-built board in a proper case, with more radios
 and better power than the D1. The Nova D1 is mostly finished and stays a kit prototype of
 off-the-shelf modules, delivered as an RPCortex package; from here on it gets software work. The
-[Nova D2 page](https://novalabs.app/d2) walks through the D2 part by part.
+[Phylax D2 page](https://novalabs.app/d2) walks through the D2 part by part.
 
 ## Why a second device
 
@@ -83,9 +83,9 @@ on one core while the UI owns the other.
 The Nova screens are driven by the D1's knob today. On the D2, up and down take the place of
 turning, and left and right are new, so the screens will need to work with both.
 
-## Nova D1 & D2 compared
+## Nova D1 & Phylax D2 compared
 
-| Feature | Nova D1 | Nova D2 |
+| Feature | Nova D1 | Phylax D2 |
 |---|---|---|
 | Build | Off-the-shelf modules | One purpose-built board |
 | Wi-Fi | 2.4 GHz | 2.4 GHz, plus 5 GHz on the ESP32-C5 |
