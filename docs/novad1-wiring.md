@@ -24,74 +24,74 @@ Full walkthrough: **`SETUP.md`** in the package.
 
 <!-- BEGIN GENERATED PINMAPS -->
 
-*Generated from the board profiles in `novaboard.py` — the code is the source of truth, so these cannot drift. Regenerate with `repo/tools/novad1/gen_wiring.py`.*
+*Generated from the board profiles in `phylaxboard.py`. The code is the source of truth, so these cannot drift. Regenerate with `repo/tools/phylaxd1/gen_wiring.py`.*
 
 ### Raspberry Pi Pico 2 W  <code>pico2w</code>
 
 **rp2350** · status: **draft** · 23 GPIO assigned · display on **I2C**
 
-> **Do not use GPIO 23, 24, 25, 29** — the board itself owns them (wireless module / VSYS sense). They look free on a pinout diagram but are not.
+> **Do not use GPIO 23, 24, 25, 29**: the board itself owns them (wireless module / VSYS sense). They look free on a pinout diagram but are not.
 
 | Group | Signal | GPIO | Notes |
 |---|---|---|---|
-| I2C bus | `sda` | **4** | I2C data — Display, PN532, RTC all share this |
+| I2C bus | `sda` | **4** | I2C data. Display, PN532, RTC all share this |
 |  | `scl` | **5** | I2C clock |
-| SPI bus (radios) | `spi_sck` | **18** | SPI clock — Separate CS per device |
+| SPI bus (radios) | `spi_sck` | **18** | SPI clock. Separate CS per device |
 |  | `spi_mosi` | **19** | SPI out (MOSI) |
 |  | `spi_miso` | **16** | SPI in (MISO) |
 | microSD | `sd_cs` | **9** | SD chip select |
 | CC1101 sub-GHz | `cc_cs` | **17** | CC1101 chip select |
 |  | `cc_gdo0` | **20** | CC1101 GDO0 (data) |
-| SX1276 LoRa | `sx_cs` | **21** | SX1276 chip select (NSS) — DIO0 not needed - the driver polls |
+| SX1276 LoRa | `sx_cs` | **21** | SX1276 chip select (NSS). DIO0 not needed - the driver polls |
 |  | `sx_rst` | **12** | SX1276 reset |
-| GPS | `gps_tx` | **0** | MCU TX -> GPS RX — UART, 9600 baud |
+| GPS | `gps_tx` | **0** | MCU TX -> GPS RX. UART, 9600 baud |
 |  | `gps_rx` | **1** | MCU RX <- GPS TX |
-| Controls | `enc_a` | **14** | Encoder A — EC11 encoder + 2 buttons |
+| Controls | `enc_a` | **14** | Encoder A. EC11 encoder + 2 buttons |
 |  | `enc_b` | **15** | Encoder B |
 |  | `enc_sw` | **13** | Encoder button (Select) |
 |  | `btn1` | **22** | Button 1 (Back) |
 |  | `btn2` | **26** | Button 2 (Home) |
-| Infrared | `ir_tx` | **6** | IR emitter — TX is PWM at 38 kHz |
+| Infrared | `ir_tx` | **6** | IR emitter. TX is PWM at 38 kHz |
 |  | `ir_rx` | **7** | IR receiver |
 | Feedback | `buzzer` | **27** | Buzzer |
 |  | `vibe` | **28** | Vibration motor |
 | Sensors | `dht` | **3** | DHT11/22 data |
-| Power sense | `battery` | _unset_ | Battery ADC (via divider) — Optional - unset unless wired |
+| Power sense | `battery` | _unset_ | Battery ADC (via divider). Optional - unset unless wired |
 |  | `vbus` | _unset_ | USB-power sense |
 
 *Display on I2C. SD shares the radio SPI0 bus. Kill-switch on GPIO 8. iButton / LF front-end need a GPIO expander.*
 
-### ESP32-S3 (Nova D1 rev A)  <code>esp32s3</code>
+### ESP32-S3 (Phylax D1 rev A)  <code>esp32s3</code>
 
 **esp32s3** · 24 GPIO assigned
 
 | Group | Signal | GPIO | Notes |
 |---|---|---|---|
-| I2C bus | `sda` | **8** | I2C data — Display, PN532, RTC all share this |
+| I2C bus | `sda` | **8** | I2C data. Display, PN532, RTC all share this |
 |  | `scl` | **9** | I2C clock |
-| SPI bus (radios) | `spi_sck` | **12** | SPI clock — Separate CS per device |
+| SPI bus (radios) | `spi_sck` | **12** | SPI clock. Separate CS per device |
 |  | `spi_mosi` | **11** | SPI out (MOSI) |
 |  | `spi_miso` | **13** | SPI in (MISO) |
 | microSD | `sd_cs` | **15** | SD chip select |
 | CC1101 sub-GHz | `cc_cs` | **10** | CC1101 chip select |
 |  | `cc_gdo0` | **14** | CC1101 GDO0 (data) |
-| SX1276 LoRa | `sx_cs` | **21** | SX1276 chip select (NSS) — DIO0 not needed - the driver polls |
+| SX1276 LoRa | `sx_cs` | **21** | SX1276 chip select (NSS). DIO0 not needed - the driver polls |
 |  | `sx_rst` | **47** | SX1276 reset |
-| GPS | `gps_tx` | **17** | MCU TX -> GPS RX — UART, 9600 baud |
+| GPS | `gps_tx` | **17** | MCU TX -> GPS RX. UART, 9600 baud |
 |  | `gps_rx` | **18** | MCU RX <- GPS TX |
-| Controls | `enc_a` | **4** | Encoder A — EC11 encoder + 2 buttons |
+| Controls | `enc_a` | **4** | Encoder A. EC11 encoder + 2 buttons |
 |  | `enc_b` | **5** | Encoder B |
 |  | `enc_sw` | **6** | Encoder button (Select) |
 |  | `btn1` | **7** | Button 1 (Back) |
 |  | `btn2` | **16** | Button 2 (Home) |
-| Infrared | `ir_tx` | **39** | IR emitter — TX is PWM at 38 kHz |
+| Infrared | `ir_tx` | **39** | IR emitter. TX is PWM at 38 kHz |
 |  | `ir_rx` | **38** | IR receiver |
 | Feedback | `buzzer` | **40** | Buzzer |
 |  | `vibe` | **41** | Vibration motor |
 |  | `led` | **48** | Status LED |
 | Sensors | `dht` | **2** | DHT11/22 data |
 |  | `ibutton` | **1** | iButton / 1-Wire |
-| Power sense | `battery` | _unset_ | Battery ADC (via divider) — Optional - unset unless wired |
+| Power sense | `battery` | _unset_ | Battery ADC (via divider). Optional - unset unless wired |
 |  | `vbus` | _unset_ | USB-power sense |
 
 *One shared SPI bus for SD + both radios.*
@@ -100,33 +100,33 @@ Full walkthrough: **`SETUP.md`** in the package.
 
 **rp2350b** · status: **draft** · 23 GPIO assigned · display on **I2C**
 
-> **Do not use GPIO 23, 24, 25, 29** — the board itself owns them (wireless module / VSYS sense). They look free on a pinout diagram but are not.
+> **Do not use GPIO 23, 24, 25, 29**: the board itself owns them (wireless module / VSYS sense). They look free on a pinout diagram but are not.
 
 | Group | Signal | GPIO | Notes |
 |---|---|---|---|
-| I2C bus | `sda` | **4** | I2C data — Display, PN532, RTC all share this |
+| I2C bus | `sda` | **4** | I2C data. Display, PN532, RTC all share this |
 |  | `scl` | **5** | I2C clock |
-| SPI bus (radios) | `spi_sck` | **18** | SPI clock — Separate CS per device |
+| SPI bus (radios) | `spi_sck` | **18** | SPI clock. Separate CS per device |
 |  | `spi_mosi` | **19** | SPI out (MOSI) |
 |  | `spi_miso` | **16** | SPI in (MISO) |
 | microSD | `sd_cs` | **9** | SD chip select |
 | CC1101 sub-GHz | `cc_cs` | **17** | CC1101 chip select |
 |  | `cc_gdo0` | **20** | CC1101 GDO0 (data) |
-| SX1276 LoRa | `sx_cs` | **21** | SX1276 chip select (NSS) — DIO0 not needed - the driver polls |
+| SX1276 LoRa | `sx_cs` | **21** | SX1276 chip select (NSS). DIO0 not needed - the driver polls |
 |  | `sx_rst` | **12** | SX1276 reset |
-| GPS | `gps_tx` | **0** | MCU TX -> GPS RX — UART, 9600 baud |
+| GPS | `gps_tx` | **0** | MCU TX -> GPS RX. UART, 9600 baud |
 |  | `gps_rx` | **1** | MCU RX <- GPS TX |
-| Controls | `enc_a` | **14** | Encoder A — EC11 encoder + 2 buttons |
+| Controls | `enc_a` | **14** | Encoder A. EC11 encoder + 2 buttons |
 |  | `enc_b` | **15** | Encoder B |
 |  | `enc_sw` | **13** | Encoder button (Select) |
 |  | `btn1` | **22** | Button 1 (Back) |
 |  | `btn2` | **26** | Button 2 (Home) |
-| Infrared | `ir_tx` | **6** | IR emitter — TX is PWM at 38 kHz |
+| Infrared | `ir_tx` | **6** | IR emitter. TX is PWM at 38 kHz |
 |  | `ir_rx` | **7** | IR receiver |
 | Feedback | `buzzer` | **27** | Buzzer |
 |  | `vibe` | **28** | Vibration motor |
 | Sensors | `dht` | **3** | DHT11/22 data |
-| Power sense | `battery` | _unset_ | Battery ADC (via divider) — Optional - unset unless wired |
+| Power sense | `battery` | _unset_ | Battery ADC (via divider). Optional - unset unless wired |
 |  | `vbus` | _unset_ | USB-power sense |
 
 *Drop-in upgrade from the Pico 2 W: same header pinout, so the same map. Adds 8 MB PSRAM, 16 MB flash and extra GPIO beyond GP28 — put ibutton and the LF front-end there once the numbering is confirmed.*

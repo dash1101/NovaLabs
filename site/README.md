@@ -66,12 +66,12 @@ turns over) are `VIEWS` and `MODES` at the top of `js/d2-3d.js`.
 `link_text`; `tone` is `warn` or `ok`). Empty it to hide the bar.
 
 **The simulator is paused.** `d1-sim.html` is a short note and is not linked from the nav; `js/sim.js` and
-`sim/novad1-sim.wasm` stay in the repository. To bring it back, restore `scripts: js/sim.js` and the simulator
+`sim/phylaxd1-sim.wasm` stay in the repository (`sim/novad1-sim.wasm`, the last build under the old name, stays until the new one is published). To bring it back, restore `scripts: js/sim.js` and the simulator
 markup in `site/pages/d1-sim.html` from git history, and put it back in the nav.
 
-**Update the simulator.** `sim/novad1-sim.wasm` is the Phylax D1 package for RPCortex v2 compiled to
+**Update the simulator.** `sim/phylaxd1-sim.wasm` is the Phylax D1 package for RPCortex v2 compiled to
 WebAssembly. It does not follow the source on its own: after a change to `RPCortex-v2/os/apps/phylaxd1`,
-run `os/host/build_sim.sh <this repo>/sim/novad1-sim.wasm` there (it needs `zig`; the script header says how
+run `os/host/build_sim.sh <this repo>/sim/phylaxd1-sim.wasm` there (it needs `zig`; the script header says how
 to get it from pip) and commit the result. The line under the simulator shows the build it came from.
 
 ## Writing about the products
