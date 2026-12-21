@@ -498,6 +498,10 @@ html.reveal-js .reveal.in { opacity: 1; transform: none; }
 .d2-fig-box { border-radius: 12px; overflow: hidden; background: radial-gradient(110% 80% at 45% 62%, rgba(91,155,255,.10), transparent 70%); }
 .d2-fig-box .nd-svg { display: block; width: 100%; height: auto; }
 .d2-fig figcaption { font: 500 12px/1.4 var(--mono); color: var(--faint); padding: 8px 2px 2px; }
+/* why carry one (Phylax D2 page): the audience tags in red, like the tour's */
+.why .card .tag { color: var(--red-hi); }
+.why .duo { margin-top: 16px; }
+.why .nw { white-space: nowrap; }
 .tm-note p { font: 400 12px/1.6 var(--mono); color: var(--faint); margin: 0; padding-bottom: 8px; }
 
 /* ---- the move notice: shown once to visitors the old novalabs.app address sent here (ds/ds.js) ---- */
