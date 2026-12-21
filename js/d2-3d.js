@@ -1,0 +1,561 @@
+/* The Phylax D2 tour in 3D: the prototype's model (img/d2/model/phylax-d2.glb, built by
+   site/d2_model.py), turned, opened and lit as the chapters scroll past.
+
+   js/d2.js imports this module only when the tour nears the screen, and only where WebGL works and
+   motion is welcome; everywhere else the tour shows still renders. Each chapter names a view
+   (data-view): where the camera goes and how far the case opens. The parts a chapter is about
+   (data-parts) get a red rim, and the screen shows the chapter's app (data-s, from img/d2/screens/).
+   Everything moves on critically damped springs, so nothing starts or stops with a jerk. A visitor
+   can drag (or use the arrow keys) to turn the model, take it apart and put it back together, and
+   reset the view. Rendering stops while the stage is off screen or the tab is hidden.
+
+   The model's contract: one node per part with userData {part, explode: [dx, dy, dz] in design mm},
+   meshes carrying userData.hl (a chapter key), and a mesh named screen_display. Design axes are
+   x right, y up the face, z out of the face; the model is y-up, so design (x, y, z) is (x, z, -y). */
+import * as THREE from './vendor/three-0.188.0/build/three.module.js';
+import { GLTFLoader } from './vendor/three-0.188.0/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from './vendor/three-0.188.0/examples/jsm/loaders/DRACOLoader.js';
+import { RoomEnvironment } from './vendor/three-0.188.0/examples/jsm/environments/RoomEnvironment.js';
+
+const VENDOR = new URL('./vendor/three-0.188.0/', import.meta.url).href;
+const MM = 0.001;
+const DEG = Math.PI / 180;
+const RED = new THREE.Color('#ef4444');
+const AMBER = new THREE.Color('#fbbf24');
+
+// the parts, in layers from the face down
+const FRONT = ['front_shell', 'end_cap', 'dpad', 'ok', 'cap_power', 'cap_home', 'cap_back', 'light_pipe', 'insert_H3', 'insert_H4'];
+const PANEL = ['panel', 'retainer'];
+const CELL = ['cell', 'cell_foam'];
+const BACKIN = ['nfc', 'coil', 'motor', 'wifi'];
+const BACK = ['back', 'screw_H1', 'screw_H2', 'screw_H3', 'screw_H4'];
+
+// how far the case opens: per part, a drift along the depth (design mm) and an opacity
+function layers(list, dz, op) { const o = {}; list.forEach(function (k) { o[k] = [dz, op]; }); return o; }
+const MODES = {
+  closed: {},
+  lid: layers(FRONT, 46, 0),
+  tray: Object.assign(layers(FRONT, 70, 0), layers(PANEL, 62, 0), layers(['board'], 54, 0), layers(CELL, 44, 0)),
+  cell: Object.assign(layers(FRONT, 70, 0), layers(PANEL, 62, 0), { board: [34, 1] }),
+  under: Object.assign(layers(BACK, -46, 0), layers(BACKIN, -36, 0), layers(CELL, -26, 0)),
+  apart: 'explode'
+};
+// the views: camera azimuth and elevation (degrees; 0 looks at the face from its bottom edge),
+// how the case opens, whether the device turns over, how close the camera comes and how much it
+// leans toward the chapter's parts (focus 1) rather than the whole device (0)
+const VIEWS = {
+  home: { az: 24, el: 30, mode: 'closed', fit: 1.0 },
+  spin: { az: 24, el: 28, mode: 'closed', fit: 1.0, spin: 7 },
+  screen: { az: 4, el: 64, mode: 'closed', fit: 1.0, focus: 0.95, look: 'screen', near: [1.3, 0.5] },
+  keys: { az: 16, el: 54, mode: 'closed', fit: 1.0, focus: 1 },
+  edge: { az: 150, el: 26, mode: 'closed', fit: 1.0, focus: 1 },
+  lid: { az: 18, el: 50, mode: 'lid', fit: 1.0, focus: 1 },
+  tray: { az: 12, el: 58, mode: 'tray', fit: 1.0, focus: 1 },
+  cell: { az: 30, el: 24, mode: 'cell', fit: 0.78, focus: 0.8 },
+  under: { az: 20, el: 52, mode: 'under', flip: 1, fit: 1.0, focus: 1 },
+  apart: { az: 34, el: 20, mode: 'apart', fit: 1.05 }
+};
+
+/* a critically damped spring toward a target: it eases out with no overshoot, however the target jumps */
+function Spring(v, smooth) { this.v = v; this.t = v; this.vel = 0; this.s = smooth; }
+Spring.prototype.step = function (dt) {
+  if (this.v === this.t && !this.vel) return false;
+  const w = 2 / this.s, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const c = this.v - this.t, tmp = (this.vel + w * c) * dt;
+  this.vel = (this.vel - w * tmp) * e;
+  this.v = this.t + (c + tmp) * e;
+  if (Math.abs(this.v - this.t) < 1e-6 && Math.abs(this.vel) < 1e-5) { this.v = this.t; this.vel = 0; }
+  return true;
+};
+
+export function webglOK() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+  } catch (e) { return false; }
+}
+
+function shadowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(0,0,0,.75)');
+  r.addColorStop(.55, 'rgba(0,0,0,.35)');
+  r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// a rim of red light on the parts a chapter is about: emissive, strongest where the surface turns away
+function addRim(mat, u) {
+  mat.onBeforeCompile = function (sh) {
+    sh.uniforms.uRim = u.uRim;
+    sh.uniforms.uRimColor = u.uRimColor;
+    sh.fragmentShader = 'uniform float uRim;\nuniform vec3 uRimColor;\n' + sh.fragmentShader.replace(
+      '#include <color_fragment>',
+      '#include <color_fragment>\n' +
+      'diffuseColor.rgb = mix(diffuseColor.rgb, uRimColor * (0.3 + 0.7 * dot(diffuseColor.rgb, vec3(0.333))), uRim * 0.45);').replace(
+      '#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n' +
+      'float rimF = 1.0 - abs(dot(normal, normalize(vViewPosition)));\n' +
+      'totalEmissiveRadiance += uRimColor * uRim * (0.22 + 2.0 * pow(rimF, 2.0));');
+  };
+  mat.customProgramCacheKey = function () { return 'd2rim'; };
+}
+
+export function mount(box, opt) {
+  opt = opt || {};
+  const narrow = opt.narrow || window.matchMedia('(max-width: 900px)');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'd3-canvas';
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'A 3D model of the Phylax D2 prototype. Drag or use the arrow keys to turn it.');
+  canvas.setAttribute('aria-describedby', 'd3-hint');
+  box.insertBefore(canvas, box.firstChild);
+
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.62;
+  const key = new THREE.DirectionalLight(0xfff1e6, 2.4);
+  key.position.set(0.35, 0.7, 0.45);
+  const rim = new THREE.DirectionalLight(0xff4d45, 2.2);
+  rim.position.set(-0.55, 0.28, -0.6);
+  const fill = new THREE.HemisphereLight(0xb8c4dc, 0x0a0a0c, 0.35);
+  scene.add(key, rim, fill);
+
+  const camera = new THREE.PerspectiveCamera(30, 1.5, 0.005, 5);
+  const pivot = new THREE.Group();
+  scene.add(pivot);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, opacity: 0.85 }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.renderOrder = -1;
+  scene.add(shadow);
+
+  const S = {
+    az: new Spring(24, 0.55), el: new Spring(30, 0.55), dist: new Spring(0.5, 0.6),
+    tx: new Spring(0, 0.5), ty: new Spring(0, 0.5), tz: new Spring(0, 0.5),
+    flip: new Spring(0, 0.7), uaz: new Spring(0, 0.6), uel: new Spring(0, 0.6), scr: new Spring(1, 0.1)
+  };
+  const parts = {}, groups = {}, rims = {};
+  let model = null, screen = null, led = null;
+  const centre = new THREE.Vector3(), restBox = new THREE.Box3();
+  let view = VIEWS.home, chapter = null, apart = false, killed = false, spinAz = 0;
+  let screenWant = 'home', screenHave = 'home';
+  const texCache = {};
+  let running = false, visible = true, raf = 0, last = 0, lastInput = 0, frameSkip = false;
+  let drag = null, inertia = 0, manual = false, vnow = 0;
+  const tmpBox = new THREE.Box3(), tmpV = new THREE.Vector3();
+
+  function size() {
+    const w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrow.matches ? 1.5 : 1.75));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    aim(false);
+  }
+
+  /* ---- the model ---- */
+  function prepare(gltf) {
+    model = gltf.scene;
+    model.traverse(function (o) {
+      if (o.userData && o.userData.part) {
+        const e = o.userData.explode || [0, 0, 0];
+        parts[o.userData.part] = {
+          node: o, base: o.position.clone(), explode: new THREE.Vector3(e[0] * MM, e[2] * MM, -e[1] * MM),
+          off: [new Spring(0, 0.5), new Spring(0, 0.5), new Spring(0, 0.5)], op: new Spring(1, 0.35),
+          mats: [], delay: 0, pending: null, layer: 4
+        };
+      }
+    });
+    model.traverse(function (o) {
+      if (!o.isMesh) return;
+      o.material = o.material.clone();
+      o.material.userData.op = o.material.opacity;
+      let p = o.parent;
+      while (p && !(p.userData && p.userData.part)) p = p.parent;
+      if (p) { parts[p.userData.part].mats.push(o.material); o.userData.inPart = p.userData.part; }
+      let h = o;
+      while (h && !(h.userData && h.userData.hl)) h = h.parent;
+      if (h && h !== model) {
+        const k = h.userData.hl;
+        (groups[k] = groups[k] || []).push(o);
+        if (!rims[k]) rims[k] = { uRim: { value: 0 }, uRimColor: { value: RED.clone() }, s: new Spring(0, 0.3) };
+        if (o.name !== 'screen_display') addRim(o.material, rims[k]);      // the picture keeps its colours
+      }
+      if (o.name === 'screen_display' || (o.parent && o.parent.name === 'screen_display')) screen = o;
+    });
+    if (parts.light_pipe && parts.light_pipe.mats[0]) {
+      led = parts.light_pipe.mats[0];
+      led.emissive = RED.clone();
+      led.emissiveIntensity = 0.9;
+    }
+    if (screen) {
+      texCache.home = screen.material.emissiveMap;
+      screen.material.emissive = new THREE.Color(1, 1, 1);
+    }
+    model.updateMatrixWorld(true);
+    restBox.setFromObject(model);
+    restBox.getCenter(centre);
+    model.position.sub(centre);
+    pivot.position.copy(centre);
+    pivot.add(model);
+    const sz = restBox.getSize(tmpV);
+    shadow.scale.set(sz.x * 1.5, sz.z * 2.1, 1);
+    shadow.position.set(centre.x, restBox.min.y - 0.0004, centre.z);
+    // the order the parts move in when the case opens: outer layers first
+    Object.keys(parts).forEach(function (k) {
+      parts[k].layer = FRONT.indexOf(k) >= 0 ? 0 : PANEL.indexOf(k) >= 0 ? 1 : k === 'board' ? 2 : CELL.indexOf(k) >= 0 ? 3 : 4;
+    });
+  }
+
+  // where every part goes for a view
+  function targets(v) {
+    const m = MODES[apart ? 'apart' : v.mode];
+    const out = {};
+    Object.keys(parts).forEach(function (k) {
+      const p = parts[k];
+      if (m === 'explode') out[k] = { off: p.explode.clone(), op: 1 };
+      else if (m[k]) out[k] = { off: new THREE.Vector3(0, m[k][0] * MM, 0), op: m[k][1] };
+      else out[k] = { off: new THREE.Vector3(), op: 1 };
+    });
+    return out;
+  }
+  // put the parts (and the turn) where the view wants them, measure, and put them back
+  function measure(T, flip, keys) {
+    const saved = [];
+    Object.keys(parts).forEach(function (k) {
+      saved.push([k, parts[k].node.position.clone()]);
+      parts[k].node.position.copy(parts[k].base).add(T[k].off);
+    });
+    const rz = pivot.rotation.z, ry = pivot.rotation.y, py = pivot.position.y;
+    pivot.rotation.set(0, 0, flip * Math.PI);
+    pivot.position.y = centre.y;
+    pivot.updateMatrixWorld(true);
+    const all = new THREE.Box3(), f = new THREE.Box3();
+    Object.keys(parts).forEach(function (k) { if (T[k].op > 0.5) all.expandByObject(parts[k].node); });
+    // the chapter's parts that stay in view (a part on a layer that has lifted away does not count)
+    (keys || []).forEach(function (k) {
+      (groups[k] || []).forEach(function (o) { if (!o.userData.inPart || T[o.userData.inPart].op > 0.5) f.expandByObject(o); });
+    });
+    saved.forEach(function (s) { parts[s[0]].node.position.copy(s[1]); });
+    pivot.rotation.set(0, ry, rz);
+    pivot.position.y = py;
+    pivot.updateMatrixWorld(true);
+    return { all: all, focus: f };
+  }
+
+  function fitDist(r) {
+    const v = camera.fov * DEG, h = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
+    return r / Math.sin(Math.min(v, h) / 2);
+  }
+
+  // the camera's goal for the current view and chapter; stagger: the parts leave layer by layer
+  function aim(stagger) {
+    if (!model) return;
+    const v = apart ? VIEWS.apart : view;
+    const T = targets(v);
+    let keys = chapter && !apart ? chapter.parts : [];
+    if (!keys.length && v.look && !apart) keys = [v.look];      // frame it, without the rim
+    const flip = apart ? 0 : (v.flip || 0);
+    const M = measure(T, flip, keys);
+    const c = M.all.getCenter(new THREE.Vector3());
+    let r = M.all.getSize(new THREE.Vector3()).length() / 2;
+    let target = c;
+    if (v.focus && !M.focus.isEmpty()) {
+      const fc = M.focus.getCenter(new THREE.Vector3()), fr = M.focus.getSize(new THREE.Vector3()).length() / 2;
+      target = fc.lerp(c, 1 - v.focus * 0.72);
+      const n = v.near || [2.0, 0.7];
+      r = Math.max(fr * n[0], r * n[1]);
+    }
+    S.tx.t = target.x; S.ty.t = target.y; S.tz.t = target.z;
+    S.dist.t = Math.min(0.9, fitDist(r) * v.fit * (narrow.matches ? 0.98 : 0.92));
+    S.az.t = v.az; S.el.t = v.el;
+    S.flip.t = flip;
+    const now = manual ? vnow : performance.now();
+    Object.keys(parts).forEach(function (k) {
+      const p = parts[k], t = T[k];
+      const order = t.off.y < 0 ? 4 - p.layer : p.layer;
+      p.pending = t;
+      p.delay = stagger ? now + order * 70 : 0;
+    });
+    request();
+  }
+
+  /* ---- the screen: it dims, takes the new picture, comes back up ---- */
+  function wantScreen(name) {
+    name = name || 'home';
+    screenWant = name;
+    if (texCache[name] === undefined && opt.screens) {
+      texCache[name] = 'loading';
+      new THREE.TextureLoader().load(opt.screens + name + '.webp', function (t) {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.flipY = false;
+        t.anisotropy = 4;
+        texCache[name] = t;
+        request();
+      }, undefined, function () { texCache[name] = null; });
+    }
+    request();
+  }
+  function stepScreen() {
+    if (!screen) return;
+    const want = killed ? 'killed' : screenWant;
+    if (want !== screenHave) {
+      const ready = texCache[want] && texCache[want] !== 'loading';
+      S.scr.t = 0.03;
+      if (S.scr.v < 0.12 && ready) {
+        screen.material.emissiveMap = texCache[want];
+        screen.material.needsUpdate = true;
+        screenHave = want;
+        S.scr.t = 1;
+      }
+    } else S.scr.t = 1;
+    screen.material.emissiveIntensity = S.scr.v;
+  }
+
+  /* ---- each frame ---- */
+  function step(dt, now) {
+    let moving = false;
+    for (const k in S) if (S[k].step(dt)) moving = true;
+    stepScreen();
+    Object.keys(parts).forEach(function (k) {
+      const p = parts[k];
+      if (p.pending && now >= p.delay) {
+        p.off[0].t = p.pending.off.x; p.off[1].t = p.pending.off.y; p.off[2].t = p.pending.off.z;
+        p.op.t = p.pending.op;
+        p.pending = null;
+      }
+      let m = false;
+      p.off.forEach(function (s) { if (s.step(dt)) m = true; });
+      if (p.op.step(dt)) m = true;
+      if (m || p.pending) moving = true;
+      let press = 0;
+      if (view === VIEWS.keys && !apart && (k === 'dpad' || k === 'ok')) {
+        const ph = (now / 1700) % 1;
+        press = ph < 0.12 ? -Math.sin(ph / 0.12 * Math.PI) * 0.45 * MM : 0;
+      }
+      p.node.position.set(p.base.x + p.off[0].v, p.base.y + p.off[1].v + press, p.base.z + p.off[2].v);
+      const op = p.op.v, show = op > 0.01;
+      if (p.node.visible !== show) p.node.visible = show;
+      p.mats.forEach(function (mat) {
+        const tr = op < 0.995;
+        if (mat.transparent !== tr) { mat.transparent = tr; mat.depthWrite = !tr; mat.needsUpdate = true; }
+        mat.opacity = (mat.userData.op == null ? 1 : mat.userData.op) * op;
+      });
+    });
+    const want = chapter && !apart ? chapter.parts : [];
+    const tint = chapter && chapter.kill ? AMBER : RED;
+    Object.keys(rims).forEach(function (k) {
+      const r = rims[k];
+      r.s.t = want.indexOf(k) >= 0 ? 1 : 0;
+      if (r.s.step(dt)) moving = true;
+      r.uRim.value = r.s.v * (0.82 + 0.18 * Math.sin(now / 420));
+      r.uRimColor.value.copy(tint);
+    });
+    if (led) led.emissive.copy(killed ? AMBER : RED);
+
+    // the drag's coast after release
+    if (!drag && Math.abs(inertia) > 0.5) { S.uaz.t += inertia * dt; S.uaz.v = S.uaz.t; inertia *= Math.pow(0.03, dt); moving = true; }
+    if (view.spin && !apart && !drag) spinAz += view.spin * dt;
+
+    // alive: a slow sway and float
+    const t = now / 1000;
+    pivot.rotation.z = S.flip.v * Math.PI;
+    pivot.rotation.y = Math.sin(t * 0.37) * 0.022;
+    pivot.position.y = centre.y + Math.sin(t * 0.8) * 0.0007 + Math.sin(S.flip.v * Math.PI) * 0.06;
+
+    const az = (S.az.v + S.uaz.v + spinAz) * DEG, el = Math.max(-80, Math.min(86, S.el.v + S.uel.v)) * DEG;
+    const d = S.dist.v;
+    camera.position.set(S.tx.v + d * Math.cos(el) * Math.sin(az), S.ty.v + d * Math.sin(el), S.tz.v + d * Math.cos(el) * Math.cos(az));
+    camera.lookAt(S.tx.v, S.ty.v, S.tz.v);
+    const turning = S.flip.v * (1 - S.flip.v) * 4;
+    shadow.material.opacity = 0.85 * (1 - Math.min(1, turning * 1.3));
+    callout();
+    return moving;
+  }
+
+  const callEl = box.querySelector('.d3-call'), tipEl = box.querySelector('.d3-tip-t');
+  function callout() {
+    if (!callEl) return;
+    const k = chapter && !apart && chapter.call && chapter.parts[0];
+    const g = k && groups[k];
+    if (!g || drag) { callEl.classList.remove('show'); return; }
+    tmpBox.makeEmpty();
+    g.forEach(function (o) { if (o.visible && o.parent.visible) tmpBox.expandByObject(o); });
+    if (tmpBox.isEmpty()) { callEl.classList.remove('show'); return; }
+    tmpBox.getCenter(tmpV).project(camera);
+    if (tmpV.z > 1) { callEl.classList.remove('show'); return; }
+    const x = (tmpV.x * 0.5 + 0.5) * 100, y = (-tmpV.y * 0.5 + 0.5) * 100;
+    callEl.style.setProperty('--x', Math.max(4, Math.min(96, x)).toFixed(2) + '%');
+    callEl.style.setProperty('--y', Math.max(10, Math.min(94, y)).toFixed(2) + '%');
+    callEl.classList.toggle('left', x > 62);
+    callEl.classList.toggle('right', x < 38);
+    if (tipEl.textContent !== chapter.call) tipEl.textContent = chapter.call;
+    callEl.classList.add('show');
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (!running) return;
+    const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016);
+    last = now;
+    const moving = step(dt, now);
+    // when only the idle sway moves, draw every other frame
+    frameSkip = !moving && !drag && now - lastInput > 1500 ? !frameSkip : false;
+    if (!frameSkip) renderer.render(scene, camera);
+    raf = requestAnimationFrame(frame);
+  }
+  function request() {
+    if (!model) return;
+    const want = visible && !document.hidden && !manual;
+    if (want && !running) { running = true; last = 0; raf = requestAnimationFrame(frame); }
+    else if (!want && running) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  }
+
+  /* ---- the visitor's hands: drag to turn (on touch, sideways only, so the page still scrolls) ---- */
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), vx: 0 };
+    inertia = 0;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
+    box.classList.add('dragging');
+    lastInput = performance.now();
+    request();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const now = performance.now(), dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    S.uaz.t -= dx * 0.4; S.uaz.v = S.uaz.t;
+    if (e.pointerType !== 'touch') { S.uel.t = Math.max(-70, Math.min(55, S.uel.t + dy * 0.3)); S.uel.v = S.uel.t; }
+    drag.vx = -dx * 0.4 / (Math.max(1, now - drag.t) / 1000);
+    drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+    lastInput = now;
+    box.classList.add('turned');
+  });
+  function up(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    inertia = performance.now() - drag.t < 80 ? Math.max(-400, Math.min(400, drag.vx)) : 0;
+    drag = null;
+    box.classList.remove('dragging');
+  }
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('keydown', function (e) {
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'ArrowRight') S.uaz.t += k === 'ArrowLeft' ? 15 : -15;
+    else if (k === 'ArrowUp' || k === 'ArrowDown') S.uel.t = Math.max(-70, Math.min(55, S.uel.t + (k === 'ArrowUp' ? 10 : -10)));
+    else if (k === 'Home' || k === '0') { S.uaz.t = 0; S.uel.t = 0; }
+    else return;
+    e.preventDefault();
+    lastInput = performance.now();
+    box.classList.add('turned');
+    request();
+  });
+
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+    visible = es[0].isIntersecting;
+    request();
+  }).observe(box);
+  document.addEventListener('visibilitychange', request);
+  if (window.ResizeObserver) new ResizeObserver(size).observe(box);
+  else window.addEventListener('resize', size);
+
+  function settleSpin() {
+    if (!spinAz) return;
+    let s = spinAz % 360;
+    if (s > 180) s -= 360;
+    S.uaz.v += s;
+    spinAz = 0;
+  }
+
+  const api = {
+    canvas: canvas,
+    // a chapter: {view, parts: [], call, s, kill}
+    show: function (ch) {
+      chapter = ch;
+      view = VIEWS[ch.view] || VIEWS.home;
+      if (apart) { apart = false; if (opt.onApart) opt.onApart(false); }
+      killed = false;
+      S.uaz.t = 0; S.uel.t = 0; inertia = 0;
+      if (!view.spin) settleSpin();
+      wantScreen(ch.s);
+      aim(true);
+    },
+    // how far the current chapter has scrolled (0..1): the kill switch flips past the middle
+    progress: function (q) {
+      const k = !!(chapter && chapter.kill && q > 0.42);
+      if (k !== killed) {
+        killed = k;
+        if (k) wantScreen('killed');
+        wantScreen(chapter.s);
+        request();
+      }
+    },
+    apart: function (on) {
+      apart = !!on;
+      settleSpin();
+      aim(true);
+      if (opt.onApart) opt.onApart(apart);
+    },
+    isApart: function () { return apart; },
+    state: function () { return { view: Object.keys(VIEWS).find(function (k) { return VIEWS[k] === view; }), flip: S.flip.v, flipT: S.flip.t, apart: apart, parts: chapter && chapter.parts }; },
+    // for screen recordings: stop the page's own clock and step it by hand
+    manual: function (on) { manual = !!on; vnow = performance.now(); if (manual) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; } else request(); },
+    tick: function (dt) { vnow += dt * 1000; step(dt, vnow); renderer.render(scene, camera); },
+    // jump to where everything is going (for screenshots and tests)
+    settle: function () {
+      const now = performance.now() + 1e5;
+      for (let i = 0; i < 400; i++) step(0.05, now + i * 50);
+      renderer.render(scene, camera);
+    },
+    reset: function () {
+      S.uaz.t = 0; S.uel.t = 0; inertia = 0;
+      settleSpin();
+      apart = false;
+      if (opt.onApart) opt.onApart(false);
+      box.classList.remove('turned');
+      aim(true);
+    }
+  };
+
+  const draco = new DRACOLoader();
+  draco.setDecoderPath(VENDOR + 'examples/jsm/libs/draco/gltf/');
+  const loader = new GLTFLoader();
+  loader.setDRACOLoader(draco);
+  api.ready = new Promise(function (resolve, reject) {
+    loader.load(opt.url, function (gltf) {
+      prepare(gltf);
+      draco.dispose();
+      size();
+      if (chapter) api.show(chapter); else aim(false);
+      // start where the chapter is: no fly-in from nowhere
+      for (const k in S) { S[k].v = S[k].t; S[k].vel = 0; }
+      Object.keys(parts).forEach(function (k) {
+        const p = parts[k];
+        if (p.pending) { p.off[0].v = p.off[0].t = p.pending.off.x; p.off[1].v = p.off[1].t = p.pending.off.y;
+          p.off[2].v = p.off[2].t = p.pending.off.z; p.op.v = p.op.t = p.pending.op; p.pending = null; }
+      });
+      S.scr.v = 1;
+      renderer.compile(scene, camera);
+      request();
+      resolve(api);
+    }, function (e) {
+      if (opt.onProgress && e.lengthComputable) opt.onProgress(e.loaded / e.total);
+    }, reject);
+  });
+  return api;
+}
