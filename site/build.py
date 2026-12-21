@@ -119,7 +119,7 @@ class Site:
         links += '<a class="ext" href="%s" target="_blank" rel="noopener">%s</a>' % (e["href"], e["label"])
         formerly = '<small class="formerly">%s</small>' % self.site["formerly"] if self.site.get("formerly") else ""
         return ('<header class="nav"><div class="wrap nav-in">'
-                '<a class="brand" href="%s"><img class="wordmark" src="%simg/brand/wordmark.svg" alt="%s" width="106" height="35">%s</a>'
+                '<a class="brand" href="%s"><img class="wordmark" src="%simg/brand/wordmark-v2.svg" alt="%s" width="99" height="35">%s</a>'
                 '<button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>'
                 '<nav id="menu" class="menu" aria-label="Main">%s</nav></div></header>'
                 % (root, root, self.site["name"], formerly, links))
@@ -144,7 +144,7 @@ class Site:
             ext = ' target="_blank" rel="noopener"' if n["href"].startswith("http") else ""
             links += '<a href="%s"%s>%s</a>' % (resolve(n["href"], root), ext, n["label"])
         return ('<footer class="foot"><div class="wrap foot-in">'
-                '<a class="brand" href="%s"><img class="wordmark" src="%simg/brand/wordmark.svg" alt="%s" width="94" height="31"></a>'
+                '<a class="brand" href="%s"><img class="wordmark" src="%simg/brand/wordmark-v2.svg" alt="%s" width="88" height="31"></a>'
                 '<div class="foot-links">%s</div><small>%s</small></div></footer>'
                 % (root, root, self.site["name"], links, self.site["copyright"]))
 
@@ -167,7 +167,7 @@ class Site:
             '<link rel="canonical" href="%s">'
             '<meta property="og:site_name" content="%s"><meta property="og:type" content="website">'
             '<meta property="og:title" content="%s"><meta property="og:description" content="%s">'
-            '<meta property="og:url" content="%s"><meta property="og:image" content="%simg/og.png?v=2">'
+            '<meta property="og:url" content="%s"><meta property="og:image" content="%simg/og.png?v=3">'
             '<meta name="twitter:card" content="summary_large_image">'
             % (self.site.get("theme_color", "#090f1d"), url, self.site["name"], ttl, desc, url, self.site["url"]))
         if meta.get("noindex"):
