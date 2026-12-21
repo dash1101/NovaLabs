@@ -30,4 +30,4 @@ img/           Phylax D1 screen renders and the social card
 
 ---
 
-*&copy; 2026 Phylax (dash1101). All rights reserved.*
+*&copy; 2026 dash1101 (Phylax LLC). All rights reserved.*

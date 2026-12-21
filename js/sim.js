@@ -1,6 +1,6 @@
-// The Nova D1 simulator.
+// The Phylax D1 simulator.
 //
-// sim/novad1-sim.wasm is the Nova D1 package for RPCortex v2, compiled to
+// sim/novad1-sim.wasm is the Phylax D1 package for RPCortex v2, compiled to
 // WebAssembly from the same C++ the device runs (RPCortex-v2/os/host/sim_wasm.cpp,
 // built with build_sim.sh). This file is only the glass around it: it hands the
 // module the time and the key presses, and draws the panel's memory to a canvas.
