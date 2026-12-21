@@ -119,7 +119,7 @@ class Site:
         links += '<a class="ext" href="%s" target="_blank" rel="noopener">%s</a>' % (e["href"], e["label"])
         formerly = '<small class="formerly">%s</small>' % self.site["formerly"] if self.site.get("formerly") else ""
         return ('<header class="nav"><div class="wrap nav-in">'
-                '<a class="brand" href="%s"><img src="%slogo.svg" alt="">%s%s</a>'
+                '<a class="brand" href="%s"><img class="wordmark" src="%simg/brand/wordmark.svg" alt="%s" width="106" height="35">%s</a>'
                 '<button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>'
                 '<nav id="menu" class="menu" aria-label="Main">%s</nav></div></header>'
                 % (root, root, self.site["name"], formerly, links))
@@ -144,7 +144,7 @@ class Site:
             ext = ' target="_blank" rel="noopener"' if n["href"].startswith("http") else ""
             links += '<a href="%s"%s>%s</a>' % (resolve(n["href"], root), ext, n["label"])
         return ('<footer class="foot"><div class="wrap foot-in">'
-                '<a class="brand" href="%s"><img src="%slogo.svg" alt="">%s</a>'
+                '<a class="brand" href="%s"><img class="wordmark" src="%simg/brand/wordmark.svg" alt="%s" width="94" height="31"></a>'
                 '<div class="foot-links">%s</div><small>%s</small></div></footer>'
                 % (root, root, self.site["name"], links, self.site["copyright"]))
 
