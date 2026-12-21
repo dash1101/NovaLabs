@@ -53,7 +53,19 @@
   }
   window.addEventListener('scroll', request, { passive: true });
 
-  /* ---- the opening ---- */
+  /* ---- the film: plays muted while it is on screen, never with reduced motion (it has controls) ---- */
+  [].forEach.call(document.querySelectorAll('video.d2-video'), function (v) {
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && !reduce.matches) { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        else if (!e.isIntersecting && !v.paused) v.pause();
+      });
+    }, { threshold: .4 }).observe(v);
+  });
+
+  /* ---- the opening (the layered drawing; the page opens on a render now, so this only runs if the
+     drawing's d2-hero markers are put back in site/pages/d2.html) ---- */
   var hero = document.querySelector('.d2-hero-art');
   if (hero) (function () {
     var track = document.querySelector('.d2-open-track');

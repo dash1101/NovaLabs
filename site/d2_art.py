@@ -11,6 +11,8 @@ the RM2, Flipper files, the Phylax App Store, push-to-talk and the companion lin
 helpers), and fills these marked blocks in the page:
 
   <!-- d2-hero -->       the opening picture, as stacked layers js/d2.js pulls apart and puts together
+                         (only if the page has these markers: the page now opens on a render of the
+                         prototype instead, from img/d2/render/)
   <!-- d2-stage -->      the tour's drawing: every screen, the parts inside, the classes js/d2.js moves,
                          and two layers over it: the live screens (nd-live) and the scenes around the
                          device (nd-world: a key fob, a skyline, an NFC card, satellites, the phone)
@@ -609,7 +611,9 @@ def main():
 
     with open(PAGE, encoding="utf-8") as f:
         text = f.read()
-    new = inject(text, "d2-hero", hero(A))
+    new = text
+    if "<!-- d2-hero -->" in new:
+        new = inject(new, "d2-hero", hero(A))
     new = inject(new, "d2-stage", stage(A))
     comp = companion(A)
     if "<!-- d2-companion -->" in new:

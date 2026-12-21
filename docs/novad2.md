@@ -6,6 +6,10 @@ the same one the Flipper Zero uses. Board layout and routing are in progress. No
 been built or ordered yet, and parts, size and dates can still change. The target price is $159 for
 a first production run of 500; it is an estimate, not a final price.
 
+The Phylax D2 is a prototype and is not for sale. This device has not been authorized as required by the
+rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or
+lease, or sold or leased, until authorization is obtained.
+
 The Phylax D2 is the next device after the Phylax D1: one purpose-built board in a proper case, with more radios
 and better power than the D1. The Phylax D1 is mostly finished and stays a kit prototype of
 off-the-shelf modules, delivered as an RPCortex package; from here on it gets software work. The

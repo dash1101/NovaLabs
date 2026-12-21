@@ -249,6 +249,30 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
   .d2-hero-art { margin-inline: -6px; }
 }
 
+/* ---- the renders of the prototype (img/d2/render, img/d2/film). The page opens on one now; the
+   layered opening drawing above stays styled in case its d2-hero markers come back. The renders are
+   on a light studio ground, so each sits in its own rounded frame. ---- */
+.d2-hero-photo { grid-column: 2; grid-row: 1; margin: 0; min-width: 0; }
+.d2-shot { border-radius: 16px; overflow: hidden; background: #e6e7e8; }
+.d2-shot img, .d2-shot video { display: block; width: 100%; height: auto; }
+.d2-hero-photo .d2-shot { box-shadow: 0 30px 80px -30px rgba(0,0,0,.8); }
+.d2-hero-photo figcaption { font: 400 12px/1.5 var(--mono); color: var(--faint); text-align: center; margin-top: 12px; }
+.pill.proto i { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,.55); }
+.d2-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
+.d2-media { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); margin-top: clamp(14px, 2vw, 24px); align-items: start; }
+.d2-fig { margin: 0; padding: 10px; }
+.d2-fig figcaption { padding: 12px 6px 4px; font-size: 14.5px; line-height: 1.55; color: var(--dim); }
+.d2-fig figcaption b { color: var(--text); font-weight: 600; }
+.d2-size .d2-shot { background: #fff; }
+.d2-film .d2-shot { background: #000; }
+.fcc-note { margin: clamp(20px, 3vw, 32px) 0 0; max-width: 78ch; padding-left: 12px; border-left: 2px solid var(--line); font: 400 12px/1.6 var(--mono); color: var(--faint); }
+@media (max-width: 900px) {
+  .d2-hero-photo { grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 760px) {
+  .d2-gallery, .d2-media { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---- the drawing (both copies) ---- */
 .nd-svg .nd-o { transition: stroke .5s, stroke-width .5s; }
 .nd-svg .nd-part, .nd-svg .nd-front, .nd-svg .nd-inside, .nd-svg .nd-case { transition: opacity .6s cubic-bezier(.4, 0, .2, 1), filter .6s; }
@@ -278,7 +302,7 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 /* ---- the opening, scrolled: the track gives it room, the section pins inside it ---- */
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
   html.d2-js .d2-open-track { height: calc(100svh + 95svh); }
-  html.d2-js .d2-open { position: sticky; top: 60px; min-height: calc(100svh - 60px); box-sizing: border-box; }
+  html.d2-js .d2-open-track > .d2-open { position: sticky; top: 60px; min-height: calc(100svh - 60px); box-sizing: border-box; }
   html.d2-js .d2-cue { display: block; position: absolute; left: 50%; bottom: 22px; width: 1px; height: 44px; overflow: hidden;
     background: linear-gradient(to bottom, transparent, rgba(255,255,255,.14)); transition: opacity .5s; }
   html.d2-js .d2-cue i { position: absolute; left: 0; top: 0; width: 1px; height: 40%; background: #79aaff; transform: translateY(-100%); }
