@@ -172,7 +172,8 @@ signal names below are the same everywhere, so this section applies to any board
 - **iButton / 1-Wire reader:** data→`ibutton` with a 4.7k pull-up to 3V3, GND→GND.
 - **Battery sense:** Li-Po → TP4056 charger → a **voltage divider** (e.g. 100k/100k) →
   `battery` (an ADC-capable pin). **Never feed raw battery voltage into a GPIO.**
-  Set the divider ratio with `reg set Apps.NovaD1_BattDiv 2.0`.
+  Set the divider ratio with `reg set Apps.PhylaxD1_BattDiv 2.0` (on RPCortex v2 the key keeps
+  its old name, `Apps.NovaD1_BattDiv`).
 
 ⚠️ **3V3 vs 5V:** the display, CC1101, SX1276, PN532, DHT and GPS all run at 3V3. The
 microSD module usually wants 5V because it regulates onboard. Check each module's

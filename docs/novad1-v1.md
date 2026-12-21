@@ -109,7 +109,7 @@ Drivers exist for every module; the gap is on-hardware bring-up, one at a time.
 ### Notifications
 - **done**: Queue + unread bell.
 - **code**: Haptic alert: vibration + buzzer chirps per notification
-  (`Apps.NovaD1_Notify_Haptic`, guarded).
+  (`Apps.PhylaxD1_Notify_Haptic`, guarded).
 
 ### Comms
 - **done**: LoRa mesh: managed-flood routing + TTL + dedup + AES-128 (code).
@@ -123,7 +123,7 @@ Drivers exist for every module; the gap is on-hardware bring-up, one at a time.
 - **hw**: Board auto-detect, streamed install, async multitasking, TLS-fragmentation
   handling, `safeboot` (+ staged updates), storage guard (95% warn / 98% block).
 - **done**: `pkg remove` clears a package's startup/service autostart entries.
-- **done**: D1 service control: `novad1 service start|stop|restart|status`, `d1 refresh`.
+- **done**: D1 service control: `phylaxd1 service start|stop|restart|status`, `d1 refresh`.
 - **todo**: Footprint reduction (deferred to the custom-firmware phase; see the plan).
 - **todo**: IR TX off `esp32.RMT` → RP2 timing loop → PIO.
 

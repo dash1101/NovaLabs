@@ -19,21 +19,24 @@ On a Pico 2 W running RPCortex v2 (see [Get RPCortex](https://rpc.phylaxlabs.app
 
 ```
 pkg update
-pkg install novad1
-novad1 service start
+pkg install phylaxd1
+phylaxd1 service start
 ```
 
-The commands `novad1` and `d1` appear once it is installed. `novad1 service start` and `stop`
-control the GUI, which runs as a background service. To upgrade, run `pkg update` first (the install
-compares against the cached package index), then:
+The commands `phylaxd1` and `d1` appear once it is installed, and `novad1`, its old name, still
+works. `phylaxd1 service start` and `stop` control the GUI, which runs as a background service. To
+upgrade, run `pkg update` first (the install compares against the cached package index), then:
 
 ```
-novad1 service stop
-pkg install novad1
-novad1 service start
+phylaxd1 service stop
+pkg install phylaxd1
+phylaxd1 service start
 ```
 
-`novad1 shot` prints the screen that is currently on the display as text, which is also how the
+A board that has the package under its old name, `novad1`, is moved to `phylaxd1` by `pkg upgrade`
+once its RPCortex knows about the rename, and keeps its settings and saved files.
+
+`phylaxd1 shot` prints the screen that is currently on the display as text, which is also how the
 screens are checked without a panel attached.
 
 ## How it runs

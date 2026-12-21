@@ -195,7 +195,7 @@
     {
       "title": "Setup guide",
       "text": "Install, pick your board, wire it, turn it on.",
-      "href": "https://github.com/dash1101/RPCortex-repo/blob/main/repo/packages/novad1/SETUP.md"
+      "href": "https://github.com/dash1101/RPCortex-repo/blob/main/repo/packages/phylaxd1/SETUP.md"
     },
     {
       "title": "Wiring guide",
@@ -213,7 +213,7 @@
       "href": "docs/novad2.html"
     }
   ],
-  "built_on": "Built on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>novad1</code> package · from about $20 in off-the-shelf modules, and up to about $75 with everything.",
+  "built_on": "Built on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>phylaxd1</code> package · from about $20 in off-the-shelf modules, and up to about $75 with everything.",
   "runs_on": "Runs on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · packages: <a href=\"https://github.com/dash1101/RPCortex-repo\" target=\"_blank\" rel=\"noopener\">RPCortex-repo</a>",
   "resources_intro": "Everything Phylax D1 in one place: the build guides, the Flipper compatibility map, the parts list and the plans for the Phylax D2.",
   "legend": {
@@ -310,7 +310,7 @@
     {
       "id": "d1",
       "name": "Phylax D1 on RPCortex v2",
-      "sub": "The <code>novad1</code> package: the GUI, its apps and its radios.",
+      "sub": "The <code>phylaxd1</code> package: the GUI, its apps and its radios.",
       "href": "docs/novad1-v2.html",
       "link": "Phylax D1 on RPCortex v2",
       "groups": [
@@ -318,7 +318,7 @@
           "name": "Done",
           "items": [
             {
-              "text": "Installs with <code>pkg install novad1</code> and runs from a flash slot, about 80 KB resident",
+              "text": "Installs with <code>pkg install phylaxd1</code> and runs from a flash slot, about 80 KB resident",
               "status": "done"
             },
             {

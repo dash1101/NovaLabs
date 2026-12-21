@@ -205,12 +205,12 @@ natural home if WiFi packet capture ever needs big buffers.
 | What | Cost | Where |
 |---|---|---|
 | **RPCortex OS**: the operating system | Free, source-available | [rpc.phylaxlabs.app](https://rpc.phylaxlabs.app): flash it from your browser |
-| **Phylax D1 package**: the multi-tool itself | Free | `pkg install NovaD1` on the device |
+| **Phylax D1 package**: the multi-tool itself | Free | `pkg install phylaxd1` on the device |
 | Apps, and the app store | Free | Built in |
 | **Browser simulator** | Free | Offline for now; it comes back once the software settles |
 
 Install is two commands once RPCortex is on the board. Full walkthrough:
-[SETUP.md](https://github.com/dash1101/RPCortex-repo/blob/main/repo/packages/novad1/SETUP.md).
+[SETUP.md](https://github.com/dash1101/RPCortex-repo/blob/main/repo/packages/phylaxd1/SETUP.md).
 
 ---
 

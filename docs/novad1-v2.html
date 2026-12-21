@@ -6,13 +6,14 @@
 <h2 id="install">Install</h2>
 <p>On a Pico 2 W running RPCortex v2 (see <a href="https://rpc.phylaxlabs.app/get" target="_blank" rel="noopener">Get RPCortex</a>):</p>
 <pre><code>pkg update
-pkg install novad1
-novad1 service start</code></pre>
-<p>The commands <code>novad1</code> and <code>d1</code> appear once it is installed. <code>novad1 service start</code> and <code>stop</code> control the GUI, which runs as a background service. To upgrade, run <code>pkg update</code> first (the install compares against the cached package index), then:</p>
-<pre><code>novad1 service stop
-pkg install novad1
-novad1 service start</code></pre>
-<p><code>novad1 shot</code> prints the screen that is currently on the display as text, which is also how the screens are checked without a panel attached.</p>
+pkg install phylaxd1
+phylaxd1 service start</code></pre>
+<p>The commands <code>phylaxd1</code> and <code>d1</code> appear once it is installed, and <code>novad1</code>, its old name, still works. <code>phylaxd1 service start</code> and <code>stop</code> control the GUI, which runs as a background service. To upgrade, run <code>pkg update</code> first (the install compares against the cached package index), then:</p>
+<pre><code>phylaxd1 service stop
+pkg install phylaxd1
+phylaxd1 service start</code></pre>
+<p>A board that has the package under its old name, <code>novad1</code>, is moved to <code>phylaxd1</code> by <code>pkg upgrade</code> once its RPCortex knows about the rename, and keeps its settings and saved files.</p>
+<p><code>phylaxd1 shot</code> prints the screen that is currently on the display as text, which is also how the screens are checked without a panel attached.</p>
 <h2 id="how-it-runs">How it runs</h2>
 <ul><li><strong>From a flash slot.</strong> A package built position-independent executes from a reserved 256 KB slot in flash instead of being copied into RAM. On a Pico 2 W, Phylax D1 1.7.1 runs from it with about 80 KB resident, which leaves the heap free for the radios and the network. The Pico 2 W and Pico 2 have the slot; the RP2040 boards do not, so Phylax D1 targets the RP2350 boards.</li><li><strong>In a sandbox.</strong> On RP2350 a package runs unprivileged with the memory protection unit limiting what it can touch, so a bad screen costs a command and not the device.</li><li><strong>On both cores.</strong> The OS schedules tasks on both cores; the GUI and the input reader are separate tasks you can see with <code>ps</code>.</li><li><strong>A package, so it updates like one.</strong> <code>pkg update</code> and <code>pkg install</code> bring a new version over the air, checked against a SHA-256 before anything is written.</li></ul>
 <h2 id="what-exists">What exists</h2>

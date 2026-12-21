@@ -70,7 +70,7 @@ turns over) are `VIEWS` and `MODES` at the top of `js/d2-3d.js`.
 markup in `site/pages/d1-sim.html` from git history, and put it back in the nav.
 
 **Update the simulator.** `sim/novad1-sim.wasm` is the Phylax D1 package for RPCortex v2 compiled to
-WebAssembly. It does not follow the source on its own: after a change to `RPCortex-v2/os/apps/novad1`,
+WebAssembly. It does not follow the source on its own: after a change to `RPCortex-v2/os/apps/phylaxd1`,
 run `os/host/build_sim.sh <this repo>/sim/novad1-sim.wasm` there (it needs `zig`; the script header says how
 to get it from pip) and commit the result. The line under the simulator shows the build it came from.
 

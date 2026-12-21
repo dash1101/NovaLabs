@@ -1,9 +1,9 @@
 # Phylax D1 vs Flipper Zero: feature map
 
-How the Phylax D1 (a Raspberry Pi Pico 2 W + RPCortex + the `novad1` package) lines up with
+How the Phylax D1 (a Raspberry Pi Pico 2 W + RPCortex + the `phylaxd1` package) lines up with
 the Flipper Zero, what's done, and what each missing piece needs. This guides what
 to build and what hardware to add. The package version this tracks is whatever
-`repo/index.json` currently lists for NovaD1; the status marks below move with it.
+`repo/index.json` currently lists for PhylaxD1; the status marks below move with it.
 
 Legend: ✅ working · 🟡 partial / device-pending · 🔧 needs hardware · 🗺 roadmap
 

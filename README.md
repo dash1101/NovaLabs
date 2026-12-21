@@ -5,7 +5,7 @@ Source for [**phylaxlabs.app**](https://phylaxlabs.app), a hub for the projects 
 The projects listed there:
 
 - **[RPCortex](https://rpc.phylaxlabs.app)**: an operating system for the Raspberry Pi Pico family. v2 "Vela II" is written in C++ and is in beta; v1.0 "Vela" is the stable MicroPython release. *(source-available)*
-- **Phylax D1**: a build-it-yourself cybersecurity and networking multi-tool, built around a Raspberry Pi Pico 2 W. It runs RPCortex as the `novad1` package. *(in development)*
+- **Phylax D1**: a build-it-yourself cybersecurity and networking multi-tool, built around a Raspberry Pi Pico 2 W. It runs RPCortex as the `phylaxd1` package (formerly `novad1`). *(in development)*
 - **ytdl-UI**: a private media downloader at [yt.novalabs.app](https://yt.novalabs.app).
 
 The Phylax D1 documentation is in [`docs/`](docs/) and is rendered on the site: [Phylax D1 on RPCortex v2](docs/novad1-v2.md), the [V1 reference](docs/novad1-v1.md), [wiring](docs/novad1-wiring.md), the [parts list](docs/novad1-bom.md), [radio notes](docs/novad1-radio.md), the [Flipper comparison](docs/novad1-flipper-map.md) and the [D2 concept](docs/novad2.md).
