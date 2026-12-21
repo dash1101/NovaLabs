@@ -35,6 +35,16 @@ Pages are linked without `.html` (`d1`, `docs/`, `docs/novad2`), because GitHub 
 Sources may write `d1.html`; `build.py` shortens every local page link as it writes, and the canonical URLs and
 the sitemap use the short form too.
 
+## Cache-busting
+
+GitHub Pages lets browsers keep a file for ten minutes, and phones often keep it longer, so a page
+that changes a script, a stylesheet or a picture under the same name can be shown with the old one.
+`build.py` adds `?v=<a hash of the file>` to every local asset a page names in `src`, `href`, `srcset`,
+`poster`, `data-model` and `data-js` (not to fonts, which `ds/ds.css` names without one). A script that
+builds file names itself takes a version from the page: `{{ver:dir/}}` in a page is the hash of that
+folder (the D2 page passes `data-v-stills` and `data-v-screens` this way). So: change an asset, rebuild,
+commit the rebuilt pages with it.
+
 ## Everyday jobs
 
 **Mark a Phylax D1 feature as done.** In `site/data/d1.json`, find the item and change its `status` to

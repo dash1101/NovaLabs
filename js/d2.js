@@ -46,14 +46,15 @@
     if (!name || name === stillName || !still) return;
     stillName = name;
     var base = box.getAttribute('data-stills'), w = name === 'hero' ? [900, 1800] : [800, 1600];
+    var v = box.getAttribute('data-v-stills') ? '?v=' + box.getAttribute('data-v-stills') : '';
     var srcs = still.querySelectorAll('source'), img = still.querySelector('img');
     still.classList.add('swap');
     setTimeout(function () {
       [].forEach.call(srcs, function (s) {
         var ext = s.type.split('/')[1];
-        s.srcset = w.map(function (x) { return base + name + '-' + x + '.' + ext + ' ' + x + 'w'; }).join(', ');
+        s.srcset = w.map(function (x) { return base + name + '-' + x + '.' + ext + v + ' ' + x + 'w'; }).join(', ');
       });
-      img.src = base + name + '-' + w[1] + '.jpg';
+      img.src = base + name + '-' + w[1] + '.jpg' + v;
       img.onload = function () { still.classList.remove('swap'); };
     }, 180);
   }
@@ -118,12 +119,15 @@
     catch (e) { return false; }
   }
   function start() {
-    if (viewer || reduce.matches || !script || !canGL()) return;
+    if (viewer || reduce.matches || !canGL()) return;
     load.hidden = false;
     box.classList.add('loading');
-    import(new URL('d2-3d.js', script).href).then(function (m) {
+    // the module's address comes from the page, with the build's ?v= on it, so a new page never runs an old copy
+    var js = box.getAttribute('data-js') ? new URL(box.getAttribute('data-js'), location.href).href : new URL('d2-3d.js', script).href;
+    import(js).then(function (m) {
       var v = m.mount(box, {
         url: box.getAttribute('data-model'), screens: box.getAttribute('data-screens'), narrow: narrow,
+        screensV: box.getAttribute('data-v-screens') || '',
         onProgress: function (f) { if (bar) bar.style.transform = 'scaleX(' + f.toFixed(3) + ')'; },
         onApart: function (a) { apartBtn.setAttribute('aria-pressed', a ? 'true' : 'false'); }
       });

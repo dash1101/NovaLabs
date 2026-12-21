@@ -46,9 +46,9 @@ const MODES = {
 const VIEWS = {
   home: { az: 24, el: 30, mode: 'closed', fit: 1.0 },
   spin: { az: 24, el: 28, mode: 'closed', fit: 1.0, spin: 7 },
-  screen: { az: 4, el: 64, mode: 'closed', fit: 1.0, focus: 0.95, look: 'screen', near: [1.3, 0.5] },
+  screen: { az: 4, el: 64, mode: 'closed', fit: 1.0, focus: 0.8, look: 'screen', near: [1.3, 0.5] },
   keys: { az: 16, el: 54, mode: 'closed', fit: 1.0, focus: 1 },
-  audio: { az: 6, el: 62, mode: 'closed', fit: 0.82, focus: 0.9, near: [1.1, 0.5] },
+  audio: { az: 6, el: 62, mode: 'closed', fit: 0.95, focus: 0.6, near: [1.1, 0.62] },
   edge: { az: 150, el: 26, mode: 'closed', fit: 1.0, focus: 1 },
   lid: { az: 18, el: 50, mode: 'lid', fit: 1.0, focus: 1 },
   tray: { az: 12, el: 58, mode: 'tray', fit: 1.0, focus: 1 },
@@ -278,12 +278,13 @@ export function mount(box, opt) {
     let target = c;
     if (v.focus && !M.focus.isEmpty()) {
       const fc = M.focus.getCenter(new THREE.Vector3()), fr = M.focus.getSize(new THREE.Vector3()).length() / 2;
-      target = fc.lerp(c, 1 - v.focus * 0.72);
+      target = fc.lerp(c, 1 - v.focus * 0.72 * (narrow.matches ? 0.4 : 1));
       const n = v.near || [2.0, 0.7];
-      r = Math.max(fr * n[0], r * n[1]);
+      // a phone's stage is narrow: keep more of the device in frame
+      r = Math.max(fr * n[0], r * (narrow.matches ? Math.max(n[1] * 1.3, 0.8) : n[1]));
     }
     S.tx.t = target.x; S.ty.t = target.y; S.tz.t = target.z;
-    S.dist.t = Math.min(0.9, fitDist(r) * v.fit * (narrow.matches ? 0.98 : 0.92));
+    S.dist.t = Math.min(0.9, fitDist(r) * v.fit * (narrow.matches ? 1.08 : 0.92));
     S.az.t = v.az; S.el.t = v.el;
     S.flip.t = flip;
     const now = manual ? vnow : performance.now();
@@ -302,7 +303,7 @@ export function mount(box, opt) {
     screenWant = name;
     if (texCache[name] === undefined && opt.screens) {
       texCache[name] = 'loading';
-      new THREE.TextureLoader().load(opt.screens + name + '.webp', function (t) {
+      new THREE.TextureLoader().load(opt.screens + name + '.webp' + (opt.screensV ? '?v=' + opt.screensV : ''), function (t) {
         t.colorSpace = THREE.SRGBColorSpace;
         t.flipY = false;
         t.anisotropy = 4;

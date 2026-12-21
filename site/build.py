@@ -59,6 +59,58 @@ def rel_root(path, absolute=False):
     return "../" * depth if depth else "./"
 
 
+# Files a page loads (not pages) get ?v=<a hash of their content>, so a browser holding an old copy
+# under the same name fetches the new one: GitHub Pages lets browsers keep files for ten minutes and
+# phones often keep them longer. Directories a script builds file names in get {{ver:dir/}}.
+VERSIONED = (".css", ".js", ".mjs", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".ico", ".glb",
+             ".wasm", ".mp4", ".webm", ".json")       # not fonts: ds.css names them without a version
+_HASHES = {}
+
+
+def file_hash(path):
+    import hashlib
+    if path not in _HASHES:
+        h = hashlib.sha1()
+        if os.path.isdir(path):
+            for dp, dn, fs in sorted(os.walk(path)):
+                dn.sort()
+                for f in sorted(fs):
+                    with open(os.path.join(dp, f), "rb") as fh:
+                        h.update(f.encode() + fh.read())
+        else:
+            with open(path, "rb") as fh:
+                h.update(fh.read())
+        _HASHES[path] = h.hexdigest()[:10]
+    return _HASHES[path]
+
+
+def versioned(text, page_rel):
+    """Every local asset a page names in src, href, srcset, poster or data-model/data-js, with ?v=hash."""
+    base = os.path.dirname(page_rel)
+
+    def one_url(url):
+        if not url or re.match(r"^(https?:|mailto:|tel:|data:|javascript:|#|//)", url) or "?" in url:
+            return url
+        path = url.partition("#")[0]
+        if not path.lower().endswith(VERSIONED):
+            return url
+        full = os.path.normpath(os.path.join(ROOT, path[1:] if path.startswith("/") else os.path.join(base, path)))
+        if not os.path.isfile(full):
+            return url
+        return "%s?v=%s" % (path, file_hash(full))
+
+    def attr(m):
+        name, val = m.group(1), m.group(2)
+        if name == "srcset":
+            parts = [p.strip() for p in val.split(",")]
+            val = ", ".join(" ".join([one_url(p.split()[0])] + p.split()[1:]) for p in parts if p)
+        else:
+            val = one_url(val)
+        return '%s="%s"' % (name, val)
+    text = re.sub(r'\b(src|href|srcset|poster|data-model|data-js)="([^"]*)"', attr, text)
+    return re.sub(r"\{\{ver:([^}]+)\}\}", lambda m: file_hash(os.path.join(ROOT, m.group(1))), text)
+
+
 def resolve(href, root):
     """A site-relative href as it is written from a page at `root`."""
     if re.match(r"^(https?:|mailto:|#|/)", href):
@@ -289,7 +341,7 @@ def build(out_dir, status=None):
 
     def write(rel, text):
         if rel.endswith(".html"):
-            text = short_links(text)
+            text = versioned(short_links(text), rel)
         path = os.path.join(out_dir, rel)
         os.makedirs(os.path.dirname(path) or out_dir, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
