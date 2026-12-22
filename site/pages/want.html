@@ -1,0 +1,37 @@
+---
+title: I want one!
+description: Tell Phylax you would like a Phylax D2, what you would use it for and what it would be worth to you. Not an order.
+nav: d2
+path: want.html
+scripts: js/want.js
+---
+<main>
+<section class="wrap page-head">
+  <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Phylax D2</div>
+  <h1>I want one!</h1>
+  <p class="lede">The Phylax D2 isn&rsquo;t for sale yet, and this isn&rsquo;t an order. It&rsquo;s a way to say you&rsquo;d like one to exist. Every answer gets read, and it helps decide what happens next.</p>
+</section>
+<section class="wrap want-wrap" style="padding-bottom:60px">
+  <form class="panel want" id="want" data-api="https://api.phylaxlabs.app" novalidate>
+    <label class="f"><span>Your name <small>a nickname is fine</small></span><input name="name" maxlength="40" autocomplete="nickname" required></label>
+    <div class="f"><label for="price"><span>What would it be worth to you? <small>the most you&rsquo;d honestly pay</small></span></label>
+      <output for="price" id="price-out">$160</output><input type="range" id="price" name="price" min="145" max="300" step="1" value="160"><div class="ends" aria-hidden="true"><span>$145</span><span>$300</span></div></div>
+    <div class="two">
+      <label class="f"><span>What would you use it for?</span><select name="use"><option value="">Pick one, if you like</option></select></label>
+      <label class="f"><span>What matters most?</span><select name="feature"><option value="">Pick one, if you like</option></select></label>
+    </div>
+    <label class="f"><span>Do you have something like it already?</span><select name="have"><option value="">Pick one, if you like</option></select></label>
+    <label class="f"><span>Why do you want one? <small>optional</small></span><textarea name="why" rows="4" maxlength="600"></textarea></label>
+    <label class="f"><span>Email <small>optional, only used to tell you when there is real news about the D2</small></span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
+    <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <div class="send"><button class="btn btn-primary" type="submit">Send it</button><p class="msg" role="status" aria-live="polite"></p></div>
+    <p class="fine">Only Phylax sees what you send. It is kept on Phylax&rsquo;s own server, never sold or shared, and deleted if you ask. More on the <a href="{{root}}privacy.html">privacy page</a>.</p>
+    <noscript><p class="msg bad">This form needs JavaScript. You can also write to support@phylaxlabs.app.</p></noscript>
+  </form>
+  <div class="want-done panel" hidden><h2>Thank you!</h2><p>You&rsquo;re on the list. If you left an email, you&rsquo;ll hear when there&rsquo;s something real to show, and not before.</p>
+    <div class="actions"><a class="btn btn-primary" href="{{root}}d2.html#when">See what&rsquo;s next</a><a class="btn btn-ghost" href="https://instagram.com/phylax.ig" target="_blank" rel="noopener">Follow the build</a></div></div>
+</section>
+<section class="wrap tm-note">
+  <p>Prototype. Not for sale yet. This is not an order, a reservation or an offer to sell. This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained.</p>
+</section>
+</main>
