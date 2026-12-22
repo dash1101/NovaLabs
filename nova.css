@@ -432,7 +432,6 @@ a.contact-card h3 { overflow-wrap: break-word; }
 .contact { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 
 /* ---- the donate page ---- */
-.amounts td:first-child { font: 600 1.05rem/1.4 var(--mono); color: var(--red-hi); white-space: nowrap; width: 6.5em; }
 .give { align-content: start; }
 .give .btn { margin-top: 6px; }
-#amounts .foot, #ways .foot { color: var(--faint); font-size: .92rem; margin-top: 16px; }
+#ways .foot { color: var(--faint); font-size: .92rem; margin-top: 16px; }
