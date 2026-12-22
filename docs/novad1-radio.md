@@ -102,14 +102,15 @@ Expect a smart-home device to identify as its *silicon* rather than its brand:
 Espressif, Realtek, Tuya. That is the correct answer: it means "an ESP32-class
 module", which narrows things considerably even though it is not a brand name.
 
-### Presence: the trick a smart camera uses
+### Presence: knowing when your own devices are home
 
 A WiFi camera that knows when you get home is not doing anything exotic. It is
 watching for a radio it recognises and noting when that radio appears.
 
 Name a device in Radar and the Phylax D1 does the same thing. Named devices appear
 in Presence as here or away, and arrivals and departures raise a notification.
-Nothing is transmitted and no network is joined; it is passive listening.
+Nothing is transmitted and no network is joined; it is passive listening. Name only
+your own devices, or ones whose owner agreed.
 
 A departure needs two consecutive missed passes before it is announced. Bluetooth
 advertising is bursty and a wall is enough to lose a device for one pass, so a

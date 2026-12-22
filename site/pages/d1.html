@@ -69,7 +69,7 @@ path: d1.html
       <li><b>2.42&Prime; OLED</b><span>SSD1309, 128&times;64, under a smoked acrylic lens</span></li>
       <li><b>Raspberry Pi Pico 2 W</b><span>RP2350, two Cortex-M33 cores, Wi-Fi and Bluetooth</span></li>
       <li><b>CC1101 radio</b><span>Sub-GHz at 433&nbsp;MHz, on an SMA antenna</span></li>
-      <li><b>SX1278 LoRa</b><span>Ai-Thinker Ra-02, 410 to 525&nbsp;MHz</span></li>
+      <li><b>SX1278 LoRa</b><span>Ai-Thinker Ra-02, 410 to 525&nbsp;MHz. In the US, use a 915&nbsp;MHz module for messages; 433&nbsp;MHz is mostly limited to short control signals.</span></li>
       <li><b>PN532 NFC</b><span>13.56&nbsp;MHz, reads through the back of the case</span></li>
       <li><b>IR LED and receiver</b><span>940&nbsp;nm out, 38&nbsp;kHz in</span></li>
       <li><b>EC11 encoder</b><span>Turn to move, press to choose</span></li>
@@ -110,7 +110,7 @@ path: d1.html
     <details class="faq-q" id="faq-what"><summary>What is the Phylax D1?</summary><div class="faq-a">
       <p>A pocket-sized tool for exploring the invisible signals around everyday things: remote controls, tap cards, TV remotes, Wi-Fi and Bluetooth. It isn&rsquo;t sold ready-made. It&rsquo;s a build-it-yourself project, put together from small ready-made parts around a Raspberry Pi Pico 2 W, a small, inexpensive computer board.</p></div></details>
     <details class="faq-q" id="faq-does"><summary>What can it do?</summary><div class="faq-a">
-      <p>It can record the signal from a remote control, like a garage door opener, save it and play it back. It reads tap cards and tags, reads and sends TV remote signals, and sends text messages over long distances with LoRa, a radio made for small messages. With an optional GPS part it knows where it is, and plugged into a computer it can act as a keyboard and type out a saved script, a common security test. Everything it records goes on a memory card.</p>
+      <p>It is built to record the signal from your own remote controls, save it and play it back, to read tap cards and tags, to learn TV remotes, and to send text messages over long distances with LoRa, a radio made for small messages. Not every radio has been tried on real hardware yet. With an optional GPS part it knows where it is, and plugged into a computer it can act as a keyboard and type out a saved script, a common security test. Everything it records goes on a memory card.</p>
       <p>Some of these are still being moved over to the newest version of its software, and the <a href="#progress">build progress</a> shows where each one stands.</p></div></details>
     <details class="faq-q" id="faq-software"><summary>What software does it run?</summary><div class="faq-a">
       <p>It runs RPCortex, the operating system Phylax makes for small boards: the software that runs the device, the way Windows runs a PC. The Phylax D1 itself is an app for RPCortex. It installs with one command and updates over Wi-Fi, and taking it off leaves an ordinary RPCortex board.</p></div></details>

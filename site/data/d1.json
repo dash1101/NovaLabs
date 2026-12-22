@@ -95,7 +95,7 @@
           "status": "next"
         },
         {
-          "text": "125&nbsp;kHz RFID fob cloning",
+          "text": "Read your own 125&nbsp;kHz fobs",
           "status": "hw"
         }
       ],
@@ -403,7 +403,7 @@
       ]
     }
   ],
-  "v1_note": "The MicroPython build for RPCortex v1, confirmed module by module on hardware. The C++ build above is a port of the same screens.",
+  "v1_note": "The MicroPython build for RPCortex v1. The V1 reference lists which modules have run on hardware. The C++ build above is a port of the same screens.",
   "legend_v1": {
     "done": "done",
     "part": "partial",
