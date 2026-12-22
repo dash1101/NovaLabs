@@ -5,11 +5,12 @@
   var f = document.getElementById('want');
   if (!f) return;
   var api = f.dataset.api, msg = f.querySelector('.msg'), btn = f.querySelector('button[type=submit]');
-  var price = f.elements.price, out = document.getElementById('price-out'), work = null, busy = false;
+  var price = f.elements.price, out = document.getElementById('price-out'), work = null, busy = false, picked = false;
 
   function show() { out.textContent = '$' + price.value + (price.value === price.max ? ' or more' : ''); }
-  price.addEventListener('input', show);
-  show();
+  function pick() { picked = true; show(); }
+  price.addEventListener('input', pick);
+  price.addEventListener('click', pick);
   function say(t, bad) { msg.textContent = t; msg.classList.toggle('bad', !!bad); }
 
   function options(c) {
@@ -43,6 +44,7 @@
     var d = { price: +price.value };
     ['name', 'use', 'feature', 'have', 'why', 'email', 'website'].forEach(function (k) { d[k] = f.elements[k].value; });
     if (!d.name.trim()) { say('Please add a name. A nickname is fine.', true); f.elements.name.focus(); return; }
+    if (!picked) { say('Please move the slider to a price.', true); price.focus(); return; }
     busy = true; btn.disabled = true; say('Sending\u2026');
     try {
       var w = await work;
