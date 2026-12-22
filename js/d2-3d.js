@@ -28,7 +28,10 @@ const FRONT = ['front_shell', 'end_cap', 'dpad', 'ok', 'cap_power', 'cap_home', 
 const PANEL = ['panel', 'retainer'];
 const CELL = ['cell', 'cell_foam'];
 const BACKIN = ['nfc', 'coil', 'motor', 'wifi'];
-const BACK = ['back', 'screw_H1', 'screw_H2', 'screw_H3', 'screw_H4'];
+const BACK = ['back', 'screw_H1', 'screw_H2', 'screw_H3', 'screw_H4', 'screw_S1', 'screw_S2', 'screw_S3'];
+// the antennas come off whenever a chapter looks closer or the case opens; and taken apart, the shells
+// are smoked glass
+const WHIPS_OFF = [0, 0, -0.07], SMOKED = { front_shell: 0.5, back: 0.62 };
 
 // how far the case opens: per part, a drift along the depth (design mm) and an opacity
 function layers(list, dz, op) { const o = {}; list.forEach(function (k) { o[k] = [dz, op]; }); return o; }
@@ -44,8 +47,8 @@ const MODES = {
 // how the case opens, whether the device turns over, how close the camera comes and how much it
 // leans toward the chapter's parts (focus 1) rather than the whole device (0)
 const VIEWS = {
-  home: { az: 24, el: 30, mode: 'closed', fit: 1.0 },
-  spin: { az: 24, el: 28, mode: 'closed', fit: 1.0, spin: 7 },
+  home: { az: 24, el: 30, mode: 'closed', fit: 0.98, whips: 1 },
+  spin: { az: 24, el: 28, mode: 'closed', fit: 0.98, spin: 7, whips: 1 },
   screen: { az: 4, el: 64, mode: 'closed', fit: 1.0, focus: 0.8, look: 'screen', near: [1.3, 0.5] },
   keys: { az: 16, el: 54, mode: 'closed', fit: 1.0, focus: 1 },
   audio: { az: 6, el: 62, mode: 'closed', fit: 0.95, focus: 0.6, near: [1.1, 0.62] },
@@ -135,7 +138,7 @@ export function mount(box, opt) {
   const fill = new THREE.HemisphereLight(0xb8c4dc, 0x0a0a0c, 0.35);
   scene.add(key, rim, fill);
 
-  const camera = new THREE.PerspectiveCamera(30, 1.5, 0.005, 5);
+  const camera = new THREE.PerspectiveCamera(30, 1.5, 0.04, 3);
   const pivot = new THREE.Group();
   scene.add(pivot);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
@@ -186,6 +189,7 @@ export function mount(box, opt) {
       if (!o.isMesh) return;
       o.material = o.material.clone();
       o.material.userData.op = o.material.opacity;
+      o.material.userData.blend = o.material.transparent;                   // a decal stays see-through
       let p = o.parent;
       while (p && !(p.userData && p.userData.part)) p = p.parent;
       if (p) { parts[p.userData.part].mats.push(o.material); o.userData.inPart = p.userData.part; }
@@ -209,7 +213,8 @@ export function mount(box, opt) {
       screen.material.emissive = new THREE.Color(1, 1, 1);
     }
     model.updateMatrixWorld(true);
-    restBox.setFromObject(model);
+    restBox.makeEmpty();
+    Object.keys(parts).forEach(function (k) { if (k !== 'antennas') restBox.expandByObject(parts[k].node); });
     restBox.getCenter(centre);
     model.position.sub(centre);
     pivot.position.copy(centre);
@@ -229,7 +234,8 @@ export function mount(box, opt) {
     const out = {};
     Object.keys(parts).forEach(function (k) {
       const p = parts[k];
-      if (m === 'explode') out[k] = { off: p.explode.clone(), op: 1 };
+      if (k === 'antennas' && !(v.whips && !apart)) out[k] = { off: new THREE.Vector3().fromArray(WHIPS_OFF), op: 0 };
+      else if (m === 'explode') out[k] = { off: p.explode.clone(), op: SMOKED[k] || 1 };
       else if (m[k]) out[k] = { off: new THREE.Vector3(0, m[k][0] * MM, 0), op: m[k][1] };
       else out[k] = { off: new THREE.Vector3(), op: 1 };
     });
@@ -247,7 +253,7 @@ export function mount(box, opt) {
     pivot.position.y = centre.y;
     pivot.updateMatrixWorld(true);
     const all = new THREE.Box3(), f = new THREE.Box3();
-    Object.keys(parts).forEach(function (k) { if (T[k].op > 0.5) all.expandByObject(parts[k].node); });
+    Object.keys(parts).forEach(function (k) { if (T[k].op > 0.4) all.expandByObject(parts[k].node); });
     // the chapter's parts that stay in view (a part on a layer that has lifted away does not count)
     (keys || []).forEach(function (k) {
       (groups[k] || []).forEach(function (o) { if (!o.userData.inPart || T[o.userData.inPart].op > 0.5) f.expandByObject(o); });
@@ -354,7 +360,7 @@ export function mount(box, opt) {
       const op = p.op.v, show = op > 0.01;
       if (p.node.visible !== show) p.node.visible = show;
       p.mats.forEach(function (mat) {
-        const tr = op < 0.995;
+        const tr = op < 0.995 || mat.userData.blend;
         if (mat.transparent !== tr) { mat.transparent = tr; mat.depthWrite = !tr; mat.needsUpdate = true; }
         mat.opacity = (mat.userData.op == null ? 1 : mat.userData.op) * op;
       });

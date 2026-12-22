@@ -5,13 +5,15 @@
     python3 site/d2_model.py --case DIR           the model, from another case folder (a new design)
     python3 site/d2_model.py --stills             the model, then the stills in img/d2/render/
 
-The model on the site today is the chosen layout (concept A0C) over the case's internals:
+The model on the site today is the intro film's exterior (the chosen layout, concept A0C, with soft edges
+and metallic red controls) over the case's internals:
 
     python3 site/d2_model.py --concept ../hardware/nova-d2/layout-study/round2/out/scene2.json:A0C \
-        --concept-gen ../hardware/nova-d2/layout-study/round2/gen/render2.py
+        --look ../hardware/nova-d2/case/video/v4
 
---concept SCENE_JSON:KEY swaps the case's exterior for a layout concept's (see concept_exterior); drop it
-once the re-laid-out case generator writes the contract below.
+--concept SCENE_JSON:KEY swaps the case's exterior for a layout concept's: with --look DIR it is built by the
+film's own chosen.py in DIR (see film_exterior), with --concept-gen by the study's generator (see
+concept_exterior). Drop both once the re-laid-out case generator writes the contract below.
 
 Options: --blender PATH (default $BLENDER, else "blender"), --gpu "CMD" (a command prefix for the
 stills render, for example "flock LOCK blender-gpu"; default: --blender), --gpu-setup FILE (a Python
@@ -72,6 +74,8 @@ PART = {
     "dpad": (0, 0, 114), "cap_power": (0, 0, 114), "cap_home": (0, 0, 114), "cap_back": (0, 0, 114),
     "ok": (0, 0, 126), "insert_H3": (16, 0, 134), "insert_H4": (16, 0, 134),
     "front_shell": (0, 0, 144), "end_cap": (16, 0, 144), "kill_slider": (0, 12, 140),
+    "screw_S1": (0, 0, -34), "screw_S2": (0, 0, -34), "screw_S3": (0, 0, -34),
+    "antennas": (0, 60, 76),
 }
 
 # The tour's chapters: which part keys and which board parts light for each. Board parts match by
@@ -97,8 +101,8 @@ FEATURES = [
     ("sd", r"microSD"),
     ("screen", r"^LCD"),
 ]
-REF_FEATURE = {"U17": "subghz"}
-MIC_HOLE = (-52.0, -22.3)                 # the concept's microphone port, under the face just below the glass            # the sub-GHz RF switch: its value is shared with others
+REF_FEATURE = {"U17": "subghz"}      # the sub-GHz RF switch: its value is shared with others
+MIC_HOLE = (-52.0, -22.3)            # the concept's microphone port, under the face just below the glass
 
 # materials: base colour (sRGB hex), metallic, roughness, clear coat, coat roughness
 MATS = {
@@ -130,6 +134,16 @@ MATS = {
     "clear_pipe": (0xdfe4ea, 0.0, 0.2, 0.5, 0.1),
     "ptfe": (0xf1efe8, 0.0, 0.45, 0.0, 0.3),
 }
+# the film's look (--look): a matte black case, metallic red controls (OK the brightest), black antennas
+LOOK_MATS = {
+    "case": (0x0c0d0f, 0.0, 0.64, 0.0, 0.3),
+    "btn_red": (0xc4121b, 0.9, 0.34, 0.0, 0.3),
+    "btn_ok": (0xf0333a, 0.9, 0.3, 0.0, 0.3),
+    "ant_rubber": (0x121316, 0.0, 0.6, 0.0, 0.3),
+    "ant_nut": (0x4a4d54, 1.0, 0.3, 0.0, 0.3),
+    "ant_red": (0xc4121b, 0.0, 0.45, 0.2, 0.3),
+}
+MASK_LOOK = (17, 18, 21)             # the board's soldermask in the film's look: matte black
 
 ATLAS = 2048                         # the board texture: top side in the upper half, bottom in the lower
 
@@ -147,6 +161,7 @@ def host():
     ap.add_argument("--keep", default=None)
     ap.add_argument("--concept", default=None, help="SCENE_JSON:KEY, a layout concept's exterior in place of the case's")
     ap.add_argument("--concept-gen", default=None, help="the concept generator (layout-study round2/gen/render2.py)")
+    ap.add_argument("--look", default=None, help="the intro film's folder (chosen.py), for its exterior and finish")
     ap.add_argument("--wordmark", default="img/brand/wordmark-v2.svg")
     a = ap.parse_args()
     os.chdir(ROOT)
@@ -163,8 +178,13 @@ def host():
                                     "build", "--case", case, "--out", out, "--work", work]
     if a.concept:
         sj, k = a.concept.rsplit(":", 1)
-        cmd += ["--concept", os.path.abspath(sj) + ":" + k, "--concept-gen", os.path.abspath(a.concept_gen),
-                "--wordmark", os.path.abspath(a.wordmark)]
+        cmd += ["--concept", os.path.abspath(sj) + ":" + k, "--wordmark", os.path.abspath(a.wordmark)]
+        if a.look:
+            cmd += ["--look", os.path.abspath(a.look)]
+        elif a.concept_gen:
+            cmd += ["--concept-gen", os.path.abspath(a.concept_gen)]
+        else:
+            raise SystemExit("--concept needs --look or --concept-gen")
     print(" ".join(cmd))
     subprocess.run(cmd, check=True)
     print("%s: %.2f MB" % (a.out, os.path.getsize(out) / 1e6))
@@ -473,7 +493,8 @@ def build(opt):
     sc = bpy.context.scene
     coll = bpy.data.collections.new("device")
     sc.collection.children.link(coll)
-    mats = {k: principled(k, hexlin(v[0]), v[1], v[2], v[3], v[4]) for k, v in MATS.items()}
+    table = dict(MATS, **LOOK_MATS) if opt.get("look") else MATS
+    mats = {k: principled(k, hexlin(v[0]), v[1], v[2], v[3], v[4]) for k, v in table.items()}
     kcache = {}
 
     def feature_of_ref(ref):
@@ -529,7 +550,7 @@ def build(opt):
     # a concept's exterior in place of the case's (--concept): the internals stay
     concept = opt.get("concept")
     if concept:
-        concept_exterior(opt, groups, hl, coll, mats)
+        (film_exterior if opt.get("look") else concept_exterior)(opt, groups, hl, coll, mats)
 
     # the SMA jacks, on the board
     sz = info["size"]
@@ -587,7 +608,7 @@ def build(opt):
     lo, hi = bbox(layers)
     print("board layers: %d objects, %d tris, z %.3f..%.3f mm" % (len(layers), sum(mesh_tris(o) for o in layers),
                                                                    lo[2] / MM, hi[2] / MM))
-    atlas_png, orm_png, (bx0, by0, bx1, by1), zt, zb = bake_board(layers, lo, hi, work)
+    atlas_png, orm_png, (bx0, by0, bx1, by1), zt, zb = bake_board(layers, lo, hi, work, MASK_LOOK if opt.get("look") else None)
     for o in layers:
         bpy.data.objects.remove(o)
 
@@ -631,7 +652,7 @@ def build(opt):
     assembly_refs = {o.name.split("_")[1] for o in groups.get("board", []) if o.name.startswith("board_")}
     body_mat = principled("ic_body", hexlin(0x1b1c1f), 0.0, 0.42, 0.2, 0.3)
     for ref, p in parts_by_ref.items():
-        if ref in comps or ref in assembly_refs or not feature_of_ref(ref) or not p.get("pads"):
+        if ref in comps or ref in assembly_refs or (ref == "J6" and opt.get("look")) or not feature_of_ref(ref) or not p.get("pads"):
             continue
         top = p.get("side", "F") == "F"
         pads_only = "pad" in p.get("fp", "").lower()
@@ -714,7 +735,7 @@ def build(opt):
     # ---- pivots: one empty per part at its centre, with where it goes in the teardown
     root = bpy.data.objects.new("PhylaxD2", None)
     coll.objects.link(root)
-    missing = [k for k in PART if k not in groups]
+    missing = [k for k in PART if k not in groups and not (concept and k in CONCEPT_REPLACES)]
     if missing:
         print("note: no meshes for parts %s" % missing)
     bpy.context.view_layer.update()
@@ -750,7 +771,7 @@ def build(opt):
         export_materials="EXPORT", export_image_format="WEBP", export_image_quality=86,
         export_cameras=False, export_lights=False, export_animations=False,
         export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6,
-        export_draco_position_quantization=14, export_draco_normal_quantization=12,
+        export_draco_position_quantization=16, export_draco_normal_quantization=12,
         export_draco_texcoord_quantization=12)
     print("wrote", out)
 
@@ -890,6 +911,216 @@ def concept_exterior(opt, groups, hl, coll, mats):
     print("concept %s: %d exterior objects" % (key, len(new)))
 
 
+def ok_cap(r=3.2, foot=7.0, rim=8.55, top=9.2, edge=0.45):
+    """OK's profile: a domed cap that stands proud of the D-pad (its top is at 8.3 mm), as in the film."""
+    prof = [(foot, r), (rim - edge, r)]
+    prof += [(rim - edge + edge * math.sin(a), r - edge + edge * math.cos(a)) for a in (math.radians(q) for q in range(15, 76, 15))]
+    ri, zi = prof[-1][1], prof[-1][0]
+    return prof + [(top - (top - zi) * k * k, ri * k) for k in (0.85, 0.7, 0.5, 0.3, 0.12, 0.001)]
+
+
+def film_exterior(opt, groups, hl, coll, mats):
+    """Swap the case for the intro film's exterior (video/v4/chosen.py, over a concept of the layout study):
+    soft shells, Home and Back, the side controls, three screws; with it the film's red D-pad and domed OK,
+    the brand lockup on the bump, the SMA jacks where the chosen layout has them, and two folding antennas."""
+    import bpy
+    import importlib.util
+    from mathutils import Matrix
+    look = opt["look"]
+    spec = importlib.util.spec_from_file_location("chosen", os.path.join(look, "chosen.py"))
+    chosen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(chosen)
+    scene_json, key = opt["concept"].rsplit(":", 1)
+    d = [c for c in json.load(open(scene_json))["concepts"] if c["key"] == key][0]
+    keep = ("dpad", "ok", "light_pipe")
+    for k in CONCEPT_REPLACES:
+        if k in keep:
+            continue
+        for o in groups.pop(k, []):
+            hl.pop(o, None)
+            bpy.data.objects.remove(o)
+    for o in list(groups.get("board", [])):
+        if o.name.startswith("board_J6_"):                 # the LoRa jack moves with the layout
+            groups["board"].remove(o)
+            hl.pop(o, None)
+            bpy.data.objects.remove(o)
+
+    def put(part, o, f=None):
+        groups.setdefault(part, []).append(o)
+        f = f or PART_FEATURE.get(part)
+        if f:
+            hl[o] = f
+    for o in groups["dpad"]:
+        if o.data.materials[0].name == "key":
+            o.data.materials[0] = mats["btn_red"]
+    # OK: the domed cap in place of case v2's dished one
+    cx, cy = 21.0, -3.6                                    # the D-pad's centre, chosen.build's default
+    for o in groups.pop("ok"):
+        hl.pop(o, None)
+        bpy.data.objects.remove(o)
+    ok = lathe("ok_cap", ok_cap(), 64, mats["btn_ok"], coll)
+    ok.data.transform(Matrix.Translation((cx * MM, cy * MM, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
+    put("ok", ok)
+
+    need = dict(mats, sma_gold=mats["gold"])
+    before = set(bpy.data.objects)
+    built = chosen.build(d, need)
+    for k, obs in built.items():
+        part = "kill_slider" if k == "kill" else k
+        for o in obs:
+            if not o.users_collection:
+                coll.objects.link(o)
+            n = o.name.split(".")[0]
+            if n in ("front_shell", "back_shell"):
+                tidy(o)
+            o.name = "%s_%s" % (part, n)
+            put(part, o, "mic" if n == "mic_felt" else "kill" if n in ("flag", "floor") or part == "kill_slider" else None)
+    for o in list(bpy.data.objects):
+        if o not in before and o.name not in coll.objects:
+            bpy.data.objects.remove(o)
+
+    # the speaker's holes: dark discs under them, which light for its chapter
+    t, h, bz = d["t"], d["shoulder_h"], d["board_z"]
+    for f in d["face"]:
+        if f["kind"] == "holes":
+            for i, (dx, dy) in enumerate(((0, 0), (2.2, 0), (-2.2, 0), (0, 2.2), (0, -2.2))):
+                z = t + h - bz - 1.0
+                o = lathe("speaker_%d" % i, [(z, 0.62), (z + 0.05, 0.62), (z + 0.05, 0.001)], 20, mats["black"], coll)
+                o.data.transform(Matrix.Translation(((f["c"][0] + dx) * MM, (f["c"][1] + dy) * MM, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
+                put("front_shell", o, "speaker")
+
+    # the brand lockup on the bump: a decal just above the plateau
+    x, y, z, w = 46.3, 17.3, 9.55, 14.2
+    img = bpy.data.images.load(os.path.join(look, "..", "assets", "lockup_case.png"))
+    hh = w * img.size[1] / img.size[0]
+    if img.size[0] > 1024:
+        img.scale(1024, max(1, round(1024 * hh / w)))
+    img.name = "lockup"
+    path = os.path.join(opt["work"], "lockup.png")
+    img.filepath_raw, img.file_format = path, "PNG"
+    img.save()
+    me = bpy.data.meshes.new("lockup")
+    me.from_pydata([((x + sx * w / 2) * MM, (y + sy * hh / 2) * MM, (z + 0.03) * MM) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new(name="UVMap")
+    for i, c in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]):
+        uv.data[i].uv = c
+    m = principled("lockup", (1, 1, 1, 1), 0.0, 0.45)
+    nt = m.node_tree
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    tex.extension = "EXTEND"                               # no bars wrapping round to the top edge
+    b = nt.nodes["Principled BSDF"]
+    nt.links.new(tex.outputs["Color"], b.inputs["Base Color"])
+    nt.links.new(tex.outputs["Alpha"], b.inputs["Alpha"])
+    me.materials.append(m)
+    lk = bpy.data.objects.new("front_shell_lockup", me)
+    coll.objects.link(lk)
+    put("front_shell", lk)
+
+    # the jacks and an antenna on each
+    wall = 28.9
+    for ref, f, at, lean in (("J5", "subghz", -44.0, -13.0), ("J6", "lora", 5.0, 13.0)):
+        for o in sma_jack(ref, at, 0.8, wall, mats["gold"], mats["ptfe"], coll):
+            put("board", o, f)
+        for o in antenna(ref, mats, coll):
+            place = Matrix.Translation((at * MM, wall * MM, 0.8 * MM)) @ Matrix.Rotation(math.radians(lean), 4, "Y")
+            o.data.transform(place @ o.matrix_world)
+            o.matrix_world = Matrix.Identity(4)
+            put("antennas", o, f)
+    print("film exterior %s: %d parts" % (key, len(built)))
+
+
+def tidy(o):
+    """The booleans leave slivers and points along straight edges; quantized for the web those open into
+    specks. Weld, and join faces that lie in one plane, before it is triangulated again."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.015 * MM)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=0.01 * MM)
+    n = len(bm.faces)
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.1), use_dissolve_boundaries=False,
+                             verts=bm.verts, edges=bm.edges, delimit=set())
+    print("%s: %d faces -> %d" % (o.name, n, len(bm.faces)))
+    # cut into tiles first, so no triangle runs the length of the face: a graphics card samples such
+    # needles outside their edges, which shows as dotted lines
+    for axis, half in ((0, 60), (1, 27)):
+        for k in range(-half + 3, half, 6):
+            co, no = [0, 0, 0], [0, 0, 0]
+            co[axis], no[axis] = (k + 0.37) * MM, 1
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=0.02 * MM, plane_co=co, plane_no=no)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
+    bm.normal_update()
+    # a sliver's own normal is noise: it takes its neighbours', and never makes an edge hard
+    thin = {f for f in bm.faces if 2 * f.calc_area() / max(e.calc_length() for e in f.edges) < 0.02 * MM}
+    cosd = math.cos(math.radians(30))
+    for f in bm.faces:
+        f.smooth = True
+    for e in bm.edges:
+        fs = e.link_faces
+        e.smooth = len(fs) == 2 and (fs[0] in thin or fs[1] in thin or fs[0].normal.dot(fs[1].normal) > cosd)
+    bm.to_mesh(o.data)
+    bm.free()
+    wn = o.modifiers.new("weighted_normal", "WEIGHTED_NORMAL")
+    wn.keep_sharp, wn.weight, wn.mode = True, 100, "FACE_AREA"
+
+
+def antenna(ref, mats, coll, hinge=17.0, L=92.0, fold=88.0):
+    """The film's folding whip about y, from the port's face: nut, neck and fork, and the whip up at its hinge."""
+    from mathutils import Matrix
+    rub, nut, red, pin = mats["ant_rubber"], mats["ant_nut"], mats["ant_red"], mats["metal"]
+    out = []
+
+    def add(o, m=None):
+        if m is not None:
+            o.data.transform(m)
+        out.append(o)
+    n = lathe(ref + "_nut", [(2.3, 3.3), (2.3, 4.0), (2.7, 4.5), (8.6, 4.5), (9.0, 4.1), (9.6, 4.1)], 72, nut, coll)
+    for i, v in enumerate(n.data.vertices):
+        row, k = divmod(i, 72)
+        if row in (2, 3) and k % 2:
+            v.co.x *= 0.955
+            v.co.z *= 0.955
+    n.data.set_sharp_from_angle(angle=math.radians(25))
+    add(n)
+    add(lathe(ref + "_neck", [(9.6, 4.1), (10.2, 4.4), (12.6, 4.4), (12.9, 4.1), (12.9, 0.01)], 40, rub, coll))
+    turn = Matrix.Rotation(math.radians(90), 4, "Z")
+    disc = [(-0.95, 0.01), (-0.95, 3.8), (-0.65, 4.1), (0.65, 4.1), (0.95, 3.8), (0.95, 0.01)]
+    for sx in (-1, 1):                                          # the fork's cheeks, and the web under each
+        add(lathe(ref + "_cheek", disc, 32, rub, coll), Matrix.Translation((sx * 3.15 * MM, hinge * MM, 0)) @ turn)
+        add(block(ref + "_web", (1.9, 5.0, 8.0), rub, coll), Matrix.Translation((sx * 3.15 * MM, 14.6 * MM, 0)))
+    add(lathe(ref + "_pin", [(-4.45, 0.01), (-4.45, 1.2), (-4.25, 1.4), (4.25, 1.4), (4.45, 1.2), (4.45, 0.01)], 20, pin, coll),
+        Matrix.Translation((0, hinge * MM, 0)) @ turn)
+    up = Matrix.Translation((0, hinge * MM, 0)) @ Matrix.Rotation(math.radians(fold), 4, "X")
+
+    def r(y):
+        return 4.4 - 1.3 * max(0.0, (y - 14) / (L - 14))
+    add(lathe(ref + "_eye", [(-1.9, 0.01), (-1.9, 3.4), (-1.6, 3.7), (1.6, 3.7), (1.9, 3.4), (1.9, 0.01)], 32, rub, coll), up @ turn)
+    add(block(ref + "_tongue", (3.8, 7.6, 6.6), rub, coll), up @ Matrix.Translation((0, 3.6 * MM, 0)))
+    add(lathe(ref + "_whip", [(6.6, 0.01), (6.6, 3.9), (7.0, 4.4), (14, 4.4), (L - 12, r(L - 12))], 40, rub, coll), up)
+    add(lathe(ref + "_band", [(L - 12, r(L - 12) - .1), (L - 12, r(L - 12) + .12), (L - 10.2, r(L - 10.2) + .12),
+                              (L - 10.2, r(L - 10.2) - .1)], 40, red, coll), up)
+    add(lathe(ref + "_tip", [(L - 10.2, r(L - 10.2)), (L - 3.0, 3.1)] + [(L - 3.0 + 3.0 * math.sin(math.pi / 2 * k / 8),
+        max(0.01, 3.1 * math.cos(math.pi / 2 * k / 8))) for k in range(1, 9)], 40, rub, coll), up)
+    return out
+
+
+def block(name, size, mat, coll):
+    """A box about the origin, size in mm."""
+    import bpy
+    import bmesh
+    from mathutils import Matrix
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Diagonal((size[0] * MM, size[1] * MM, size[2] * MM, 1)))
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    o = bpy.data.objects.new(name, me)
+    coll.objects.link(o)
+    return o
+
+
 def board_material(atlas_png, orm_png):
     import bpy
     m = bpy.data.materials.new("board")
@@ -935,10 +1166,10 @@ def screen_material(png, work):
     return m
 
 
-def bake_board(layers, lo, hi, work):
+def bake_board(layers, lo, hi, work, mask=None):
     """Render the board's layers straight down and straight up (orthographic, Cycles, flat colour) into
     one atlas: top side in the upper half, bottom side in the lower half, and a second one with
-    roughness (green) and metalness (blue). Standard view transform, so the colours stay as KiCad set them."""
+    roughness (green) and metalness (blue). mask: a soldermask colour to use in place of KiCad's. Standard view transform, so the colours stay as KiCad set them."""
     import bpy
     import numpy as np
     pad = 0.4 * MM
@@ -1014,11 +1245,11 @@ def bake_board(layers, lo, hi, work):
         r, g, b, a, metal, rough = k.split(":")[1].split(",")
         r, g, b, a, metal, rough = int(r), int(g), int(b), int(a), float(metal), float(rough)
         if metal > 0.5:
-            return "metal", (r, g, b), a, rough
+            return "metal", (226, 186, 112) if mask and b < 40 else (r, g, b), a, rough      # the look's finish: ENIG gold
         if a < 250 and max(r, g, b) > 200:
             return "silk", (r, g, b), a, rough
         if a < 250:
-            return "mask", (r, g, b), a, rough
+            return "mask", mask or (r, g, b), a, rough
         return "body", (r, g, b), a, rough
 
     def assign(kind):
@@ -1029,7 +1260,7 @@ def bake_board(layers, lo, hi, work):
                 if kind == "albedo":
                     alpha = a / 255 if cls == "mask" else 1.0
                     if cls == "mask":
-                        alpha = max(alpha, 0.9)       # the mask reads as a colour, the copper faint under it
+                        alpha = 0.994 if mask else max(alpha, 0.9)       # the mask reads as a colour, the copper faint under it
                     em = emission_mat("bk_%s_%d" % (o.name, i), lin, alpha)
                 else:
                     if cls == "metal":
@@ -1135,7 +1366,7 @@ def stills(opt):
         if not m.use_nodes:
             continue
         b = m.node_tree.nodes.get("Principled BSDF")
-        if b is None or m.name not in ("case", "key", "key_dark", "red", "red_dark", "red_light"):
+        if b is None or m.name not in ("case", "key", "key_dark", "red", "red_dark", "red_light", "btn_red", "btn_ok"):
             continue
         bv = m.node_tree.nodes.new("ShaderNodeBevel")
         bv.samples = 8
@@ -1199,10 +1430,11 @@ def stills(opt):
         lo, hi = bounds()
         floor.location.z = lo[2] - 0.00005
 
-    lights = [light("key", (0.18, -0.26, 0.42), (0, 0, 0), 0.32, float(opt.get("key", 6.0))),
+    whips = any(o["part"] == "antennas" for o in parts)          # the film's look: taller and darker
+    lights = [light("key", (0.18, -0.26, 0.42), (0, 0, 0), 0.32, float(opt.get("key", 8.0 if whips else 6.0))),
               light("fill", (-0.42, -0.12, 0.18), (0, 0, 0), 0.5, 0.7, (0.85, 0.9, 1.0)),
               light("rim", (-0.20, 0.36, 0.004), (0, 0, 0.0), 0.12, float(opt.get("rim", 0.5)), (1.0, 0.36, 0.32)),
-              light("top", (-0.05, -0.05, 0.55), (0, 0, 0), 0.7, float(opt.get("top", 2.6)))]
+              light("top", (-0.05, -0.05, 0.55), (0, 0, 0), 0.7, float(opt.get("top", 6.0 if whips else 2.6)))]
 
     cd = bpy.data.cameras.new("cam")
     cam = bpy.data.objects.new("cam", cd)
@@ -1230,9 +1462,13 @@ def stills(opt):
     only = opt.get("only")
     if only:
         globals()["_only"] = only.split(",")
-    shoot("hero", 2400, 1600, (0.145, -0.29, 0.205), (0.014, 0.002, 0.004), 85)
-    shoot("og", 2400, 1260, (0.15, -0.30, 0.19), (-0.012, 0.004, 0.004), 70)
-    pose(explode=1.0)
+    if whips:
+        shoot("hero", 2400, 1600, (0.16, -0.40, 0.235), (0.002, 0.012, 0.036), 73)
+        shoot("og", 2400, 1260, (0.17, -0.42, 0.235), (-0.03, 0.012, 0.036), 58)
+    else:
+        shoot("hero", 2400, 1600, (0.145, -0.29, 0.205), (0.014, 0.002, 0.004), 85)
+        shoot("og", 2400, 1260, (0.15, -0.30, 0.19), (-0.012, 0.004, 0.004), 70)
+    pose(explode=1.0, hide=("antennas",))
     lo, hi = bounds()
     mid = (lo + hi) / 2
     rad = (Vector(hi) - Vector(lo)).length / 2
@@ -1240,7 +1476,7 @@ def stills(opt):
     shoot("exploded", 2400, 1600, tuple(Vector(mid) + d), tuple(mid), 50)
     # inside: the front parts off, looking at the board's front and the screen's back
     pose(hide=("front_shell", "end_cap", "dpad", "ok", "cap_power", "cap_home", "cap_back", "light_pipe",
-               "panel", "retainer", "insert_H3", "insert_H4"))
+               "panel", "retainer", "insert_H3", "insert_H4", "kill_slider", "antennas"))
     shoot("inside", 2400, 1600, (0.12, -0.26, 0.22), (0.004, 0.0, 0.0), 78)
     # underside: the board turned over, alone, its radios up
     if root is not None:
