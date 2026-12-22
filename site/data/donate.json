@@ -3,7 +3,7 @@
     {
       "name": "Ko-fi",
       "tag": "One time or monthly",
-      "text": "The simplest way: pick an amount and pay by card or PayPal. No account needed.",
+      "text": "The simplest way: pick an amount, pay by card, and leave a note if you like.",
       "button": "Give on Ko-fi",
       "url": ""
     },
@@ -12,13 +12,6 @@
       "tag": "Monthly",
       "text": "For anyone who already lives on GitHub. Sponsor from the account you have.",
       "button": "Sponsor on GitHub",
-      "url": ""
-    },
-    {
-      "name": "Buy Me a Coffee",
-      "tag": "One time",
-      "text": "A small thank-you, by card. Leave a note with it if you like.",
-      "button": "Buy a coffee",
       "url": ""
     }
   ]
