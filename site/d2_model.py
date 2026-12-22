@@ -203,7 +203,7 @@ def host():
 
 # the stills: name, the widths written, and what they are for
 STILLS = {"hero": (900, 1800), "exploded": (800, 1600), "inside": (800, 1600),
-          "underside": (800, 1600), "og": (1200,)}
+          "underside": (800, 1600), "og": (1200,), "antennas": (800, 1280, 1920)}      # antennas: the home page
 
 
 GROUND = (11, 11, 13)              # the page colour the stills are laid on
@@ -1478,6 +1478,8 @@ def stills(opt):
     else:
         shoot("hero", 2400, 1600, (0.145, -0.29, 0.205), (0.014, 0.002, 0.004), 85)
         shoot("og", 2400, 1260, (0.15, -0.30, 0.19), (-0.012, 0.004, 0.004), 70)
+    if whips:
+        studio(shoot, lights, light, floor, sc)
     pose(explode=1.0, hide=("antennas",))
     lo, hi = bounds()
     mid = (lo + hi) / 2
@@ -1495,6 +1497,30 @@ def stills(opt):
         shoot("underside", 2400, 1600, (0.12, -0.25, 0.20), (0.0, 0.0, 0.0), 78)
         root.rotation_euler = (0, 0, 0)
     _ = (lights, dev_lo, front)
+
+
+def studio(shoot, lights, light, floor, sc):
+    """The home page's picture: the same model on a lit grey sweep, in the intro film's light (a soft pool from
+    behind on the left, black behind it), so it reads on the page's dark ground. Puts everything back after."""
+    was = [(o, o.data.energy) for o in lights]
+    fm = floor.data.materials[0]
+    new = principled("sweep", hexlin(0x25262a), 0.0, 0.55)
+    floor.data.materials[0] = new
+    floor.is_shadow_catcher = False
+    sc.render.film_transparent = False
+    for o, e in was:
+        o.data.energy = {"key": 7.5, "fill": 0.8, "rim": 0.0, "top": 2.6}.get(o.name, 0.0)
+    pool = light("pool", (-0.42, 0.46, 0.26), (-0.17, 0.20, 0.0), 0.26, 26.0)
+    pool.visible_glossy = False                                  # it would lie across the screen
+    edge = light("edge", (0.34, 0.16, 0.16), (0.03, 0.0, 0.01), 0.16, 0.9, (1.0, 0.42, 0.38))
+    glow = light("glow", (-0.02, 0.30, 0.34), (0.03, 0.0, 0.02), 0.10, 1.6)       # a small highlight for the buttons and edges
+    shoot("antennas", 2400, 1600, (0.165, -0.40, 0.225), (0.004, 0.012, 0.036), 70)
+    pool.hide_render = edge.hide_render = glow.hide_render = True
+    for o, e in was:
+        o.data.energy = e
+    floor.data.materials[0] = fm
+    floor.is_shadow_catcher = True
+    sc.render.film_transparent = True
 
 
 if __name__ == "__main__":

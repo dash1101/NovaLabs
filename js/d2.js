@@ -150,6 +150,46 @@
   }
   if (apartBtn) apartBtn.addEventListener('click', function () { if (viewer) viewer.apart(!viewer.isApart()); });
   if (resetBtn) resetBtn.addEventListener('click', function () { if (viewer) viewer.reset(); });
+
+  /* ---- enlarge: the stage itself moves into a full-window dialog and back, so the model keeps its place ---- */
+  var bigBtn = stage.querySelector('.d3-enlarge'), home = stage.parentNode, dialog = null, hint = box.querySelector('.d3-hint'), hintText = hint && hint.textContent;
+  function shrink() {
+    if (!dialog || !dialog.contains(stage)) return;
+    home.appendChild(stage);
+    home.style.minHeight = '';
+    root.classList.remove('d3-open');
+    bigBtn.setAttribute('aria-pressed', 'false');
+    if (hint) hint.textContent = hintText;
+    if (viewer) viewer.big(false);
+    bigBtn.focus({ preventScroll: true });
+  }
+  function enlarge() {
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.className = 'd3-big';
+      dialog.setAttribute('aria-label', 'The Phylax D2 in 3D, enlarged');
+      var note = document.querySelector('.fcc-note');
+      if (note) { note = note.cloneNode(true); note.className = 'd3-fcc'; dialog.appendChild(note); }
+      document.body.appendChild(dialog);
+      dialog.addEventListener('close', shrink);
+    }
+    home.style.minHeight = home.offsetHeight + 'px';      // the page keeps its shape behind it
+    dialog.insertBefore(stage, dialog.firstChild);
+    root.classList.add('d3-open');
+    bigBtn.setAttribute('aria-pressed', 'true');
+    if (hint) hint.textContent = window.matchMedia('(pointer: coarse)').matches ? 'Drag to turn. Pinch to zoom.' : 'Drag to turn. Scroll to zoom. Shift and drag to move.';
+    dialog.showModal();
+    viewer.big(true);
+    box.querySelector('canvas').focus({ preventScroll: true });
+  }
+  if (bigBtn && window.HTMLDialogElement) bigBtn.addEventListener('click', function () {
+    if (!viewer) return;
+    if (dialog && dialog.open) dialog.close(); else enlarge();
+  });
+  else if (bigBtn) bigBtn.hidden = true;
+  [].forEach.call(stage.querySelectorAll('.d3-zoom'), function (b) {
+    b.addEventListener('click', function () { if (viewer) viewer.zoom(b.getAttribute('data-z') === 'in' ? 1.5 : 1 / 1.5); });
+  });
   var near = new IntersectionObserver(function (e) {
     if (e[0].isIntersecting) { near.disconnect(); start(); }
   }, { rootMargin: '700px 0px' });

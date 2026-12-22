@@ -6,8 +6,9 @@
    (data-view): where the camera goes and how far the case opens. The parts a chapter is about
    (data-parts) get a red rim, and the screen shows the chapter's app (data-s, from img/d2/screens/).
    Everything moves on critically damped springs, so nothing starts or stops with a jerk. A visitor
-   can drag (or use the arrow keys) to turn the model, take it apart and put it back together, and
-   reset the view. Rendering stops while the stage is off screen or the tab is hidden.
+   can drag (or use the arrow keys) to turn the model, take it apart and put it back together, reset
+   the view, and enlarge it (js/d2.js moves the stage into a dialog); enlarged, the wheel, a pinch, a double
+   tap or + and - zoom toward the pointer, and two fingers or a drag with Shift move the picture. Rendering stops while the stage is off screen or the tab is hidden.
 
    The model's contract: one node per part with userData {part, explode: [dx, dy, dz] in design mm},
    meshes carrying userData.hl (a chapter key), and a mesh named screen_display. Design axes are
@@ -150,8 +151,11 @@ export function mount(box, opt) {
   const S = {
     az: new Spring(24, 0.55), el: new Spring(30, 0.55), dist: new Spring(0.5, 0.6),
     tx: new Spring(0, 0.5), ty: new Spring(0, 0.5), tz: new Spring(0, 0.5),
-    flip: new Spring(0, 0.7), uaz: new Spring(0, 0.6), uel: new Spring(0, 0.6), scr: new Spring(1, 0.1)
+    flip: new Spring(0, 0.7), uaz: new Spring(0, 0.6), uel: new Spring(0, 0.6), scr: new Spring(1, 0.1),
+    zoom: new Spring(1, 0.18), px: new Spring(0, 0.18), py: new Spring(0, 0.18)       // enlarged: how close, and how far aside (metres)
   };
+  const ZMAX = 6, NEAREST = 0.085;
+  let big = false;
   const parts = {}, groups = {}, rims = {};
   let model = null, screen = null, led = null;
   const centre = new THREE.Vector3(), restBox = new THREE.Box3();
@@ -165,7 +169,7 @@ export function mount(box, opt) {
   function size() {
     const w = box.clientWidth, h = box.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrow.matches ? 1.5 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, big ? 2 : narrow.matches ? 1.5 : 1.75));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -387,9 +391,10 @@ export function mount(box, opt) {
     pivot.position.y = centre.y + Math.sin(t * 0.8) * 0.0007 + Math.sin(S.flip.v * Math.PI) * 0.06;
 
     const az = (S.az.v + S.uaz.v + spinAz) * DEG, el = Math.max(-80, Math.min(86, S.el.v + S.uel.v)) * DEG;
-    const d = S.dist.v;
+    const d = Math.max(NEAREST, S.dist.v / S.zoom.v);
     camera.position.set(S.tx.v + d * Math.cos(el) * Math.sin(az), S.ty.v + d * Math.sin(el), S.tz.v + d * Math.cos(el) * Math.cos(az));
     camera.lookAt(S.tx.v, S.ty.v, S.tz.v);
+    if (S.px.v || S.py.v) { camera.translateX(S.px.v); camera.translateY(S.py.v); }
     const turning = S.flip.v * (1 - S.flip.v) * 4;
     shadow.material.opacity = 0.85 * (1 - Math.min(1, turning * 1.3));
     callout();
@@ -434,9 +439,61 @@ export function mount(box, opt) {
     else if (!want && running) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
   }
 
+  /* ---- enlarged: zoom toward a point of the picture, and move it aside ---- */
+  function goalDist(z) { return Math.max(NEAREST, S.dist.t / z); }
+  function halfH(d) { return Math.tan(camera.fov * DEG / 2) * d; }
+  function clampPan() {
+    const m = 0.09 * (1 - 1 / S.zoom.t);              // no farther than the device's own edge, and none at rest
+    S.px.t = Math.max(-m, Math.min(m, S.px.t)); S.py.t = Math.max(-m, Math.min(m, S.py.t));
+  }
+  // nx, ny: the point that stays put, -1..1 from the middle of the box
+  function zoomTo(z, nx, ny, now) {
+    z = Math.max(1, Math.min(ZMAX, Math.min(z, S.dist.t / NEAREST)));
+    const k = halfH(goalDist(S.zoom.t)) - halfH(goalDist(z));
+    S.px.t += (nx || 0) * k * camera.aspect; S.py.t += (ny || 0) * k;
+    S.zoom.t = z;
+    clampPan();
+    if (now) { S.zoom.v = S.zoom.t; S.px.v = S.px.t; S.py.v = S.py.t; }
+    lastInput = performance.now();
+    box.classList.add('turned');
+    request();
+  }
+  function pan(dx, dy) {                               // screen pixels
+    const k = 2 * halfH(goalDist(S.zoom.t)) / Math.max(1, box.clientHeight);
+    S.px.t -= dx * k; S.py.t += dy * k;
+    clampPan();
+    S.px.v = S.px.t; S.py.v = S.py.t;
+  }
+  function at(x, y) {
+    const r = canvas.getBoundingClientRect();
+    return [(x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2];
+  }
+  canvas.addEventListener('wheel', function (e) {
+    if (!big) return;                                  // on the page the wheel scrolls the page
+    e.preventDefault();
+    const p = at(e.clientX, e.clientY), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    zoomTo(S.zoom.t * Math.exp(-Math.max(-120, Math.min(120, dy)) * (e.ctrlKey ? 0.01 : 0.0022)), p[0], p[1]);
+  }, { passive: false });
+  canvas.addEventListener('dblclick', function (e) {
+    if (!big) return;
+    const p = at(e.clientX, e.clientY);
+    if (S.zoom.t > 1.05) { S.px.t = S.py.t = 0; zoomTo(1); } else zoomTo(2.6, p[0], p[1]);
+  });
+  const fingers = new Map();
+  let pinch = null;
+  function spread() {
+    const f = Array.from(fingers.values());
+    return { d: Math.hypot(f[0].x - f[1].x, f[0].y - f[1].y) || 1, x: (f[0].x + f[1].x) / 2, y: (f[0].y + f[1].y) / 2 };
+  }
+
   /* ---- the visitor's hands: drag to turn (on touch, sideways only, so the page still scrolls) ---- */
   canvas.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (big && e.pointerType === 'touch') {
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (fingers.size === 2) { drag = null; pinch = spread(); try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* gone */ } return; }
+      if (fingers.size > 2) return;
+    }
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), vx: 0 };
     inertia = 0;
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
@@ -445,16 +502,29 @@ export function mount(box, opt) {
     request();
   });
   canvas.addEventListener('pointermove', function (e) {
+    if (fingers.has(e.pointerId)) {
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && fingers.size === 2) {
+        const n = spread(), p = at(n.x, n.y);
+        pan(n.x - pinch.x, n.y - pinch.y);
+        zoomTo(S.zoom.t * n.d / pinch.d, p[0], p[1], true);
+        pinch = n;
+        return;
+      }
+    }
     if (!drag || e.pointerId !== drag.id) return;
     const now = performance.now(), dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    S.uaz.t -= dx * 0.4; S.uaz.v = S.uaz.t;
-    if (e.pointerType !== 'touch') { S.uel.t = Math.max(-70, Math.min(55, S.uel.t + dy * 0.3)); S.uel.v = S.uel.t; }
-    drag.vx = -dx * 0.4 / (Math.max(1, now - drag.t) / 1000);
+    if (big && e.shiftKey) { pan(dx, dy); drag.vx = 0; drag.x = e.clientX; drag.y = e.clientY; lastInput = now; request(); return; }
+    const turn = 0.4 / Math.sqrt(S.zoom.v);            // closer in, a drag turns it less
+    S.uaz.t -= dx * turn; S.uaz.v = S.uaz.t;
+    if (big || e.pointerType !== 'touch') { S.uel.t = Math.max(-70, Math.min(55, S.uel.t + dy * 0.3)); S.uel.v = S.uel.t; }
+    drag.vx = -dx * turn / (Math.max(1, now - drag.t) / 1000);
     drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
     lastInput = now;
     box.classList.add('turned');
   });
   function up(e) {
+    if (fingers.delete(e.pointerId) && pinch) { pinch = null; fingers.clear(); box.classList.remove('dragging'); return; }
     if (!drag || e.pointerId !== drag.id) return;
     inertia = performance.now() - drag.t < 80 ? Math.max(-400, Math.min(400, drag.vx)) : 0;
     drag = null;
@@ -466,7 +536,9 @@ export function mount(box, opt) {
     const k = e.key;
     if (k === 'ArrowLeft' || k === 'ArrowRight') S.uaz.t += k === 'ArrowLeft' ? 15 : -15;
     else if (k === 'ArrowUp' || k === 'ArrowDown') S.uel.t = Math.max(-70, Math.min(55, S.uel.t + (k === 'ArrowUp' ? 10 : -10)));
-    else if (k === 'Home' || k === '0') { S.uaz.t = 0; S.uel.t = 0; }
+    else if (big && (k === '+' || k === '=')) zoomTo(S.zoom.t * 1.35);
+    else if (big && (k === '-' || k === '_')) zoomTo(S.zoom.t / 1.35);
+    else if (k === 'Home' || k === '0') { S.uaz.t = 0; S.uel.t = 0; S.zoom.t = 1; S.px.t = 0; S.py.t = 0; }
     else return;
     e.preventDefault();
     lastInput = performance.now();
@@ -520,6 +592,17 @@ export function mount(box, opt) {
       if (opt.onApart) opt.onApart(apart);
     },
     isApart: function () { return apart; },
+    // enlarged or back on the page
+    big: function (on) {
+      big = !!on;
+      drag = null; pinch = null; fingers.clear(); inertia = 0;
+      box.classList.remove('dragging', 'turned');
+      S.zoom.t = 1; S.px.t = 0; S.py.t = 0;
+      size();
+      request();
+    },
+    zoom: function (f) { zoomTo(S.zoom.t * f); },
+    zoomed: function () { return S.zoom.t; },
     state: function () { return { view: Object.keys(VIEWS).find(function (k) { return VIEWS[k] === view; }), flip: S.flip.v, flipT: S.flip.t, apart: apart, parts: chapter && chapter.parts }; },
     // for screen recordings: stop the page's own clock and step it by hand
     manual: function (on) { manual = !!on; vnow = performance.now(); if (manual) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; } else request(); },
@@ -532,6 +615,7 @@ export function mount(box, opt) {
     },
     reset: function () {
       S.uaz.t = 0; S.uel.t = 0; inertia = 0;
+      S.zoom.t = 1; S.px.t = 0; S.py.t = 0;
       settleSpin();
       apart = false;
       if (opt.onApart) opt.onApart(false);
