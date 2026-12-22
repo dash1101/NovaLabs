@@ -207,7 +207,7 @@ class Site:
         scripts = ""
         for s in filter(None, [meta.get("external_scripts")]):
             scripts += '<script src="%s"></script>' % s
-        scripts += '<script src="%sds/ds.js"></script>' % root
+        scripts += '<script src="%sds/ds.js"></script><script src="%sjs/count.js" defer></script>' % (root, root)
         for s in filter(None, [meta.get("scripts")]):
             scripts += '<script src="%s%s"></script>' % (root, s)
         body = body.replace("<main>", '<main id="main">', 1)
