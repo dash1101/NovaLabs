@@ -35,6 +35,11 @@
       "label": "Contact",
       "href": "contact.html",
       "key": "contact"
+    },
+    {
+      "label": "Donate",
+      "href": "donate.html",
+      "key": "donate"
     }
   ],
   "external": {
@@ -61,6 +66,10 @@
     {
       "label": "Contact",
       "href": "contact.html"
+    },
+    {
+      "label": "Donate",
+      "href": "donate.html"
     },
     {
       "label": "Privacy",

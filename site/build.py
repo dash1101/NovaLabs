@@ -10,6 +10,7 @@ SOURCES
 -------
   site/pages/*.html     one page each: a front-matter block, then the body
   site/data/site.json   the name, the nav, the footer and the status bar
+  site/data/donate.json the ways to give on the donate page; a card's button appears once it has a url
   site/data/d1.json     the Phylax D1 progress list and resource links
   docs/*.md             rendered to docs/*.html, with a sidebar
   ds/                   the shared design system (a copy; see ds/README.md)
@@ -289,11 +290,22 @@ class Site:
         return {"d1_progress": prog, "d1_legend": legend, "d1_resources": res,
                 "d1_tracks": tracks, "d1_pct_os": str(pcts.get("os", 0)), "d1_pct_d1": str(pcts.get("d1", 0))}
 
+    def donate_ways(self):
+        """The donate page's cards, from site/data/donate.json. One without a url yet says so and links nowhere."""
+        out = ""
+        for w in load("donate.json")["ways"]:
+            go = ('<a class="btn btn-primary" href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(w["url"], quote=True), w["button"])
+                  if w.get("url") else '<span class="pill idle"><i></i>Opening soon</span>')
+            out += '<div class="card glass give"><div class="tag">%s</div><h3>%s</h3><p>%s</p><div>%s</div></div>' % (w["tag"], w["name"], w["text"], go)
+        return out
+
     def fill(self, body, root):
         blocks = self.d1_blocks(root)
         body = body.replace("{{root}}", root)
         for k, v in blocks.items():
             body = body.replace("{{%s}}" % k, v)
+        if "{{donate_ways}}" in body:
+            body = body.replace("{{donate_ways}}", self.donate_ways())
         body = re.sub(r"\{\{d1\.(\w+)\}\}", lambda m: self.d1[m.group(1)], body)
         return body
 
