@@ -34,7 +34,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import md  # noqa: E402
 
-ASSETS = ("ds", "img", "js", "sim", "nova.css", "logo.svg", "favicon.svg", "CNAME")
+ASSETS = ("ds", "img", "js", "sim", "phylax.css", "logo.svg", "favicon.svg", "CNAME")
 
 
 def load(name):
@@ -235,7 +235,7 @@ class Site:
                 '<link rel="icon" type="image/svg+xml" href="%sfavicon.svg"><link rel="apple-touch-icon" href="%simg/brand/apple-touch-icon.png">'
                 '<link rel="preload" as="font" type="font/woff2" crossorigin href="%sds/fonts/BricolageGrotesque-latin.woff2">'
                 '<link rel="preload" as="font" type="font/woff2" crossorigin href="%sds/fonts/InstrumentSans-latin.woff2">'
-                '<link rel="stylesheet" href="%sds/ds.css"><link rel="stylesheet" href="%snova.css">'
+                '<link rel="stylesheet" href="%sds/ds.css"><link rel="stylesheet" href="%sphylax.css">'
                 '</head><body><a class="skip" href="#main">Skip to content</a>%s%s%s%s%s%s</body></html>\n'
                 % (html.escape(title), html.escape(meta.get("description", ""), quote=True), self.social,
                    root, root, root, root, root, root,
@@ -347,6 +347,20 @@ def link_map(url):
     return url[:-3] + ".html" if re.match(r"^[\w.-]+\.md(#.*)?$", url) and "/" not in url else url
 
 
+MOVED_PAGE = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>This page moved</title><meta name="robots" content="noindex">'
+              '<link rel="canonical" href="%s"><meta http-equiv="refresh" content="0; url=%s"><script>location.replace(%s+location.hash)</script></head>'
+              '<body><p>This page moved to <a href="%s">%s</a>.</p></body></html>\n')
+
+
+def write_moved(site, out_dir):
+    """A small page at each old address in site.json's "redirects", sending visitors to the new one."""
+    for old, new in site.get("redirects", {}).items():
+        url = site["url"] + new
+        os.makedirs(os.path.dirname(os.path.join(out_dir, old)) or out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, old), "w", encoding="utf-8") as f:
+            f.write(MOVED_PAGE % (url, url, json.dumps(url), url, url))
+
+
 def build(out_dir, status=None):
     s = Site(status)
     written = []
@@ -385,6 +399,7 @@ def build(out_dir, status=None):
             % (s.docs_nav(names, titles, "index"), s.d1["resources_intro"], cards, s.d1["runs_on"]))
     write("docs/index.html", s.page({"title": "Docs", "description": "Phylax D1 documentation, specs and tools.", "nav": "docs", "path": "docs/index.html"},
                                     main, root))
+    write_moved(s.site, out_dir)
     # the files a crawler asks for
     base = s.site["url"]
     urls = [base + page_url(r) for r in written if r not in s.noindex]
@@ -455,7 +470,7 @@ def main():
     ap.add_argument("--check", action="store_true", help="build to a scratch folder and only check")
     a = ap.parse_args()
 
-    out = a.out or (tempfile.mkdtemp(prefix="novalabs-") if a.check else ROOT)
+    out = a.out or (tempfile.mkdtemp(prefix="phylax-") if a.check else ROOT)
     if out != ROOT:
         os.makedirs(out, exist_ok=True)
         for item in ASSETS:

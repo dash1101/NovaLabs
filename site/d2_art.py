@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the Phylax D2 concept art into site/pages/d2.html, and the tour's screens into img/d2/screens/.
 
-    python3 site/d2_art.py                 use nd_art.py from ../hardware/nova-d2/promo
+    python3 site/d2_art.py                 use nd_art.py from ../hardware/phylax-d2/promo
     python3 site/d2_art.py --art DIR       use nd_art.py from DIR
     <python with playwright> site/d2_art.py --screens [--chrome PATH]
                                            also draw every screen the tour shows as an image
@@ -17,7 +17,7 @@ screen a chapter names (data-s, and "killed" for the kill switch) is drawn at tw
 320 x 240 in the brand fonts and written to img/d2/screens/<name>.webp.
 
 With --site, the companion picture also goes into rpc.phylaxlabs.app's D2 page
-(site/pages/nova-d2.html in that repository, between <!-- nd-companion --> markers).
+(site/pages/phylax-d2.html in that repository, between <!-- nd-companion --> markers).
 
 Run it again after nd_art.py changes, then rebuild with site/build.py.
 """
@@ -364,7 +364,7 @@ def write_screens(A, art, names, chrome):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--art", default=os.path.join(ROOT, "..", "hardware", "nova-d2", "promo"),
-                    help="the folder holding nd_art.py (default: ../hardware/nova-d2/promo beside this repository)")
+                    help="the folder holding nd_art.py (default: ../hardware/phylax-d2/promo beside this repository)")
     ap.add_argument("--site", nargs="?", const=os.path.join(ROOT, "..", "RPCortex-site"), default=None,
                     help="also write the companion picture into the rpc.phylaxlabs.app repository "
                          "(default with no value: ../RPCortex-site beside this repository)")
@@ -391,14 +391,14 @@ def main():
         names = sorted(set(re.findall(r'data-s="([a-z0-9]+)"', new)) | {"killed"})
         write_screens(A, a.art, names, a.chrome)
     if a.site:
-        sp = os.path.join(a.site, "site", "pages", "nova-d2.html")
+        sp = os.path.join(a.site, "site", "pages", "phylax-d2.html")
         with open(sp, encoding="utf-8") as f:
             st = f.read()
         sn = inject(st, "nd-companion", comp, sp)
         if sn != st:
             with open(sp, "w", encoding="utf-8") as f:
                 f.write(sn)
-        print("nova-d2.html", "updated" if sn != st else "unchanged")
+        print("phylax-d2.html", "updated" if sn != st else "unchanged")
 
 
 if __name__ == "__main__":

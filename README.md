@@ -7,7 +7,7 @@ The projects listed there:
 - **[RPCortex](https://rpc.phylaxlabs.app)**: an operating system for the Raspberry Pi Pico family. v2 "Vela II" is written in C++ and is in beta; v1.0 "Vela" is the stable MicroPython release. *(source-available)*
 - **Phylax D1**: a build-it-yourself cybersecurity and networking multi-tool, built around a Raspberry Pi Pico 2 W. It runs RPCortex as the `phylaxd1` package (formerly `novad1`). *(in development)*
 
-The Phylax D1 documentation is in [`docs/`](docs/) and is rendered on the site: [Phylax D1 on RPCortex v2](docs/novad1-v2.md), the [V1 reference](docs/novad1-v1.md), [wiring](docs/novad1-wiring.md), the [parts list](docs/novad1-bom.md), [radio notes](docs/novad1-radio.md), the [Flipper comparison](docs/novad1-flipper-map.md) and the [D2 concept](docs/novad2.md).
+The Phylax D1 documentation is in [`docs/`](docs/) and is rendered on the site: [Phylax D1 on RPCortex v2](docs/phylaxd1-v2.md), the [V1 reference](docs/phylaxd1-v1.md), [wiring](docs/phylaxd1-wiring.md), the [parts list](docs/phylaxd1-bom.md), [radio notes](docs/phylaxd1-radio.md), the [Flipper comparison](docs/phylaxd1-flipper-map.md) and the [D2 concept](docs/phylaxd2.md).
 
 ---
 
@@ -21,9 +21,9 @@ site/data/     the content that changes: nav, footer, Phylax D1 progress, screen
 site/build.py  the generator; it fails on a broken link or an unfilled placeholder
 docs/          Phylax D1 and Phylax D2 reference docs (markdown), rendered to docs/*.html
 ds/            the design system shared with rpc.phylaxlabs.app (stylesheet and fonts)
-nova.css       what only this site needs (the simulator)
+phylax.css       what only this site needs (the simulator)
 js/sim.js      the browser simulator's glass: keys in, panel out
-sim/           phylaxd1-sim.wasm, the Phylax D1 C++ package compiled to WebAssembly (a built artifact; novad1-sim.wasm is the last build under the old name, kept until the new one is published)
+sim/           phylaxd1-sim.wasm, the Phylax D1 C++ package compiled to WebAssembly (a built artifact)
 img/           Phylax D1 screen renders and the social card
 ```
 

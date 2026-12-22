@@ -26,7 +26,7 @@ a web page. It is offline for now while the Phylax D1 & Phylax D2 software chang
 
 A driver exists for everything in this section. Where a feature has not yet been
 brought up on real hardware it is marked, and the
-[V1 reference](novad1-v1.md) tracks that module by module.
+[V1 reference](phylaxd1-v1.md) tracks that module by module.
 
 ### Infrared
 - **Learn any remote.** Capture a raw IR burst and replay it with the correct 38 kHz
@@ -224,7 +224,7 @@ Install is two commands once RPCortex is on the board. Full walkthrough:
 - **The PN532 has DIP switches.** Set them to I2C mode or it won't answer.
 - **You don't need everything at once.** Wire the essentials, confirm the screen and
   menu work, then add one radio at a time: the built-in System Check tells you what it
-  can see. The [wiring guide](novad1-wiring.md)
+  can see. The [wiring guide](phylaxd1-wiring.md)
   has the pin table for each board, and `d1 pins` on the device shows the live map.
 - **Check your local radio rules.** Receiving is broadly fine; transmitting on
   sub-GHz bands is regulated, and the legal band differs by country.

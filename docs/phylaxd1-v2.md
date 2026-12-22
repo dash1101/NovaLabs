@@ -8,10 +8,10 @@ board again.
 The Phylax D1 is a DIY kit: off-the-shelf modules wired on a breadboard or in a printed case, with no
 custom board. Its hardware is settled, so from here on the work is software. Phylax D1 is not part of
 RPCortex v2.0; its next steps land with v2.1, after the stable v2.0. The next device, the
-[Phylax D2](novad2.md), is in planning.
+[Phylax D2](phylaxd2.md), is in planning.
 
 This page covers the C++ build, which is where development is now. The MicroPython build for RPCortex
-v1 is tracked in the [V1 reference](novad1-v1.md).
+v1 is tracked in the [V1 reference](phylaxd1-v1.md).
 
 ## Install
 
@@ -65,12 +65,12 @@ The package has run on a bare Pico 2 W, drawing its screens into a framebuffer, 
 1.8.0 it has driven the screen and the knob on a board running v2. The current version is 1.8.2.
 
 The radio and sensor modules have **not** been wired to a board running v2 yet. Every module therefore starts at "written and host-tested" and moves to
-"confirmed on hardware" as it is brought up. The [V1 reference](novad1-v1.md) shows what has been
+"confirmed on hardware" as it is brought up. The [V1 reference](phylaxd1-v1.md) shows what has been
 confirmed on the MicroPython build, which is the same hardware and the same screens.
 
 ## Hardware
 
 The reference board is the Raspberry Pi Pico 2 W; the pin map, the parts and their prices are in
-[Wiring](novad1-wiring.md) and [Parts & prices](novad1-bom.md). The browser simulator is this C++
+[Wiring](phylaxd1-wiring.md) and [Parts & prices](phylaxd1-bom.md). The browser simulator is this C++
 build compiled to WebAssembly, so it draws the same screens the device does. It is offline for now
 while the Phylax D1 & Phylax D2 software changes, and comes back once that settles.

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Build the Phylax D2 web model, img/d2/model/phylax-d2.glb, from the case generator's output.
 
-    python3 site/d2_model.py                      the model, from ../hardware/nova-d2/case
+    python3 site/d2_model.py                      the model, from ../hardware/phylax-d2/case
     python3 site/d2_model.py --case DIR           the model, from another case folder (a new design)
     python3 site/d2_model.py --stills             the model, then the stills in img/d2/render/
 
 The model on the site today is the intro film's exterior (the chosen layout, concept A0C, with soft edges
 and metallic red controls) over the case's internals:
 
-    python3 site/d2_model.py --concept ../hardware/nova-d2/layout-study/round2/out/scene2.json:A0C \
-        --look ../hardware/nova-d2/case/video/v4
+    python3 site/d2_model.py --concept ../hardware/phylax-d2/layout-study/round2/out/scene2.json:A0C \
+        --look ../hardware/phylax-d2/case/video/v4
 
 --concept SCENE_JSON:KEY swaps the case's exterior for a layout concept's: with --look DIR it is built by the
 film's own chosen.py in DIR (see film_exterior), with --concept-gen by the study's generator (see
@@ -151,7 +151,7 @@ ATLAS = 2048                         # the board texture: top side in the upper 
 # ======================================================================================== host side
 def host():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--case", default="../hardware/nova-d2/case")
+    ap.add_argument("--case", default="../hardware/phylax-d2/case")
     ap.add_argument("--out", default="img/d2/model/phylax-d2.glb")
     ap.add_argument("--blender", default=os.environ.get("BLENDER", "blender"))
     ap.add_argument("--stills", action="store_true")

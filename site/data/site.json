@@ -92,5 +92,14 @@
     "heading": "NovaLabs is now Phylax",
     "body": "Same projects, same people, new name. novalabs.app now points here; update your bookmarks.",
     "button": "Got it"
+  },
+  "redirects": {
+    "docs/novad1-bom.html": "docs/phylaxd1-bom",
+    "docs/novad1-flipper-map.html": "docs/phylaxd1-flipper-map",
+    "docs/novad1-radio.html": "docs/phylaxd1-radio",
+    "docs/novad1-v1.html": "docs/phylaxd1-v1",
+    "docs/novad1-v2.html": "docs/phylaxd1-v2",
+    "docs/novad1-wiring.html": "docs/phylaxd1-wiring",
+    "docs/novad2.html": "docs/phylaxd2"
   }
 }

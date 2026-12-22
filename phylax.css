@@ -1,7 +1,7 @@
-/* novalabs.app: the shared design system plus what only this site has.
+/* phylaxlabs.app: the shared design system plus what only this site has.
    This site re-values the ink and accent tokens to a neutral graphite with the Phylax reds
    as the accent, from the Phylax mark,
-   adds frosted-glass cards, the render frames, and the Nova D2 part-by-part page.
+   adds frosted-glass cards, the render frames, and the Phylax D2 part-by-part page.
    The simulator styles stay for when it comes back. */
 
 /* ---- tokens: neutral graphite, Phylax red accent ---- */
@@ -142,13 +142,13 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 .card p { color: var(--dim); font-size: .96rem; }
 .card .go { font: 500 13.5px/1.4 var(--mono); margin-top: 4px; }
 .card .tag { margin: 0; }
-.nova-band { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
-@media (max-width: 900px) { .nova-band { grid-template-columns: minmax(0, 1fr); } }
+.device-band { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+@media (max-width: 900px) { .device-band { grid-template-columns: minmax(0, 1fr); } }
 .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
 @media (max-width: 640px) { .duo { grid-template-columns: minmax(0, 1fr); } }
 .duo .card { padding: 22px; }
 
-/* ---- Nova D1: the render with numbered parts ---- */
+/* ---- Phylax D1: the render with numbered parts ---- */
 .inside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
 @media (max-width: 900px) { .inside { grid-template-columns: minmax(0, 1fr); } }
 .hotspots { position: relative; }
