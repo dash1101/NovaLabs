@@ -3,8 +3,8 @@
 **Status: in development: designed, not built.** The schematic is done and checked against the datasheets, and an
 independent review of it is finished with its fixes applied. The NFC chip is now the ST25R3916,
 the same one the Flipper Zero uses. The board is laid out and the case is drawn around it. No prototype has
-been built or ordered yet, and parts, size and dates can still change. The planned price is about
-$160; it is an estimate and can change. [How it compares](https://phylaxlabs.app/compare) with similar devices.
+been built or ordered yet, and parts, size and dates can still change. The planned price is
+$159; it is an estimate and can change. [How it compares](https://phylaxlabs.app/compare) with similar devices.
 
 The Phylax D2 is a prototype and is not for sale yet. This device has not been authorized as required by the
 rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or
