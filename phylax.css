@@ -427,9 +427,14 @@ html.reveal-js .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: no-preference) { .faq-q > summary::after { transition: transform .2s ease, background-color .2s ease; } }
 
 /* long addresses (support@phylaxlabs.app) wrap inside their card instead of running past it */
-a.contact-card h3 { overflow-wrap: break-word; }
-/* five contact cards: one row of five on wide screens, then it wraps as usual */
-.contact { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+/* eight contact cards: four across, then two, then one; the action sits on the bottom line of every card */
+.contact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .contact { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .contact { grid-template-columns: minmax(0, 1fr); } }
+a.contact-card { display: flex; flex-direction: column; min-width: 0; }
+a.contact-card h3 { font-size: 1.12rem; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+a.contact-card p { margin: 0; }
+a.contact-card .more { margin-top: auto; padding-top: 12px; }
 
 /* ---- the donate page ---- */
 .give { align-content: start; }
