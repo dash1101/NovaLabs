@@ -1,8 +1,8 @@
 # Phylax D2
 
-**Status: in development: board design.** The schematic is done and checked against the datasheets, and an
+**Status: in development: designed, not built.** The schematic is done and checked against the datasheets, and an
 independent review of it is finished with its fixes applied. The NFC chip is now the ST25R3916,
-the same one the Flipper Zero uses. Board layout and routing are in progress. No prototype has
+the same one the Flipper Zero uses. The board is laid out and the case is drawn around it. No prototype has
 been built or ordered yet, and parts, size and dates can still change. The target price is $159 for
 a first production run of 500; it is an estimate, not a final price.
 
@@ -59,9 +59,9 @@ Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi pa
 - **Audio:** a built-in speaker and microphone, for voice notes in Messages and push-to-talk
   voice over LoRa (software in development). The radio kill switch also physically disconnects
   the microphone.
-- **Power:** a 2,000 mAh cell, twice the D1's, with USB-C charging that keeps working while the
+- **Power:** a cell of about 1,900 mAh, nearly twice the D1's, with USB-C charging that keeps working while the
   device is off, a fuel gauge, and a power button that wakes it from sleep. Estimated from
-  datasheet figures, not measured: about 20 hours in the menus at a comfortable brightness.
+  datasheet figures, not measured: about 19 hours in the menus at a comfortable brightness.
 - **Controls:** a D-pad with OK, Home and Back, in place of the D1's knob.
 - **Radio kill switch:** a slide switch cuts the power to every radio. Software gets a short
   warning to shut each one down, the power goes either way, and software cannot turn the radios
@@ -139,7 +139,7 @@ spirit, not on the wire.
 1. Schematic, checked against the datasheets. **Done.**
 2. An independent review of the schematic, with its fixes applied. **Done.**
 3. NFC moved to the ST25R3916. **Done.**
-4. Board layout and routing. **In progress.**
+4. Board layout and routing, and a case drawn around the board. **Done.**
 5. The first prototype board, built and brought up on the bench.
 6. The ESP32-C5 capture firmware, then the D2 package on RPCortex v2, then 125 kHz emulation.
 

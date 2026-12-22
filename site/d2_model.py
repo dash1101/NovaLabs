@@ -327,6 +327,8 @@ def part_key(grp, part):
         return "end_cap"
     if part == "ok_inlay":
         return "ok"
+    if part in ("speaker", "mic"):
+        return "front_shell"
     if part in PART:
         return part
     print("part_key: %s|%s has no part of its own; it goes with %s" % (grp, part, grp))
@@ -493,7 +495,7 @@ def build(opt):
     sc = bpy.context.scene
     coll = bpy.data.collections.new("device")
     sc.collection.children.link(coll)
-    table = dict(MATS, **LOOK_MATS) if opt.get("look") else MATS
+    table = dict(MATS, **LOOK_MATS)
     mats = {k: principled(k, hexlin(v[0]), v[1], v[2], v[3], v[4]) for k, v in table.items()}
     kcache = {}
 
@@ -541,6 +543,8 @@ def build(opt):
             f = feature_of_ref(ref)
             if f:
                 hl[o] = f
+        elif part in ("speaker", "mic"):
+            hl[o] = part
         elif key in PART_FEATURE:
             hl[o] = PART_FEATURE[key]
     for o in list(bpy.data.objects):
@@ -562,7 +566,13 @@ def build(opt):
         jack = sma_jack(ref, x, 0.8, sz["collar_y"], mats["gold"], mats["ptfe"], coll)
         groups.setdefault("board", []).extend(jack)
         f = feature_of_ref(ref)
-        for j in jack:
+        whip = antenna(ref, mats, coll)
+        place = Matrix.Translation((x * MM, sz["collar_y"] * MM, 0.8 * MM)) @ Matrix.Rotation(math.radians(-13 if ref == "J5" else 13), 4, "Y")
+        for o in whip:
+            o.data.transform(place @ o.matrix_world)
+            o.matrix_world = Matrix.Identity(4)
+        groups.setdefault("antennas", []).extend(whip)
+        for j in jack + whip:
             if f:
                 hl[j] = f
 
@@ -608,7 +618,7 @@ def build(opt):
     lo, hi = bbox(layers)
     print("board layers: %d objects, %d tris, z %.3f..%.3f mm" % (len(layers), sum(mesh_tris(o) for o in layers),
                                                                    lo[2] / MM, hi[2] / MM))
-    atlas_png, orm_png, (bx0, by0, bx1, by1), zt, zb = bake_board(layers, lo, hi, work, MASK_LOOK if opt.get("look") else None)
+    atlas_png, orm_png, (bx0, by0, bx1, by1), zt, zb = bake_board(layers, lo, hi, work, MASK_LOOK)
     for o in layers:
         bpy.data.objects.remove(o)
 
@@ -759,7 +769,7 @@ def build(opt):
     lost = [k for k, _ in FEATURES if k not in found]
     if lost:
         raise SystemExit("no meshes for the chapter features %s: check FEATURES against board_parts.json" % lost)
-    root["source"] = "Phylax D2 case v2"
+    root["source"] = "Phylax D2 case v3, SLIM"
 
     tris = sum(mesh_tris(o) for o in coll.objects if o.type == "MESH")
     print("model: %d meshes, %d triangles" % (len([o for o in coll.objects if o.type == "MESH"]), tris))
