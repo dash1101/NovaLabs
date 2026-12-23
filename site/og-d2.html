@@ -1,16 +1,16 @@
 <!doctype html>
-<!-- Source of img/d2/og.png, the Phylax D2 page's link-preview card, 1200 x 630.
+<!-- Source of img/d2/og-2.jpg, the Phylax D2 page's link-preview card, 1200 x 630 at two pixels per point.
      Render: serve the repository root over http, open /site/og-d2.html in a headless browser at
-     1200 x 630 and screenshot the viewport. The picture is img/d2/render/og-1200.jpg, a render of
-     the prototype from site/d2_model.py --stills; the fonts and the lockup come from the site. -->
+     1200 x 630, scale factor 2, and save the viewport as a JPEG. The picture is
+     img/d2/render/og-smoke-2400.jpg, a render of the prototype in a smoked case; the fonts and the lockup come from the site. -->
 <html lang="en"><head><meta charset="utf-8"><title>Phylax D2 card</title>
 <style>
 @font-face { font-family: "Bricolage Grotesque"; src: url("../ds/fonts/BricolageGrotesque-latin.woff2") format("woff2"); font-weight: 200 800; }
 @font-face { font-family: "JetBrains Mono"; src: url("../ds/fonts/JetBrainsMono-latin.woff2") format("woff2"); font-weight: 400 700; }
 html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #0b0b0d; }
 body { position: relative; color: #eef0f4; font-family: "Bricolage Grotesque", sans-serif; }
-.shot { position: absolute; inset: 0; background: url("../img/d2/render/og-1200.jpg") center / cover no-repeat; }
-.shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,11,13,.92) 0%, rgba(11,11,13,.55) 34%, rgba(11,11,13,0) 58%); }
+.shot { position: absolute; inset: 0; background: url("../img/d2/render/og-smoke-2400.jpg") center / cover no-repeat; }
+.shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,8,10,.94) 0%, rgba(8,8,10,.72) 30%, rgba(8,8,10,0) 56%); }
 .lockup { position: absolute; left: 64px; top: 58px; height: 92px; }
 h1 { position: absolute; left: 66px; top: 330px; margin: 0; font-weight: 700; font-size: 72px; letter-spacing: -1.5px; }
 .proto { position: absolute; left: 68px; top: 428px; margin: 0; font: 600 20px/1 "JetBrains Mono", monospace; letter-spacing: .04em; color: #fca5a5; }
