@@ -43,7 +43,7 @@ path: d1.html
 </section>
 
 <section class="wrap sec" id="inside">
-  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Inside</div><h2>The reference build</h2><p>These are the parts the printed case was drawn around, each at the size its maker publishes. You don&rsquo;t have to match them. You can already choose between three kinds of screen and move any pin, and a setup that asks what you have (knob or D-pad, which GPS, which radios) is next. The case is a design on a computer so far, and nobody has test-fitted it with the real parts. The optional GPS, sensor and vibration modules are left out of this build.</p></div>
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Inside</div><h2>The reference build</h2><p>These are the parts for it. The picture was drawn earlier, with an SX1278 LoRa module for 433&nbsp;MHz, an infrared LED and a smaller 1000&nbsp;mAh battery. You don&rsquo;t have to match them. You can already choose between three kinds of screen and move any pin, and a setup that asks what you have (knob or D-pad, which GPS, which radios) is next. The case is a design on a computer so far, and nobody has test-fitted it with the real parts. The optional GPS, sensor and vibration modules are left out of this build.</p></div>
   <div class="inside">
     <figure class="render glass" style="margin:0">
       <div class="hotspots">
@@ -71,14 +71,14 @@ path: d1.html
       <li><b>2.42&Prime; OLED</b><span>SSD1309, 128&times;64, under a smoked acrylic lens</span></li>
       <li><b>Raspberry Pi Pico 2 W</b><span>RP2350, two Cortex-M33 cores, Wi-Fi and Bluetooth</span></li>
       <li><b>CC1101 radio</b><span>Sub-GHz at 433&nbsp;MHz, on an SMA antenna</span></li>
-      <li><b>SX1278 LoRa</b><span>Ai-Thinker Ra-02, 410 to 525&nbsp;MHz. In the US, use a 915&nbsp;MHz module for messages; 433&nbsp;MHz is mostly limited to short control signals.</span></li>
+      <li><b>SX1276 LoRa</b><span>A 915&nbsp;MHz module, the band for messages in the US. Buy the one for your region.</span></li>
       <li><b>PN532 NFC</b><span>13.56&nbsp;MHz, reads through the back of the case</span></li>
-      <li><b>IR LED and receiver</b><span>940&nbsp;nm out, 38&nbsp;kHz in</span></li>
+      <li><b>IR receiver</b><span>38&nbsp;kHz. It sees a remote&rsquo;s signal; the software cannot send yet</span></li>
       <li><b>EC11 encoder</b><span>Turn to move, press to choose</span></li>
       <li><b>Home and Back</b><span>6&nbsp;mm tact switches</span></li>
       <li><b>microSD slot</b><span>For opening files from a card</span></li>
       <li><b>TP4056 charger</b><span>USB-C at the right end</span></li>
-      <li><b>1000&nbsp;mAh LiPo</b><span>A 503450-size cell</span></li>
+      <li><b>2000&nbsp;mAh LiPo</b><span>3.7&nbsp;V, one cell</span></li>
       <li><b>Active buzzer</b><span>12&nbsp;mm, under the grille</span></li>
     </ol>
   </div>
