@@ -364,10 +364,18 @@
 
   function badge(st) { return el('span.badge.' + (st.tone === 'ok' ? 'b-done' : 'b-part'), {}, st.head); }
 
+  // Something to set before the part is used, with its commands.
+  function before(p) {
+    var b = p.before;
+    return b && el('div.warn.d1p-before', {}, el('strong', {}, b.title), el('p', {}, b.text), b.lines.map(function (l) {
+      return [el('p', {}, l[0] + ':'), el('pre.d1p-pre', { tabindex: '0', 'aria-label': 'Command: ' + l[0] }, el('code', {}, l[1]))];
+    }), el('p', {}, b.end + ' ', el('a', { href: b.link[1], target: '_blank', rel: 'noopener' }, b.link[0]), '.'));
+  }
+
   function card(p, res) {
     var own = p.pins.filter(movable);
     return el('article.d1p-card.glass', { id: 'w-' + p.id }, el('h3', {}, p.title), badge(p.status),
-      el('p.d1p-volts', {}, el('b', {}, 'Voltage: '), p.volts + '.'), wires(p, res),
+      el('p.d1p-volts', {}, el('b', {}, 'Voltage: '), p.volts + '.'), before(p), wires(p, res),
       el('ul.d1p-tips', {}, p.tips.map(function (t) { return el('li', {}, t); })),
       p.status.text ? el('p.d1p-status', {}, p.status.text) : null,
       el('p.d1p-foot', {}, el('a', { href: docs + p.guide }, 'More about this part')),
@@ -412,6 +420,7 @@
       put('d1p-cmds', commands(state, res).join('\n'));
       var vibeOnly = res.moves.some(function (m) { return m[0] === 'vibe'; }) && !has('motor');
       put('d1p-cmds-note', vibeOnly ? 'The pin for a vibration motor moves too, although you did not pick one. Otherwise the software would still use the battery\u2019s pin for it.' : '');
+      put('d1p-before', picked.filter(function (p) { return p.before; }).map(function (p) { return [el('h3', {}, p.title), before(p)]; }));
       put('d1p-buy', buy.list.map(function (b) {
         return el('tr', {}, el('td', {}, b.what, b.note ? el('small', {}, b.note) : null), el('td', {}, b.find ? el('code', {}, b.find) : 'Any electronics kit'),
           el('td', {}, b.price ? [b.price, b.when ? el('small', {}, b.when) : null] : el('span.d1p-none', {}, 'no price')));
@@ -432,7 +441,7 @@
       return p.title + '\n' + p.wires.map(function (w) {
         var to = where(w[1], res);
         return '  ' + w[0] + ' -> ' + to[0] + (to[1] ? ' (' + to[1] + ')' : '') + (w[2] ? '. ' + w[2] : '');
-      }).join('\n') + '\n';
+      }).join('\n') + '\n' + (p.before ? '  ' + p.before.title + '. ' + p.before.text + '\n' + p.before.lines.map(function (l) { return '  ' + l[0] + ': ' + l[1] + '\n'; }).join('') + '  ' + p.before.end + ' ' + p.before.link[1] + '\n' : '');
     })).join('\n');
   }
   function buyText() {

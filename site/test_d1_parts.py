@@ -233,6 +233,24 @@ class Picker(unittest.TestCase):
                 low, high = low + (n[0] if len(n) == 2 else 0), high + n[-1]
             self.assertEqual(shown[2], "$%d to $%d" % (low, high), shown[0])
 
+    def test_lora_setting_for_the_us(self):
+        """Every command for the US that people are given is inside 902 to 928 MHz and at least 500 kHz wide."""
+        before = self.part["sx1276"]["before"]
+        us = [c for where, c in before["lines"] if "US" in where]
+        self.assertTrue(us)
+        for c in us:
+            _, _, mhz, sf, khz, cr = c.split()
+            self.assertGreaterEqual(float(mhz) - int(khz) / 2000, 902)
+            self.assertLessEqual(float(mhz) + int(khz) / 2000, 928)
+            self.assertGreaterEqual(int(khz), 500)
+            self.assertTrue(7 <= int(sf) <= 12 and 5 <= int(cr) <= 8)
+        self.page.goto(self.url)
+        self.page.click("[data-set=radios]")
+        for box in ("#w-sx1276", "#d1p-before"):
+            self.assertIn(us[0], self.page.inner_text(box))
+        self.page.click("[data-set=starter]")
+        self.assertEqual(self.page.inner_text("#d1p-before"), "")
+
     def test_words(self):
         with open(d1_parts.WORDS, encoding="utf-8") as f:
             words = f.read()

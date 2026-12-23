@@ -67,6 +67,9 @@ label.d1p-row:hover { background: rgb(var(--hi) / .04); }
 .d1p-move select { width: 100%; min-height: 44px; padding: 0 10px; font: 400 16px/1.2 var(--body); color: var(--text); background: var(--field); border: 1px solid var(--field-line); border-radius: 10px; }
 .d1p-pre { margin: 0 0 14px; padding: 16px 18px; background: var(--ink-0); border: 1px solid var(--line-hi); border-left: 3px solid var(--red); border-radius: 12px; overflow-x: auto; font: 400 14px/1.7 var(--mono); }
 .d1p-pre code { background: none; padding: 0; font-size: inherit; }
+.d1p-before { width: 100%; max-width: 74ch; min-width: 0; display: grid; gap: 10px; } .d1p-before a { color: inherit; }
+.d1p-before .d1p-pre { margin: 0; color: var(--text); padding: 12px 14px; }
+#d1p-before:not(:empty) { margin-bottom: 18px; display: grid; gap: 10px; }
 .d1p .note { margin-bottom: 14px; } .d1p .note:empty { display: none; } .d1p .note b { color: var(--text); font-weight: 600; }
 .d1p-buy small { display: block; color: var(--faint); font-size: .86rem; line-height: 1.4; }
 .d1p-buy td:last-child { white-space: nowrap; color: var(--text); } .d1p-buy .d1p-none { color: var(--faint); }

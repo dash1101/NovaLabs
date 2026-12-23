@@ -258,9 +258,12 @@ def page_data():
         used = {s for _, s, _ in wires if s in table["signals"]}
         if used != set(p["pins"]):
             stop("the wires of %s and its signals differ: %s" % (p["id"], ", ".join(sorted(used ^ set(p["pins"])))))
+        for _, line in w.get("before", {}).get("lines", []):
+            if "\n```\n%s\n```\n" % line not in guide(w["guide"]):
+                stop("the guide %s does not give the command: %s" % (w["guide"], line))
         st = w.get("status") or status_of(w["guide"])
         parts.append({"id": p["id"], "job": p["job"], "pins": p["pins"], "wires": wires, "status": st, "buy": buy(w["buy"]),
-                      **{k: w[k] for k in ("title", "does", "volts", "guide", "tips", "pick") if k in w}})
+                      **{k: w[k] for k in ("title", "does", "volts", "guide", "tips", "pick", "before") if k in w}})
     boards = [dict(b, buy=buy(b.get("buy", []))) for b in words["boards"]]
     for b in boards:
         if b["runs"] and b["profile"] not in profiles:

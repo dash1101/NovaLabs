@@ -71,7 +71,7 @@ These belong to RPCortex, and the apps use them too.
 | `subghz tx last` | Sends the last recording |
 | `subghz tx @/nova/codes/subghz/gate.sub` | Sends a file |
 | `lora status` | Is the LoRa radio there, and how is it set? |
-| `lora config 915 7 125 5` | Frequency, spreading factor, bandwidth, coding rate |
+| `lora config 915 7 500 5` | Frequency, spreading factor, bandwidth, coding rate. [Set this before you send](mod-lora.md#set-it-up-before-you-send). |
 | `lora send 48656c6c6f` | Sends bytes, written in hex. This one says "Hello". |
 | `lora recv 10` | Listens for 10 seconds |
 | `nfc status 0 1` | Is the NFC reader there? The numbers are the pins for SDA and SCL. |
