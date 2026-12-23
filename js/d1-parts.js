@@ -491,9 +491,8 @@
     changed(true);
   }
   if (window.IntersectionObserver) new IntersectionObserver(function (es) {
-    var r = es[es.length - 1];
-    app.querySelector('.d1p-bar').classList.toggle('away', r.isIntersecting || r.boundingClientRect.top < 0);
-  }).observe($('d1p-say'));
+    app.querySelector('.d1p-bar').classList.toggle('away', es[es.length - 1].isIntersecting);
+  }, { rootMargin: '100000px 0px 0px 0px' }).observe($('d1p-say'));       // in sight, or already scrolled past
   put('d1p-left', D.left_out.map(function (p) { return el('li', {}, el('b', {}, p.title + '.'), ' ' + p.why); }));
   buildChoices();
   read();

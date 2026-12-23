@@ -211,6 +211,17 @@ class Picker(unittest.TestCase):
         self.assertIn("GPIO %d" % pins["cc_cs"], text)
         self.assertEqual(self.errors, [])
 
+    def test_the_bar_on_a_phone(self):
+        """It is there while choosing, and out of the way below the result, also after a jump."""
+        pg = self.chrome.new_page(viewport={"width": 390, "height": 844})
+        pg.goto(self.url)
+        self.assertTrue(pg.is_visible(".d1p-bar"))
+        pg.evaluate("window.scrollTo({top: document.body.scrollHeight, behavior: 'instant'})")
+        pg.wait_for_selector(".d1p-bar", state="hidden", timeout=3000)
+        pg.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+        pg.wait_for_selector(".d1p-bar", state="visible", timeout=3000)
+        pg.close()
+
     def test_prices_add_up(self):
         got = self.page.evaluate("""() => { const b = D1Parts.shopping(D1Parts.starter()); return [b.low, b.high, b.open, b.list.map(x => x.name)]; }""")
         prices, _ = d1_parts.bom()
