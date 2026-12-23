@@ -1,6 +1,7 @@
 # The Phylax D2's software
 
-This is the plan for the D2's software. Most of it is still being written.
+The D2's interface and most of its apps already run in the [simulator](https://phylaxlabs.app/d2-sim/), with made-up radios. The part
+that talks to the real chips is still being written.
 
 {{fcc}}
 
@@ -14,14 +15,15 @@ on one core while the UI owns the other.
   from RPCortex Studio on a computer.
 - **Flipper Zero files:** the goal is for the D2 to read Flipper's `.sub`, `.ir` and `.nfc` files
   and its BadUSB scripts, so existing captures and scripts work without converting them.
-- **Communication:** Wi-Fi and Bluetooth through the RM2, and one Messages app over LoRa (in
-  development): text and voice messages (hold to record; the other D2 plays it through its
-  built-in speaker), a push-to-talk walkie-talkie mode, encrypted private chats and groups, and
-  open public rooms. No cell signal or internet needed; range depends on terrain. See
+- **Communication:** Wi-Fi and Bluetooth through the RM2, and one Messages app over LoRa:
+  text and voice memos (hold to record; the other D2 plays it through its built-in speaker),
+  encrypted private chats and groups, and open public rooms. Push-to-talk is planned. No cell signal or internet needed; range depends on terrain. See
   [the Phylax mesh](mesh.md).
 
-The D1 screens are driven by the D1's knob today. On the D2, up and down take the place of
-turning, and left and right are new, so the screens will need to work with both.
+- **Also in it:** offline maps, wardriving, Tailscale and SSH, a small web browser, packet capture, notes, a calculator
+  and a game.
+
+The D2 has screens of its own, drawn for its color panel and its D-pad, and they turn when the device is held upright.
 
 ---
 

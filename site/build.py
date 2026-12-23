@@ -93,7 +93,7 @@ def file_hash(path):
 
 
 def versioned(text, page_rel):
-    """Every local asset a page names in src, href, srcset, poster or data-model/data-js/data-index, with ?v=hash."""
+    """Every local asset a page names in src, href, srcset, poster or data-model/data-js/data-live/data-index, with ?v=hash."""
     base = os.path.dirname(page_rel)
 
     def one_url(url):
@@ -115,7 +115,7 @@ def versioned(text, page_rel):
         else:
             val = one_url(val)
         return '%s="%s"' % (name, val)
-    text = re.sub(r'\b(src|href|srcset|poster|data-model|data-js|data-index)="([^"]*)"', attr, text)
+    text = re.sub(r'\b(src|href|srcset|poster|data-model|data-js|data-live|data-index)="([^"]*)"', attr, text)
     return re.sub(r"\{\{ver:([^}]+)\}\}", lambda m: file_hash(os.path.join(ROOT, m.group(1))), text)
 
 

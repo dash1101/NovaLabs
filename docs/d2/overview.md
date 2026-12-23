@@ -28,12 +28,12 @@ The D1 runs on a Raspberry Pi Pico 2 W. Some features cannot be met on that hard
 | Wi-Fi | 2.4 GHz | 2.4 GHz, plus 5 GHz on the ESP32-C5 |
 | Wi-Fi capture (.pcap) | no | yes |
 | Sub-GHz | one CC1101, 433 MHz | two CC1101s, 315 to 915 MHz |
-| 125 kHz | no | read and emulate |
+| 125 kHz | no | read, write and emulate |
 | GPS | optional add-on | built in |
 | Memory | 520 KB of RAM | 520 KB of RAM, plus 8 MB of PSRAM |
 | NFC | PN532: read and save | ST25R3916: read, write and emulate |
 | Turning the radios off | Wi-Fi and Bluetooth, in software (Incognito) | every radio, with a switch |
-| Audio | buzzer | built-in speaker and microphone: voice notes and push-to-talk voice over LoRa (software in development) |
+| Audio | buzzer | built-in speaker and microphone: voice memos over LoRa, with push-to-talk planned |
 | Both cores | yes (RPCortex v2) | yes |
 
 Both have sub-GHz, NFC, LoRa, Bluetooth and the app system. Infrared on the D1 only sees a signal today.

@@ -5,7 +5,7 @@
 
 The tour shows them where the model cannot run (no WebGL, reduced motion) and while it loads. It writes
 img/d2/render/{hero,underside,exploded,inside}-*-light.{avif,webp,jpg} in the sizes of the dark ones. Build the site
-first; run it again when the model, its light dress in js/d2-3d.js or the light home screen changes.
+first; run it again when the model, its light dress in js/d2-3d.js or the home screen changes.
 """
 import argparse
 import functools
@@ -38,7 +38,8 @@ def main():
         b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
                               **({"executable_path": a.chrome} if a.chrome else {}))
         pg = b.new_page(viewport={"width": 1500, "height": 900}, device_scale_factor=2)
-        pg.add_init_script("localStorage.setItem('site-theme', 'light')")
+        # a machine with little memory: the screen shows its still, not wherever the moving picture has got to
+        pg.add_init_script("localStorage.setItem('site-theme', 'light'); Object.defineProperty(navigator, 'deviceMemory', { get: () => 2 })")
         pg.goto("http://127.0.0.1:%d/d2.html" % srv.server_port)
         pg.evaluate("document.querySelector('.stage').scrollIntoView()")
         pg.wait_for_function("document.querySelector('.d3-box').d3", timeout=90000)

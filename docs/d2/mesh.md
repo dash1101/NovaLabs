@@ -9,15 +9,17 @@ D1's [older MicroPython build](../d1/micropython.md) and is meant to work the sa
 - **Open broadcast**: plain text to any Phylax device nearby.
 - **Encrypted channels**: named channels with a key that everybody in the channel shares.
 
-Planned for the D2 on top of that (software, not built yet):
+The D2 adds these. Except for push-to-talk they already run in the [D2 simulator](https://phylaxlabs.app/d2-sim/), with a made-up
+radio between made-up people:
 
 - **Private chats and groups:** each contact has an identity key, swapped by an NFC tap or a QR
   code on the screen. Messages are end-to-end encrypted, and no fixed ID is sent in the clear.
   A private group shares a key that is handed to each member over their own encrypted link, and
   changes when someone leaves. An identity can be reset, which makes a new key.
 - **Public rooms:** open channels anyone nearby can read, for local groups.
-- **Push-to-talk voice:** Codec2 at about 1,200 bit/s, half duplex, at a fast LoRa setting, with
-  a "call" that rings the other device until it is answered or times out.
+- **Voice memos and rings:** speech squeezed into a few LoRa packets, and a ring that sounds on the
+  other device until it is answered or times out.
+- **Push-to-talk voice, planned:** live, half duplex, at a fast LoRa setting.
 
 Radio rules still apply: transmissions can be direction-found, encryption is not allowed on
 amateur bands, and the EU 868 MHz duty-cycle limits and US 915 MHz dwell rules hold.

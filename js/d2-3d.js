@@ -4,7 +4,8 @@
    js/d2.js imports this module only when the tour nears the screen, and only where WebGL works and
    motion is welcome; everywhere else the tour shows still renders. Each chapter names a view
    (data-view): where the camera goes and how far the case opens. The parts a chapter is about
-   (data-parts) get a red rim, and the screen shows the chapter's app (data-s, from img/d2/screens/).
+   (data-parts) get a red rim, and the screen shows the chapter's app (data-s: a still from
+   img/d2/screens/, then the interface itself, running, see js/d2-live.js).
    Everything moves on critically damped springs, so nothing starts or stops with a jerk. A visitor
    can drag (or use the arrow keys) to turn the model, take it apart and put it back together, reset
    the view, and enlarge it (js/d2.js moves the stage into a dialog); enlarged, the wheel, a pinch, a double
@@ -138,6 +139,20 @@ function addEdge(mat, u) {
   mat.customProgramCacheKey = function () { return 'd2edge'; };
 }
 
+// The screen's picture is the panel's own 320 by 240 pixels. Closer than that they stay square and even, with an edge
+// one screen pixel soft; farther away they blend as any picture does.
+function panelPixels(mat) {
+  mat.onBeforeCompile = function (sh) {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#ifdef USE_EMISSIVEMAP\n' +
+      'vec2 pxN = vec2(textureSize(emissiveMap, 0)), pxP = vEmissiveMapUv * pxN, pxS = floor(pxP + 0.5);\n' +
+      'pxP = pxS + clamp((pxP - pxS) / clamp(fwidth(pxP), 0.001, 1.0), -0.5, 0.5);\n' +
+      'totalEmissiveRadiance *= textureGrad(emissiveMap, pxP / pxN, dFdx(vEmissiveMapUv), dFdy(vEmissiveMapUv)).rgb;\n' +
+      '#endif');
+  };
+  mat.customProgramCacheKey = function () { return 'd2panel'; };
+}
+
 export function mount(box, opt) {
   opt = opt || {};
   const narrow = opt.narrow || window.matchMedia('(max-width: 900px)');
@@ -189,10 +204,11 @@ export function mount(box, opt) {
     az: new Spring(24, 0.55), el: new Spring(30, 0.55), dist: new Spring(0.5, 0.6),
     tx: new Spring(0, 0.5), ty: new Spring(0, 0.5), tz: new Spring(0, 0.5),
     flip: new Spring(0, 0.7), uaz: new Spring(0, 0.6), uel: new Spring(0, 0.6), scr: new Spring(1, 0.1),
+    side: new Spring(0, 0.5),                       // how far the picture has moved over for the flat screen in the corner
     zoom: new Spring(1, 0.18), px: new Spring(0, 0.18), py: new Spring(0, 0.18)       // enlarged: how close, and how far aside (metres)
   };
   const ZMAX = 6, NEAREST = 0.085;
-  let big = false;
+  let big = false, boxW = 1, boxH = 1;
   const parts = {}, groups = {}, rims = {};
   let model = null, screen = null, led = null;
   const centre = new THREE.Vector3(), restBox = new THREE.Box3();
@@ -207,6 +223,7 @@ export function mount(box, opt) {
   function size() {
     const w = box.clientWidth, h = box.clientHeight;
     if (!w || !h) return;
+    boxW = w; boxH = h;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, big ? 2 : narrow.matches ? 1.5 : 1.75));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -264,6 +281,7 @@ export function mount(box, opt) {
     if (screen) {
       texCache.home = screen.material.emissiveMap;
       screen.material.emissive = new THREE.Color(1, 1, 1);
+      panelPixels(screen.material);
     }
     model.updateMatrixWorld(true);
     restBox.makeEmpty();
@@ -379,16 +397,8 @@ export function mount(box, opt) {
   }
 
   /* ---- the screen: it dims, takes the new picture, comes back up ---- */
-  // the light theme has its own home screen; where a chapter's screen has no light version the home screen stands in,
-  // but the red "radios off" screen always shows
-  function screenName(name) {
-    if (theme !== 'light' || name === 'killed' || !opt.screensLight || !opt.screensLight.length) return name;
-    return (opt.screensLight.indexOf(name) >= 0 ? name : 'home') + '-light';
-  }
-  let screenAsked = 'home';
   function wantScreen(name) {
-    if (name !== 'killed') screenAsked = name || 'home';
-    name = screenName(name || 'home');
+    name = name || 'home';
     if (name !== 'killed') screenWant = name;
     if (texCache[name] === undefined && opt.screens) {
       texCache[name] = 'loading';
@@ -402,21 +412,106 @@ export function mount(box, opt) {
     }
     request();
   }
+  // Where a chapter looks at the board, or at its edge, the device's own screen is lifted away, out of the picture or upside down: then
+  // it stands in the corner, flat, and the model moves over for it.
+  const flat = document.createElement('canvas'), flat2d = flat.getContext('2d', { alpha: false });
+  flat.width = 320; flat.height = 240;
+  flat.className = 'd3-flat';
+  flat.setAttribute('aria-hidden', 'true');
+  box.appendChild(flat);
+  let flatShows = null, flatHas = '';
+  function flatOn() { return !apart && (view.mode !== 'closed' || view === VIEWS.edge); }
+  function stepFlat() {
+    const on = flatOn();
+    if (on !== flatShows) { flatShows = on; flat.classList.toggle('show', on); S.side.t = on ? 1 : 0; }
+    if (!on || live.on) return;
+    const t = texCache[killed ? 'killed' : screenWant], name = killed ? 'killed' : screenWant;
+    if (flatHas !== name && t && t !== 'loading') { flat2d.drawImage(t.image, 0, 0, 320, 240); flatHas = name; }
+  }
   function stepScreen() {
     if (!screen) return;
+    stepFlat();
+    if (live.step()) return;
     const want = killed ? 'killed' : screenWant;
     if (want !== screenHave) {
       const ready = texCache[want] && texCache[want] !== 'loading';
       S.scr.t = 0.03;
       if (S.scr.v < 0.12 && ready) {
         screen.material.emissiveMap = texCache[want];
-        screen.material.needsUpdate = true;
         screenHave = want;
         S.scr.t = 1;
       }
     } else S.scr.t = 1;
     screen.material.emissiveIntensity = S.scr.v;
   }
+
+  /* ---- the screen, alive: the simulator's own module in a worker (js/d2-live.js) sends pictures of the chapter's app.
+     It starts once the model is up, on a machine that has the room, and only after its first picture does it take the
+     still's place. Any trouble, and the still is there. ---- */
+  const live = {
+    worker: null, tex: null, scene: '', on: false, next: null,
+    may: function () {
+      const n = navigator, c = n.connection;
+      return !!(opt.live && opt.sim && window.Worker && !(c && c.saveData) && !(n.deviceMemory < 4) && !(n.hardwareConcurrency < 4));
+    },
+    start: function () {
+      if (live.worker || !screen || !live.may()) return;
+      try { live.worker = new Worker(opt.live, { type: 'module' }); } catch (e) { return; }
+      live.worker.onerror = live.stop;
+      live.worker.onmessage = function (e) {
+        const m = e.data;
+        if (m.failed) { if (m.scene === live.scene) live.on = false; return; }
+        if (m.scene !== live.scene) { live.worker.postMessage({ back: m.picture }, [m.picture]); return; }
+        if (live.next) live.worker.postMessage({ back: live.next.picture }, [live.next.picture]);
+        live.next = m;
+        request();
+      };
+      live.worker.postMessage({ base: opt.sim, run: running });
+      live.show(screenWant);
+    },
+    stop: function () {
+      if (live.worker) live.worker.terminate();
+      live.worker = null; live.on = false; live.next = null;
+      screenHave = '';                                  // whatever the still is, it is put back
+    },
+    show: function (name) {
+      if (!live.worker || name === live.scene) return;
+      live.scene = name; live.on = false;
+      live.worker.postMessage({ scene: name });
+    },
+    run: function (on) { if (live.worker) live.worker.postMessage({ run: on }); },
+    radios: function (on) { if (live.worker) live.worker.postMessage({ radios: on }); },
+    // true while the moving picture has the screen
+    step: function () {
+      const m = live.next;
+      if (!live.worker || !m && !live.on) return false;
+      if (!live.on) {
+        // the still of this scene comes up first; then nothing is seen of the change
+        if (m.scene !== screenHave || S.scr.t < 1 || S.scr.v < 0.98) return false;
+        live.on = true;
+        if (killed) live.radios(false);
+      }
+      if (m) {
+        live.next = null;
+        if (!live.tex) {
+          live.tex = new THREE.DataTexture(new Uint8Array(320 * 240 * 4), 320, 240);
+          live.tex.colorSpace = THREE.SRGBColorSpace;
+          live.tex.magFilter = THREE.LinearFilter;
+          live.tex.minFilter = THREE.LinearMipmapLinearFilter;
+          live.tex.generateMipmaps = true;
+          live.tex.anisotropy = 4;
+        }
+        if (flatOn()) { flat2d.putImageData(new ImageData(new Uint8ClampedArray(m.picture), 320, 240), 0, 0); flatHas = ''; }
+        if (apart || view.mode === 'closed' || view.mode === 'lid') { live.tex.image.data.set(new Uint8Array(m.picture)); live.tex.needsUpdate = true; }
+        live.worker.postMessage({ back: m.picture }, [m.picture]);
+        screen.material.emissiveMap = live.tex;
+        screenHave = m.scene;
+        if (m.cut) { S.scr.v = 0.15; S.scr.t = 1; }     // the scene begins again
+      }
+      screen.material.emissiveIntensity = S.scr.v;
+      return true;
+    }
+  };
 
   /* ---- each frame ---- */
   function step(dt, now) {
@@ -470,6 +565,9 @@ export function mount(box, opt) {
     pivot.rotation.y = Math.sin(t * 0.37) * 0.022;
     pivot.position.y = centre.y + Math.sin(t * 0.8) * 0.0007 + Math.sin(S.flip.v * Math.PI) * 0.06;
 
+    const sd = S.side.v;
+    if (sd > 0.001) camera.setViewOffset(boxW, boxH, boxW * 0.13 * sd, boxH * 0.07 * sd, boxW, boxH);
+    else if (camera.view && camera.view.enabled) camera.clearViewOffset();
     const az = (S.az.v + S.uaz.v + spinAz) * DEG, el = Math.max(-80, Math.min(86, S.el.v + S.uel.v)) * DEG;
     const d = Math.max(NEAREST, S.dist.v / S.zoom.v);
     camera.position.set(S.tx.v + d * Math.cos(el) * Math.sin(az), S.ty.v + d * Math.sin(el), S.tz.v + d * Math.cos(el) * Math.cos(az));
@@ -515,6 +613,7 @@ export function mount(box, opt) {
   function request() {
     if (!model) return;
     const want = visible && !document.hidden && !manual;
+    if (want !== running) live.run(want);
     if (want && !running) { running = true; last = 0; raf = requestAnimationFrame(frame); }
     else if (!want && running) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
   }
@@ -642,18 +741,27 @@ export function mount(box, opt) {
     spinAz = 0;
   }
 
+  // a chapter can have several screens, one after another as it scrolls by; a tile below the tour can ask for one of them
+  let pick = '';
+  function screenAt(q) {
+    const s = (chapter && chapter.s || 'home').split(' ');
+    return pick && s.indexOf(pick) >= 0 ? pick : s[Math.min(s.length - 1, Math.floor(q * s.length))];
+  }
+
   theme = opt.theme === 'light' ? 'light' : 'dark';
   const api = {
     canvas: canvas,
     // a chapter: {view, parts: [], call, s, kill}
     show: function (ch) {
+      pick = ch.pick || '';
       chapter = ch;
       view = VIEWS[ch.view] || VIEWS.home;
       if (apart) { apart = false; if (opt.onApart) opt.onApart(false); }
       killed = false;
       S.uaz.t = 0; S.uel.t = 0; inertia = 0;
       if (!view.spin) settleSpin();
-      wantScreen(ch.s);
+      wantScreen(screenAt(0));
+      live.show(screenWant);
       aim(true);
     },
     // how far the current chapter has scrolled (0..1): the kill switch flips past the middle
@@ -662,9 +770,11 @@ export function mount(box, opt) {
       if (k !== killed) {
         killed = k;
         if (k) wantScreen('killed');
-        wantScreen(chapter.s);
+        live.radios(!k);
+        wantScreen(screenAt(q));
         request();
       }
+      if (chapter && !pick && screenAt(q) !== screenWant) { wantScreen(screenAt(q)); live.show(screenWant); }
     },
     apart: function (on) {
       apart = !!on;
@@ -688,11 +798,11 @@ export function mount(box, opt) {
       if (t === theme) return;
       theme = t;
       dress();
-      wantScreen(screenAsked);
       request();
     },
     zoom: function (f) { zoomTo(S.zoom.t * f); },
     zoomed: function () { return S.zoom.t; },
+    screen: function () { return { want: killed ? 'killed' : screenWant, have: screenHave, live: live.on, worker: !!live.worker }; },
     state: function () { return { view: Object.keys(VIEWS).find(function (k) { return VIEWS[k] === view; }), flip: S.flip.v, flipT: S.flip.t, apart: apart, parts: chapter && chapter.parts }; },
     // for screen recordings: stop the page's own clock and step it by hand
     manual: function (on) { manual = !!on; vnow = performance.now(); if (manual) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; } else request(); },
@@ -735,6 +845,7 @@ export function mount(box, opt) {
       S.scr.v = 1;
       renderer.compile(scene, camera);
       request();
+      setTimeout(live.start, 400);
       resolve(api);
     }, function (e) {
       if (opt.onProgress && e.lengthComputable) opt.onProgress(e.loaded / e.total);
