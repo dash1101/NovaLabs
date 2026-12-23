@@ -21,6 +21,13 @@ class Blocks(unittest.TestCase):
     def test_wrapped_list_item(self):
         h, _ = md.convert("- first line\n  continued\n- next\n")
         self.assertIn("first line continued", h)
+    def test_lazy_wrapped_list_item(self):
+        h, _ = md.convert("- first line\ncontinued\n- next\n\nafter\n")
+        self.assertIn("<li>first line continued</li><li>next</li></ul>", h); self.assertIn("<p>after</p>", h)
+    def test_code_inside_a_step(self):
+        h, _ = md.convert("1. one\n2. type:\n\n   ```\n   a <b>\n     c\n   ```\n\n   then this\n3. three\n\n# End\n")
+        self.assertIn("<li>type:<pre><code>a &lt;b&gt;\n  c</code></pre><p>then this</p></li><li>three</li></ol>", h)
+        self.assertIn('<h1 id="end">', h)
     def test_quote(self):
         h, _ = md.convert("> note one\n> note two\n")
         self.assertIn("<blockquote>", h); self.assertIn("note one note two", h)

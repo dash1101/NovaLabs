@@ -29,7 +29,7 @@ path: d1.html
 
 <section class="wrap sec" id="what">
   <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Where it stands</div><h2>Usable today, and staying a kit</h2>
-    <p>The hardware is settled. Every part is an off-the-shelf module and there&rsquo;s no custom circuit board, so you wire it up on a breadboard or inside a printed case of your own. Put RPCortex on a <span class="nw">Pico 2 W</span>, run <code>pkg install phylaxd1</code>, and after <code>sudo phylaxd1 setup</code> its screen comes on every time the board does. The OS and the package both update over Wi-Fi.</p>
+    <p>The hardware is settled. Every part is an off-the-shelf module and there&rsquo;s no custom circuit board, so you wire it up on a breadboard or inside a printed case of your own. Put RPCortex on a <span class="nw">Pico 2 W</span>, run <code>sudo pkg install phylaxd1</code>, and after <code>sudo phylaxd1 setup</code> its screen comes on every time the board does. The OS and the package both update over Wi-Fi.</p>
     <p>What&rsquo;s left is mostly software. The screen and the knob work on a real board today. The radio apps are written and tested on a computer, and the next job is trying them with the modules wired up. The hardware ideas that didn&rsquo;t fit went into the <a href="{{root}}d2.html">Phylax D2</a>.</p></div>
   <div class="cap-grid">
     <div class="cap"><span class="cap-glyph" aria-hidden="true">RF</span><div><strong>Sub-1&nbsp;GHz RF</strong><span class="d">Capture, save and replay with a CC1101</span></div></div>
@@ -39,7 +39,7 @@ path: d1.html
     <div class="cap"><span class="cap-glyph" aria-hidden="true">HID</span><div><strong>BadUSB / HID</strong><span class="d">Types a saved script into a computer over USB</span></div></div>
     <div class="cap"><span class="cap-glyph" aria-hidden="true">SD</span><div><strong>MicroSD</strong><span class="d">Opens files from a card; what you capture is saved on the board</span></div></div>
   </div>
-  <p class="progress-note">For research, for learning, and on gear you own. The parts start at about $20, and the <a href="{{root}}docs/phylaxd1-bom.html">parts list</a> has every tier.</p>
+  <p class="progress-note">For research, for learning, and on gear you own. The parts start at about $20, and the <a href="{{root}}docs/phylaxd1-bom.html">parts list</a> has every tier. <a href="{{root}}docs/index.html">The guides</a> take you from the first part to a working device.</p>
 </section>
 
 <section class="wrap sec" id="inside">
@@ -123,7 +123,7 @@ path: d1.html
     <details class="faq-q" id="faq-software"><summary>What software does it run?</summary><div class="faq-a">
       <p>It runs RPCortex, the operating system Phylax makes for small boards: the software that runs the device, the way Windows runs a PC. The Phylax D1 itself is an app for RPCortex. It installs with one command and updates over Wi-Fi, and taking it off leaves an ordinary RPCortex board.</p></div></details>
     <details class="faq-q" id="faq-build"><summary>Is it hard to build?</summary><div class="faq-a">
-      <p>It helps to enjoy tinkering, but every part is an off-the-shelf piece anyone can order, and there&rsquo;s no custom circuit board. On a breadboard, a plastic board that wires push into, you can do without a soldering iron if your parts come with their pins attached. It can also go inside a 3D-printed case of your own. The <a href="{{root}}docs/phylaxd1-bom.html">parts list</a> and the <a href="{{root}}docs/phylaxd1-wiring.html">wiring guide</a> walk through it.</p></div></details>
+      <p>It helps to enjoy tinkering, but every part is an off-the-shelf piece anyone can order, and there&rsquo;s no custom circuit board. On a breadboard, a plastic board that wires push into, you can do without a soldering iron if your parts come with their pins attached. It can also go inside a 3D-printed case of your own. The <a href="{{root}}docs/phylaxd1-bom.html">parts list</a> and the <a href="{{root}}docs/phylaxd1-build.html">wiring guide</a> walk through it.</p></div></details>
     <details class="faq-q" id="faq-cost"><summary>How much does it cost?</summary><div class="faq-a">
       <p>The parts start at about $20, and come to about $75 with everything, before shipping. You buy them yourself, from any shop that has them. The software is free.</p></div></details>
     <details class="faq-q" id="faq-finished"><summary>Is it finished?</summary><div class="faq-a">
@@ -134,7 +134,7 @@ path: d1.html
 </section>
 
 <section class="wrap sec" id="resources">
-  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Reference</div><h2>Docs, specs &amp; tools</h2><p>{{d1.resources_intro}}</p></div>
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Reference</div><h2>Guides</h2><p>{{d1.resources_intro}}</p></div>
   <div class="links">{{d1_resources}}</div>
   <p class="progress-note">{{d1.runs_on}}</p>
 </section>

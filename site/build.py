@@ -12,7 +12,8 @@ SOURCES
   site/data/site.json   the name, the nav, the footer and the status bar
   site/data/donate.json the ways to give on the donate page; a card's button appears once it has a url
   site/data/d1.json     the Phylax D1 progress list and resource links
-  docs/*.md             rendered to docs/*.html, with a sidebar
+  site/data/docs.json   the guides: which group each page is in, their order, names and descriptions
+  docs/*.md             the guides, rendered to docs/*.html, and docs/search.json for the search box
   ds/                   the shared design system (a copy; see ds/README.md)
 
 The generated .html files are committed beside the sources, because GitHub Pages
@@ -32,6 +33,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import docs_parts  # noqa: E402
 import md  # noqa: E402
 
 ASSETS = ("ds", "img", "js", "sim", "d2-sim", "phylax.css", "logo.svg", "favicon.svg", "CNAME")
@@ -86,7 +88,7 @@ def file_hash(path):
 
 
 def versioned(text, page_rel):
-    """Every local asset a page names in src, href, srcset, poster or data-model/data-js, with ?v=hash."""
+    """Every local asset a page names in src, href, srcset, poster or data-model/data-js/data-index, with ?v=hash."""
     base = os.path.dirname(page_rel)
 
     def one_url(url):
@@ -108,7 +110,7 @@ def versioned(text, page_rel):
         else:
             val = one_url(val)
         return '%s="%s"' % (name, val)
-    text = re.sub(r'\b(src|href|srcset|poster|data-model|data-js)="([^"]*)"', attr, text)
+    text = re.sub(r'\b(src|href|srcset|poster|data-model|data-js|data-index)="([^"]*)"', attr, text)
     return re.sub(r"\{\{ver:([^}]+)\}\}", lambda m: file_hash(os.path.join(ROOT, m.group(1))), text)
 
 
@@ -309,23 +311,92 @@ class Site:
         body = re.sub(r"\{\{d1\.(\w+)\}\}", lambda m: self.d1[m.group(1)], body)
         return body
 
-    # ---- docs ---------------------------------------------------------------
-    def docs(self):
+    # ---- the guides ---------------------------------------------------------
+    def guides(self):
+        """The groups of docs.json, checked against the files in docs/, with every page converted."""
+        cfg = load("docs.json")
         src = os.path.join(ROOT, "docs")
-        names = sorted(f[:-3] for f in os.listdir(src) if f.endswith(".md"))
-        titles = {}
-        for n in names:
-            with open(os.path.join(src, n + ".md"), encoding="utf-8") as f:
-                titles[n] = md.convert(f.read())[1] or n
-        return names, titles
+        have = {f[:-3] for f in os.listdir(src) if f.endswith(".md")}
+        named = [p["id"] for g in cfg["groups"] for p in g["pages"]]
+        if set(named) != have or len(named) != len(set(named)):
+            raise SystemExit("site/data/docs.json and docs/*.md do not match: %s"
+                             % ", ".join(sorted(set(named) ^ have) or ["a page is listed twice"]))
+        by_id = {g["id"]: g for g in cfg["groups"]}
 
-    def docs_nav(self, names, titles, active):
-        out = '<nav class="docs-nav" aria-label="Documents"><div class="tag">Documents</div>'
-        out += '<a href="./"%s>Overview</a>' % (' aria-current="page"' if active == "index" else "")
-        for n in names:
-            short = re.sub(r"^(?:Nova|Phylax) D(\d)\s*[:—-]?\s*", r"D\1 ", titles[n])
-            out += '<a href="%s.html"%s>%s</a>' % (n, ' aria-current="page"' if n == active else "", html.escape(titles[n]))
-        return out + "</nav>"
+        def pages(gid):
+            return ('<ul class="g-list">%s</ul>'
+                    % "".join('<li><a href="%s.html">%s</a><span>%s</span></li>' % (p["id"], p["nav"], p["desc"]) for p in by_id[gid]["pages"]))
+        for g in cfg["groups"]:
+            for p in g["pages"]:
+                with open(os.path.join(src, p["id"] + ".md"), encoding="utf-8") as f:
+                    text = docs_parts.expand(docs_parts.pin_tables(f.read()), pages)
+                p["html"], p["title"] = md.convert(text, link_map)
+                p["group"] = g
+        return cfg
+
+    def guide_menu(self, cfg, active):
+        out = '<a class="g-home" href="./"%s>All guides</a>' % (' aria-current="page"' if active == "index" else "")
+        for g in cfg["groups"]:
+            out += '<h2>%s</h2><ul>' % g["title"]
+            for p in g["pages"]:
+                out += '<li><a href="%s.html"%s>%s</a></li>' % (p["id"], ' aria-current="page"' if p["id"] == active else "", p["nav"])
+            out += "</ul>"
+        # open in the page, so the menu is there without script; the line after it folds it on a phone
+        return ('<div class="g-side">%s<details class="g-menu" open><summary>Menu</summary><nav aria-label="Guides">%s</nav></details>'
+                '<script>if(matchMedia("(max-width:900px)").matches)document.currentScript.previousElementSibling.open=false</script></div>'
+                % (GUIDE_SEARCH, out))
+
+    def guide_page(self, cfg, order, i):
+        p = order[i]
+        g = p["group"]
+        heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', p["html"], re.S)
+        toc = ""
+        if len(heads) >= 3:
+            toc = ('<nav class="g-toc" aria-labelledby="toc-h"><h2 id="toc-h">On this page</h2><ul>%s</ul></nav>'
+                   % "".join('<li><a href="#%s">%s</a></li>' % (h, re.sub(r"</?a[^>]*>", "", t)) for h, t in heads))
+        head, _, rest = p["html"].partition("</h1>")
+        around = ""
+        for cls, word, j in (("prev", "Previous", i - 1), ("next", "Next", i + 1)):
+            if 0 <= j < len(order):
+                around += ('<a class="g-%s" href="%s.html" rel="%s"><small>%s</small>%s</a>'
+                           % (cls, order[j]["id"], cls, word, order[j]["nav"]))
+        applies = '<p class="g-applies">%s</p>' % g["applies"] if g.get("applies") else ""
+        return ('<main id="main"><div class="wrap guide%s">%s<article class="g-body prose"><p class="g-crumb"><a href="./">Guides</a> <span aria-hidden="true">/</span> %s</p>'
+                '%s</h1>%s%s%s<nav class="g-around" aria-label="Previous and next guide">%s</nav></article></div></main>'
+                % (" has-toc" if toc else "", self.guide_menu(cfg, p["id"]), g["title"], head, toc, rest, applies, around))
+
+    def guides_home(self, cfg):
+        steps = "".join('<li><a href="%s.html"><strong>%s</strong><span>%s</span></a></li>' % (s["id"], s["title"], s["text"]) for s in cfg["path"])
+        groups = ""
+        for g in cfg["groups"]:
+            items = "".join('<li><a href="%s.html">%s</a><span>%s</span></li>' % (p["id"], p["nav"], p["desc"]) for p in g["pages"])
+            note = docs_parts.fcc() if g.get("fcc") else ""
+            groups += '<section><h2 id="%s">%s</h2><p>%s</p><ul class="g-list">%s</ul>%s</section>' % (g["id"], g["title"], g["text"], items, note)
+        return ('<main id="main"><div class="wrap guide">%s<div class="g-body g-front"><h1>%s</h1><p class="lede">%s</p>'
+                '<h2 class="vh">Build one, step by step</h2><ol class="g-path">%s</ol><div class="g-groups">%s</div></div></div></main>'
+                % (self.guide_menu(cfg, "index"), cfg["heading"], cfg["lede"], steps, groups))
+
+
+GUIDE_SEARCH = ('<div class="g-search" data-index="search.json" hidden><label class="vh" for="g-q">Search the guides</label>'
+                '<input id="g-q" type="search" placeholder="Search the guides" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="g-hits" aria-autocomplete="list">'
+                '<kbd aria-hidden="true">/</kbd><div id="g-hits" role="listbox" aria-label="Search results" hidden></div><p class="vh" role="status"></p></div>')
+
+
+def plain(markup):
+    """The words of a piece of HTML, for the search index."""
+    markup = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", markup, flags=re.S)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", markup))).strip()
+
+
+def search_index(cfg):
+    """docs/search.json: every guide, cut at its headings. The search box reads it in the page; nothing is sent anywhere."""
+    out = []
+    for g in cfg["groups"]:
+        for p in g["pages"]:
+            parts = re.split(r'<h[23] id="([^"]+)">(.*?)</h[23]>', p["html"].partition("</h1>")[2], flags=re.S)
+            secs = [["", "", plain(parts[0])]] + [[parts[i], plain(parts[i + 1]), plain(parts[i + 2])] for i in range(1, len(parts), 3)]
+            out.append({"u": p["id"], "t": plain(p["title"]), "n": plain(p["nav"]), "g": g["title"], "d": plain(p["desc"]), "k": (p.get("words", "") + " " + g.get("words", "")).strip(), "s": secs})
+    return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
 
 def faq_jsonld(body, url):
@@ -344,7 +415,8 @@ def faq_jsonld(body, url):
 
 
 def link_map(url):
-    return url[:-3] + ".html" if re.match(r"^[\w.-]+\.md(#.*)?$", url) and "/" not in url else url
+    """other-guide.md, or other-guide.md#heading, as the address of the page made from it."""
+    return re.sub(r"^([\w-]+)\.md(?=#|$)", r"\1.html", url)
 
 
 MOVED_PAGE = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>This page moved</title><meta name="robots" content="noindex">'
@@ -381,28 +453,18 @@ def build(out_dir, status=None):
         root = rel_root(meta["path"], bool(meta.get("absolute")))
         write(meta["path"], s.page(meta, s.fill(body, root), root))
 
-    names, titles = s.docs()
-    root = "../"
-    for n in names:
-        with open(os.path.join(ROOT, "docs", n + ".md"), encoding="utf-8") as f:
-            body, title = md.convert(f.read(), link_map)
-        main = ('<main id="main"><div class="wrap docs">%s<article class="docs-body prose">%s</article></div></main>'
-                % (s.docs_nav(names, titles, n), body))
-        meta = {"title": titles[n], "description": "Phylax D1 documentation: " + titles[n] + ".", "nav": "docs", "path": "docs/%s.html" % n}
-        write("docs/%s.html" % n, s.page(meta, main, root).replace('<main id="main">', '<main id="main">', 1))
-
-    # the docs overview is the "Docs, specs & tools" list
-    cards = s.d1_blocks(root)["d1_resources"]
-    main = ('<main id="main"><div class="wrap docs">%s<div class="docs-body"><h1>Docs, specs &amp; tools</h1>'
-            '<p class="lede" style="margin-bottom:28px">%s</p><div class="links">%s</div>'
-            '<p class="progress-note">%s</p></div></div></main>'
-            % (s.docs_nav(names, titles, "index"), s.d1["resources_intro"], cards, s.d1["runs_on"]))
-    write("docs/index.html", s.page({"title": "Docs", "description": "Phylax D1 documentation, specs and tools.", "nav": "docs", "path": "docs/index.html"},
-                                    main, root))
+    cfg = s.guides()
+    write("docs/search.json", search_index(cfg))      # first: the pages name it with its hash
+    order = [p for g in cfg["groups"] for p in g["pages"]]
+    for i, p in enumerate(order):
+        meta = {"title": plain(p["title"]), "description": plain(p["desc"]), "nav": "docs", "path": "docs/%s.html" % p["id"], "scripts": "js/docs.js"}
+        write("docs/%s.html" % p["id"], s.page(meta, s.guide_page(cfg, order, i), "../"))
+    write("docs/index.html", s.page({"title": cfg["title"], "description": cfg["description"], "nav": "docs", "path": "docs/index.html", "scripts": "js/docs.js"},
+                                    s.guides_home(cfg), "../"))
     write_moved(s.site, out_dir)
     # the files a crawler asks for
     base = s.site["url"]
-    urls = [base + page_url(r) for r in written if r not in s.noindex] + [base + "d2-sim/"]  # the simulator is copied as it is, not built
+    urls = [base + page_url(r) for r in written if r.endswith(".html") and r not in s.noindex] + [base + "d2-sim/"]  # the simulator is copied as it is, not built
     with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n'
                 % "".join("  <url><loc>%s</loc></url>\n" % u for u in sorted(urls)))
@@ -416,8 +478,12 @@ def check(out_dir, written):
     problems = []
     pages = {}
     for rel in written:
-        with open(os.path.join(out_dir, rel), encoding="utf-8") as fh:
-            pages[rel] = fh.read()
+        if rel.endswith(".html"):
+            with open(os.path.join(out_dir, rel), encoding="utf-8") as fh:
+                pages[rel] = fh.read()
+    for old, new in load("site.json").get("redirects", {}).items():
+        if new + ".html" not in pages or old in pages:
+            problems.append("site.json: the old address %s forwards to %s, which is not a page" % (old, new))
     ids = {p: set(re.findall(r'\bid="([^"]+)"', t)) for p, t in pages.items()}
     for p, text in pages.items():
         if "{{" in text:
@@ -427,6 +493,9 @@ def check(out_dir, written):
                 continue
             path, _, frag = url.partition("#")
             path = path.partition("?")[0]
+            if path.endswith(".md"):                     # the source is there to be found; the page is what to link
+                problems.append("%s: links to the source %s" % (p, url))
+                continue
             if path.startswith("/"):
                 target = path[1:]
                 if not target or target.endswith("/"):

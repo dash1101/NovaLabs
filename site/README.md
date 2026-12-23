@@ -18,10 +18,13 @@ A build fails on a broken link, a missing anchor, or a `{{placeholder}}` left un
 | To change | Edit |
 |---|---|
 | Wording on the home, Phylax D1, Phylax D2, simulator, contact or privacy page | `site/pages/<page>.html` (the front matter at the top sets the title, description and which nav item is lit) |
-| The Phylax D1 build progress, the docs and tools list | `site/data/d1.json` |
+| The Phylax D1 build progress, and the guides shown on its page | `site/data/d1.json` |
 | The nav, the footer, the one-line status bar | `site/data/site.json` |
 | The ways to give on the donate page | `site/data/donate.json`: put the page's address in `url` and its button appears; without one the card says "Opening soon" |
-| A Phylax D1 doc | `docs/<name>.md`; it is rendered to `docs/<name>.html` with a sidebar |
+| A guide | `docs/<name>.md`, rendered to `docs/<name>.html` |
+| The order, the groups, the names and the descriptions of the guides, and the words people search for | `site/data/docs.json` |
+| Wires, the Pico 2 W picture, status lines in a guide | `site/docs_parts.py`. The GPIO numbers come from the generated table in `docs/phylaxd1-wiring.md` |
+| The small screens in the guides | `python3 site/d1_screens.py` (a Python with playwright) takes them from the simulator into `img/d1/sim/` |
 | A Phylax D1 render | `img/d1/render/`: each render in AVIF, WebP and JPEG at a few widths, made from the case model's `preview/photo_*.png`. The numbered dots on the Phylax D1 page and the round crops on the Phylax D2 page are positions in the exploded render, as fractions of its width and height |
 | The brand mark, favicon and profile pictures | Brand v2. The wordmark is "Phylax" in the heading face, Bricolage Grotesque 700, outlined and slanted 13 degrees, a red spark at the P and three red bars under the whole word, light to deep: #fca5a5, #ef4444, #b91c1c. The nav carries the lockup, `img/brand/lockup-v2.svg`: the profile picture without its ground (the big P with its spark, "hylax" set smaller under the spark beside the P's stem, the bars under the whole word). The footer and the site-wide link-preview card (`site/og.html`, rendered to `img/og.png` at 1200 by 630) carry the wordmark, `img/brand/wordmark-v2.svg`. The icons are the lockup too: `logo.svg` on transparent, `favicon.svg` on a near-black charcoal tile, `img/brand/apple-touch-icon.png` (180 px, the profile picture itself). `site/brand_icons.py` (run with a Python that has playwright) makes the lockup and the three icons from `profile-v2.svg`. The v1 files (`wordmark.svg`, `profile.svg`, `profile-circle.svg` and their PNGs, the bold italic DejaVu Sans P) stay in `img/brand/` for now |
 | Brand v2 files | `img/brand/*-v2*`. The wordmark set in the heading face, Bricolage Grotesque 700 at opsz 96 with -0.02em letter-spacing, outlined so it needs no webfont, and slanted 13 degrees like the v1 mark; the red spark at the P's top right and the three bars under the whole word, slanted with it. `wordmark-v2.svg` is for dark grounds, `wordmark-v2-dark.svg` for light ones. PNGs: `wordmark-v2-1200.png` / `-1600.png` on transparent, `wordmark-v2-on-dark-1200.png` / `-1600.png` on the page colour, `wordmark-v2-dark-1200.png` / `-1600.png`. `profile-v2.svg` is the P of the wordmark with its spark, "hylax" set smaller under the spark and the bars under the whole word, on a near-black charcoal ground (`profile-v2-1080.png`, `-400.png`; round: `profile-v2-circle.svg`, `-circle-1080.png`, `-circle-400.png`; `profile-v2-circle-preview.png` shows the crop). Everything in it sits inside 84% of the inscribed circle |
@@ -54,9 +57,20 @@ commit the rebuilt pages with it.
 **Add a feature or a category.** Add an object to `items` or `categories` in `d1.json`. The page,
 the percentages and the legend follow.
 
-**Add a doc.** Drop `docs/<name>.md` in. It appears in the sidebar and needs a card in the
-`resources` list of `d1.json` only if it should be on the Phylax D1 page too. A link to another doc
-is written `[text](other-doc.md)` and becomes the page link.
+**Add a guide.** Write `docs/<name>.md`, starting with a `# Title`, and add it to a group in
+`site/data/docs.json` (the build stops if the two do not match). The side menu, the front page, previous and next, the
+list of headings and the search follow from that. Files stay flat in `docs/`. A link to another guide is written
+`[text](other-guide.md)` or `[text](other-guide.md#heading)`.
+
+A line of its own such as `{{wires:cc1101}}`, `{{status:desk}}` or `{{screens:ble|A caption}}` puts in a piece from
+`site/docs_parts.py`; the top of that file lists them. When a part has run on a real board, change its status line,
+`docs/phylaxd1-v2.md` and `docs/phylaxd1-modules.md`.
+
+**Rename or remove a guide.** Add its old address to `redirects` in `site.json`. The build checks that every old
+address forwards to a page that exists.
+
+**The pin maps.** The block between the GENERATED markers in `docs/phylaxd1-wiring.md` is written by
+`repo/tools/phylaxd1/gen_wiring.py` in RPCortex-repo, which looks for the file at that path. Keep both.
 
 **Change what the D2 tour shows.** Each chapter in `site/pages/d2.html` names a view (`data-view`), the parts
 that light (`data-parts`), the label on them (`data-call`), the app on the screen (`data-s`) and the still that
@@ -69,15 +83,16 @@ turns over) are `VIEWS` and `MODES` at the top of `js/d2-3d.js`.
 **Update the simulator.** `sim/phylaxd1-sim.wasm` is the Phylax D1 package for RPCortex v2 compiled to
 WebAssembly. It does not follow the source on its own: after a change to `RPCortex-v2/os/apps/phylaxd1`,
 run `os/host/build_sim.sh <this repo>/sim/phylaxd1-sim.wasm` there (it needs `zig`; the script header says how
-to get it from pip) and commit the result. The line under the simulator shows the build it came from. Build it
+to get it from pip) and commit the result. Then take the guides' screens again with `python3 site/d1_screens.py`. The line under the simulator shows the build it came from. Build it
 from the commit of the version `pkg install phylaxd1` gives, so the page never shows software nobody can install.
 `js/sim.js` passes keys in and draws the screen; the page itself is `site/pages/d1-sim.html`, and the small screens
 on the Phylax D1 page are `img/d1/sim/`, 512 by 256 pictures of the simulator's own screen.
 
 ## Writing about the products
 
-The home page, the Phylax D1 page and `docs/phylaxd1-v2.md` describe the current state of the C++ build.
-Say only what has run on a board: the v2 page lists what exists, and what has run on a Pico 2 W, separately.
+The home page, the Phylax D1 page and `docs/phylaxd1-v2.md` describe the current state of the C++ build. The guides
+describe the released version, the one `pkg install phylaxd1` gives, and nothing newer. Say plainly what has run on a
+board and what has not. Names of buttons and rows are written as the device shows them, in bold.
 
 ## Statements that must follow the products
 

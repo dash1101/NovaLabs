@@ -4,24 +4,25 @@ Source for [**phylaxlabs.app**](https://phylaxlabs.app), a hub for the projects 
 
 The projects listed there:
 
-- **[RPCortex](https://rpc.phylaxlabs.app)**: an operating system for the Raspberry Pi Pico family. v2 "Vela II" is written in C++ and is in beta; v1.0 "Vela" is the stable MicroPython release. *(source-available)*
-- **Phylax D1**: a build-it-yourself cybersecurity and networking multi-tool, built around a Raspberry Pi Pico 2 W. It runs RPCortex as the `phylaxd1` package (formerly `novad1`). *(in development)*
+- **[RPCortex](https://rpc.phylaxlabs.app)**: an operating system for small boards such as the Raspberry Pi Pico family.
+- **[Phylax D1](https://phylaxlabs.app/d1)**: a build-it-yourself multi-tool for radio, NFC, Wi-Fi and Bluetooth, built around a Raspberry Pi Pico 2 W.
+- **[Phylax D2](https://phylaxlabs.app/d2)**: the next device, a prototype. It is not for sale yet.
 
-The Phylax D1 documentation is in [`docs/`](docs/) and is rendered on the site: [Phylax D1 on RPCortex v2](docs/phylaxd1-v2.md), the [V1 reference](docs/phylaxd1-v1.md), [wiring](docs/phylaxd1-wiring.md), the [parts list](docs/phylaxd1-bom.md), [radio notes](docs/phylaxd1-radio.md), the [Flipper comparison](docs/phylaxd1-flipper-map.md) and the [D2 concept](docs/phylaxd2.md).
+**Looking for the guides?** Parts, wiring, installing and every feature are at [phylaxlabs.app/docs](https://phylaxlabs.app/docs/).
 
 ---
 
 ## Structure
 
-The site is static and is served from this repository as it stands. The pages are generated from sources in `site/` by `python3 site/build.py`, and the generated files are committed beside them. `site/README.md` describes the everyday jobs: editing a page, marking a Phylax D1 feature as done, adding a doc, showing a notice.
+The site is static and is served from this repository as it stands. The pages are generated from sources in `site/` by `python3 site/build.py`, and the generated files are committed beside them. `site/README.md` describes the everyday jobs: editing a page, marking a Phylax D1 feature as done, adding a guide, showing a notice.
 
 ```
 site/pages/    one source file per page
-site/data/     the content that changes: nav, footer, Phylax D1 progress, screens and links
+site/data/     the content that changes: nav, footer, Phylax D1 progress, and the order of the guides
 site/build.py  the generator; it fails on a broken link or an unfilled placeholder
-docs/          Phylax D1 and Phylax D2 reference docs (markdown), rendered to docs/*.html
+docs/          the guides (markdown), rendered to docs/*.html and docs/search.json
 ds/            the design system shared with rpc.phylaxlabs.app (stylesheet and fonts)
-phylax.css       what only this site needs (the simulator)
+phylax.css     what only this site needs
 js/sim.js      the browser simulator's glass: keys in, panel out
 sim/           phylaxd1-sim.wasm, the Phylax D1 C++ package compiled to WebAssembly (a built artifact)
 img/           Phylax D1 screen renders and the social card

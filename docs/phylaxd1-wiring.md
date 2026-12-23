@@ -1,30 +1,44 @@
-# Phylax D1: Wiring
+# Pin maps
 
-**Phylax D1 V1 targets the Raspberry Pi Pico 2 W.** Its pinout leads below. The ESP32-S3
-devkit and the Pimoroni Pico Plus 2 W run the same code and are also supported, but the
-Pico 2 W is the reference build.
+Every pin of every board, in one place. Building your first one? [Wire it up](phylaxd1-build.md) shows the same pins on a
+picture, and each [part](phylaxd1-modules.md) has its own page.
 
-Pins come from a board profile and every pin is configurable. Phylax D1 detects the board
-from `os.uname()`, so a fresh Pico gets the right pinmap unset. A value set by hand
-always wins over the profile and detection.
+On a Pico 2 W, the screen goes on GPIO 0 and 1, and the GPS on GPIO 4 and 5. Older MicroPython builds used the other
+pair (screen on 4 and 5, GPS on 0 and 1).
+
+## See and change pins
+
+Your device shows the pins it uses. That list is always right:
 
 ```
-d1 pins board              # profiles; '*' active, shows the detected board
-d1 pins board pico2w       # set the board (or: d1 pins board auto)
-d1 pins                    # every pin, its value, and where it came from
-d1 pins set enc_a 4        # override one pin  (d1 pins clear enc_a to revert)
-d1 pins check              # validate the map for this MCU
+d1 pins                    every pin, and who chose it
+d1 pins check              looks for clashes and pins that cannot work
+d1 pins set enc_a 11       moves one pin
+d1 pins clear enc_a        puts it back
+d1 pins board              the boards it knows, and the one in use
 ```
 
-On a Pico 2 W the screen goes on GPIO 0 and 1, and the GPS on GPIO 4 and 5. Older MicroPython
-builds used the other pair (screen on 4 and 5, GPS on 0 and 1). `d1 pins` shows what your build
-uses, and `d1 pins set` changes it.
+A pin you set yourself always wins, and it survives an update. Restart the screen with `d1 service restart` to use it.
 
-Full walkthrough: **`SETUP.md`** in the package.
+## Which pins can do what
 
----
+On the Pico 2 W and the Pico 2, some jobs only work on certain pins:
 
-## Pin maps
+- **GPIO 23, 24, 25 and 29** belong to the board itself. They are not for you, even if a diagram shows them.
+- **I2C** (`sda`, `scl`): two neighbors, with SDA on the even number. For example 0 and 1, or 4 and 5.
+- **SPI** (`spi_sck`, `spi_mosi`, `spi_miso`): all three from the same group. The default is 18, 19 and 16.
+- **GPS** (`gps_tx`, `gps_rx`): two neighbors that belong to the same serial port, such as 4 and 5, or 0 and 1.
+- **Battery** (`battery`): only 26, 27 or 28, because only those can measure a voltage.
+- **Everything else** can go on any free pin. In the default map, GPIO 2, 10 and 11 are free.
+
+`d1 pins check` knows the rules for I2C, SPI and GPS, and tells you in words when something does not fit.
+
+`battery` and `vbus` have no pin until you choose one. An empty pin would show a random battery level.
+
+## The boards
+
+The Pico Plus 2 W has the same pins as the Pico 2 W, plus some more. The software knows the board, but RPCortex v2 has no download
+for it yet.
 
 <!-- BEGIN GENERATED PINMAPS -->
 
@@ -137,89 +151,35 @@ Full walkthrough: **`SETUP.md`** in the package.
 
 <!-- END GENERATED PINMAPS -->
 
----
+## What the names mean
 
-## Per-module wiring
+The names are the same on every board. This is where each one goes on the part:
 
-Pin **numbers** differ per board: get them from the tables above or `d1 pins`. The
-signal names below are the same everywhere, so this section applies to any board.
+| Part | Its pins |
+|---|---|
+| Screen and NFC reader | SDA to `sda`, SCL to `scl` |
+| CC1101 | SCK to `spi_sck`, MOSI to `spi_mosi`, MISO to `spi_miso`, CSN to `cc_cs`, GDO0 to `cc_gdo0` |
+| SX1276 | SCK to `spi_sck`, MOSI to `spi_mosi`, MISO to `spi_miso`, NSS to `sx_cs`, RST to `sx_rst` |
+| microSD | SCK to `spi_sck`, MOSI to `spi_mosi`, MISO to `spi_miso`, CS to `sd_cs` |
+| GPS | RX to `gps_tx`, TX to `gps_rx` |
+| Knob | CLK (A) to `enc_a`, DT (B) to `enc_b`, SW to `enc_sw` |
+| Buttons | Back to `btn1`, Home to `btn2` |
+| Infrared | Receiver to `ir_rx`. The LED for sending goes on `ir_tx`, and only the MicroPython build uses it. |
+| Buzzer, vibration, light | `buzzer`, `vibe` (through a transistor), `led` |
+| DHT11 | DATA to `dht` |
+| iButton | DATA to `ibutton`, with a 4.7k resistor to 3V3 |
+| Battery | The middle of two equal resistors to `battery` |
 
-- **OLED display (I2C, 4-pin):** VCC→3V3, GND→GND, SDA→`sda`, SCL→`scl`.
-  SH1106 / SSD1306 / SSD1309 all work; set which one with `d1 display <kind>`.
-  Address 0x3C (some modules 0x3D: `d1 scan` will tell you).
-- **PN532 NFC/RFID:** set the module's DIP switches to **I2C** mode.
-  VCC→3V3, GND→GND, SDA→`sda`, SCL→`scl`. Address 0x24 (some report 0x48).
-- **CC1101 sub-GHz (8-pin SPI):** VCC→3V3, GND→GND, SCK→`spi_sck`, MOSI(SI)→`spi_mosi`,
-  MISO(SO)→`spi_miso`, CSN→`cc_cs`, GDO0→`cc_gdo0`. GDO2 unused.
-- **SX1276 LoRa (SPI):** VCC→3V3, GND→GND, SCK→`spi_sck`, MOSI→`spi_mosi`,
-  MISO→`spi_miso`, NSS→`sx_cs`, RST→`sx_rst`. DIO0 can stay unconnected: the driver
-  polls status over SPI instead of using an interrupt line.
-  ⚠️ **Attach the antenna before transmitting** or you can damage the module.
-- **microSD (6-pin SPI):** VCC→**5V** on most modules (they regulate onboard),
-  GND→GND, SCK→`sd_sck`, MOSI→`sd_mosi`, MISO→`sd_miso`, CS→`sd_cs`.
-  On boards where `sd_sck`/`sd_mosi`/`sd_miso` are unset, the SD shares the radio SPI
-  bus: use `spi_sck` / `spi_mosi` / `spi_miso` and only `sd_cs` is separate.
-- **NEO-M8N GPS (4-pin):** VCC→3V3 or 5V, GND→GND, module RX→`gps_tx`,
-  module TX→`gps_rx`. 9600 baud. Needs sky view for a first fix.
-- **EC11 rotary encoder:** A→`enc_a`, B→`enc_b`, switch→`enc_sw`, common→GND.
-  Internal pull-ups are enabled in software.
-- **Buttons:** one side→`btn1` / `btn2`, other side→GND.
-- **IR receiver (e.g. VS1838B, 3-pin):** VCC→3V3, GND→GND, OUT→`ir_rx`.
-- **IR emitter (3-pin module):** VCC→3V3, GND→GND, IN→`ir_tx`.
-- **Buzzer:** signal→`buzzer`, GND→GND. A small active buzzer can be driven directly.
-- **Vibration motor:** signal→`vibe` **through a transistor**: do not drive a motor
-  from a GPIO.
-- **Status LED:** data→`led`. On ESP32-S3 devkits this is the onboard WS2812 RGB; on
-  Pico boards use an external LED, because the onboard one is wired to the radio chip
-  and isn't a GPIO.
-- **DHT11/22 (3-pin):** VCC→3V3, GND→GND, DATA→`dht` with a 10k pull-up to 3V3.
-- **iButton / 1-Wire reader:** data→`ibutton` with a 4.7k pull-up to 3V3, GND→GND.
-- **Battery sense:** Li-Po → TP4056 charger → a **voltage divider** (e.g. 100k/100k) →
-  `battery` (an ADC-capable pin). **Never feed raw battery voltage into a GPIO.**
-  Set the divider ratio with `reg set Apps.PhylaxD1_BattDiv 2.0` (on RPCortex v2 the key keeps
-  its old name, `Apps.NovaD1_BattDiv`).
+## Notes for the ESP32-S3
 
-⚠️ **3V3 vs 5V:** the display, CC1101, SX1276, PN532, DHT and GPS all run at 3V3. The
-microSD module usually wants 5V because it regulates onboard. Check each module's
-silkscreen: 5V into a 3V3 part is a dead part.
+The ESP32-S3 only runs the [older MicroPython build](phylaxd1-v1.md). On an N16R8 board, these pins look free but are not:
 
-**`battery` and `vbus` ship unset on purpose.** An unconnected ADC pin floats, and a
-floating reading would show a confident, wrong battery level. Phylax D1 only reads them
-once you've told it the pin, so leave them alone unless they're wired.
+| GPIO | Taken by |
+|---|---|
+| 26 to 32 | The flash memory |
+| 33 to 37 | The extra memory (PSRAM) |
+| 0, 3, 45, 46 | Settings that the chip reads when it starts |
+| 19, 20 | USB |
+| 43, 44 | The serial console |
 
----
-
-## Board-specific gotchas
-
-### ESP32-S3 (N16R8)
-
-The N16R8's 16 MB flash and 8 MB octal PSRAM consume GPIO that look free:
-
-- **GPIO 26 to 32**: SPI flash
-- **GPIO 33 to 37**: octal PSRAM (*the* N16R8 trap)
-- **GPIO 0, 3, 45, 46**: strapping pins, avoid for I/O
-- **GPIO 19, 20**: native USB D−/D+
-- **GPIO 43, 44**: UART0, the serial console
-
-**Usable:** GPIO 1 to 18, 21, 38 to 42, 47, 48.
-
-### RP2350 (Pico 2 W and Pico Plus 2 W)
-
-- **SPI and I2C are locked to fixed GPIO groups.** There's no ESP32-style GPIO matrix,
-  so a sensible-looking pinmap can simply be unassignable. Build around the valid
-  groups and run `d1 pins check`, which knows the rules.
-- **GPIO 23/24/25/29 belong to the wireless module** (and VSYS sense). That leaves
-  **26 usable pins** on the standard header. The default map uses 23 of them, and GPIO
-  2, 10 and 11 are free. `ibutton` has no default pin, so to add a reader, give it a free
-  one: `d1 pins set ibutton 2`. If you need more room, a **PCF8574 I2C expander** or a
-  **74HC165** shift register for the buttons and switches collapses ~7 pins into ~2.
-- **The display is on I2C**, sharing the bus with the PN532 and RTC. That's a
-  deliberate choice: the frame buffer is only ~1 KB and the page-diff renderer only
-  pushes changed rows, so I2C keeps up comfortably while saving 2 to 3 pins.
-- **No `esp32.RMT`.** IR transmit uses a timing loop, and will move to a PIO state
-  machine: that's the main reason for the RP2350: PIO handles RF/IR edge timing in
-  hardware, in both directions.
-- The **Pico Plus 2 W** shares the Pico 2 W header exactly, so the same map drops
-  straight in. It adds 8 MB PSRAM, 16 MB flash and extra GPIO past GP28: that's where
-  `ibutton` and the 125 kHz LF front-end should go once the numbering is confirmed on
-  a real board.
+You can use GPIO 1, 2, 4 to 18, 21, 38 to 42, 47 and 48.

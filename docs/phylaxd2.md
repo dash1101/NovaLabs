@@ -1,4 +1,4 @@
-# Phylax D2
+# Phylax D2 notes
 
 **Status: in development: designed, not built.** The schematic is done and checked against the datasheets, and an
 independent review of it is finished with its fixes applied. The NFC chip is now the ST25R3916,
@@ -6,9 +6,9 @@ the same one the Flipper Zero uses. The board is laid out and the case is drawn 
 been built or ordered yet, and parts, size and dates can still change. The planned price is
 $159; it is an estimate and can change. [How it compares](https://phylaxlabs.app/compare) with similar devices.
 
-The Phylax D2 is a prototype and is not for sale yet. This device has not been authorized as required by the
-rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or
-lease, or sold or leased, until authorization is obtained.
+The Phylax D2 is a prototype and is not for sale yet.
+
+{{fcc}}
 
 The Phylax D2 is the next device after the Phylax D1: one purpose-built board in a proper case, with more radios
 and better power than the D1. The Phylax D1 is usable today and stays a kit prototype of
@@ -17,8 +17,7 @@ off-the-shelf modules, delivered as an RPCortex package; from here on it gets so
 
 ## Why a second device
 
-The D1 runs on a Raspberry Pi Pico 2 W, and its PIO is what makes the RF, IR and LF timing work.
-Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi packet capture**,
+The D1 runs on a Raspberry Pi Pico 2 W. Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi packet capture**,
 **5 GHz**, and **125 kHz emulation**. Rather than compromise the D1, they define the D2.
 
 ## Two processors
@@ -30,17 +29,17 @@ Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi pa
    apps · storage
 ```
 
-- **RP2350B** keeps everything the D1 does: PIO, the UI, sub-GHz, IR, 125 kHz, LoRa and the
-  apps. It has 16 MB of flash and 8 MB of PSRAM beside it, and an RM2 module for Wi-Fi and
+- **RP2350B** runs the device: the screens, sub-GHz, infrared, 125 kHz, LoRa and the
+  apps. PIO is a part of this chip that handles exact signal timing in hardware. It has 16 MB of flash and 8 MB of PSRAM beside it, and an RM2 module for Wi-Fi and
   Bluetooth (the same CYW43439 radio as the Pico 2 W, so RPCortex's network stack carries over).
 - **ESP32-C5** is a dedicated radio for looking at networks: dual-band (2.4 and 5 GHz) scanning
   and promiscuous capture. Captures are written to its own flash or the SD card and copied off
   afterwards. It has its own power switch, so software can turn it off and on quickly. The
-  `.pcap` writer (`novapcap`) already exists.
+  code that writes the `.pcap` files already exists.
 
 ## What is on the board
 
-- **Screen:** a 2.4" 240×320 IPS colour panel (Newhaven NHD-2.4-240320AF-CSXP, ST7789 driver)
+- **Screen:** a 2.4" 240×320 IPS color panel (Newhaven NHD-2.4-240320AF-CSXP, ST7789 driver)
   on a 40-pin FPC connector, driven over SPI, with a four-channel backlight driver.
 - **Sub-GHz:** two CC1101 radios, one for 315/433 MHz and one for 868/915 MHz, each following
   TI's reference design, joined to one antenna by an RF switch.
@@ -49,7 +48,7 @@ Some features cannot be met on that hardware within its RAM and pins: **Wi-Fi pa
 - **NFC:** an ST25R3916, the same NFC chip as the Flipper Zero. It reads, writes and emulates
   NFC-A, B, F and V cards and tags, ISO 15693 included, with its antenna inside the back of the
   case. It replaced the PN532 from earlier drafts.
-- **125 kHz read and emulate:** a front end modelled on the Flipper Zero's, with the RP2350's PIO
+- **125 kHz read and emulate:** a front end modeled on the Flipper Zero's, with the RP2350's PIO
   generating the carrier. Emulation works by load modulation: a transistor across the coil
   switches its load in the card's bit pattern (EM4100 is Manchester, about 64 bits), so the reader
   sees a tag. The coil tunes itself by sweeping the carrier. Read range has to be measured on a
@@ -89,7 +88,7 @@ on one core while the UI owns the other.
 The D1 screens are driven by the D1's knob today. On the D2, up and down take the place of
 turning, and left and right are new, so the screens will need to work with both.
 
-## Phylax D1 & Phylax D2 compared
+## Phylax D1 and Phylax D2 compared
 
 | Feature | Phylax D1 | Phylax D2 |
 |---|---|---|
@@ -97,25 +96,24 @@ turning, and left and right are new, so the screens will need to work with both.
 | Wi-Fi | 2.4 GHz | 2.4 GHz, plus 5 GHz on the ESP32-C5 |
 | Wi-Fi capture (.pcap) | no | yes |
 | Sub-GHz | one CC1101, 433 MHz | two CC1101s, 315 to 915 MHz |
-| 125 kHz | optional add-on, read only | read and emulate |
+| 125 kHz | no | read and emulate |
 | GPS | optional add-on | built in |
-| Memory | Pico 2 W | 8 MB PSRAM |
-| NFC | PN532 | ST25R3916: read, write and emulate |
-| Radio kill switch | planned, in software | in hardware |
+| Memory | 520 KB of RAM | 520 KB of RAM, plus 8 MB of PSRAM |
+| NFC | PN532: read and save | ST25R3916: read, write and emulate |
+| Turning the radios off | Wi-Fi and Bluetooth, in software (Incognito) | every radio, with a switch |
 | Audio | buzzer | built-in speaker and microphone: voice notes and push-to-talk voice over LoRa (software in development) |
 | Both cores | yes (RPCortex v2) | yes |
 
-Both keep sub-GHz, IR, NFC, LoRa, BLE and the app system.
+Both have sub-GHz, NFC, LoRa, Bluetooth and the app system. Infrared on the D1 only sees a signal today.
 
-## Phylax mesh standard (shared by the D1 & D2)
+## The Phylax mesh
 
-Phylax devices share a compact LoRa mesh (`novamesh`): addressed packets, a TTL hop limit,
-managed-flood relay and `(src,id)` dedup, with AES-128 payload encryption (`novacrypt`). Two
-explicit modes formalise it:
+A mesh is a group of radios that pass each other's messages on, so that a message reaches further than one radio can. The Phylax
+mesh gives each packet an address and a limit on how often it is passed on, ignores copies, and encrypts the text with AES-128. It exists in the
+D1's [older MicroPython build](phylaxd1-v1.md) and is meant to work the same on both devices. It is planned to work in two ways:
 
-- **Open broadcast**: unencrypted, plaintext to any nearby Phylax device. (Works today as the no-key
-  path; needs to be an explicit choice.)
-- **Encrypted channels**: named channels with pre-shared keys, Meshtastic-style.
+- **Open broadcast**: plain text to any Phylax device nearby.
+- **Encrypted channels**: named channels with a key that everybody in the channel shares.
 
 Planned for the D2 on top of that (software, not built yet):
 

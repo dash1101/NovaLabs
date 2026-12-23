@@ -177,49 +177,39 @@
   ],
   "resources": [
     {
-      "title": "Phylax D1 on RPCortex v2",
-      "text": "The C++ build: how it installs, how it runs, and what has run on a board.",
+      "title": "What works today",
+      "text": "Each feature of version 1.9.0, and whether it has run on a real board yet.",
       "href": "docs/phylaxd1-v2.html"
     },
     {
-      "title": "V1 reference (MicroPython)",
-      "text": "Modules, pinout, parts and what's left for the MicroPython build.",
-      "href": "docs/phylaxd1-v1.html"
-    },
-    {
-      "title": "What it can see",
-      "text": "What the Wi-Fi and Bluetooth radios can observe, and what they can&rsquo;t.",
-      "href": "docs/phylaxd1-radio.html"
-    },
-    {
       "title": "Parts &amp; prices",
-      "text": "Everything it does, every part to buy, what it costs.",
+      "text": "What to buy, what it costs, and what to leave out for now.",
       "href": "docs/phylaxd1-bom.html"
     },
     {
-      "title": "Setup guide",
-      "text": "For the MicroPython build: install, pick your board, wire it, turn it on.",
-      "href": "https://github.com/dash1101/RPCortex-repo/blob/main/repo/packages/phylaxd1/SETUP.md"
+      "title": "Wire it up",
+      "text": "The Pico 2 W with every pin marked, and the first parts to connect.",
+      "href": "docs/phylaxd1-build.html"
     },
     {
-      "title": "Wiring guide",
-      "text": "Pin map for every module, per board.",
-      "href": "docs/phylaxd1-wiring.html"
+      "title": "Install the software",
+      "text": "Put RPCortex on the board, then add the Phylax D1.",
+      "href": "docs/phylaxd1-install.html"
     },
     {
-      "title": "Flipper compatibility",
-      "text": "What matches a Flipper Zero, and how.",
-      "href": "docs/phylaxd1-flipper-map.html"
+      "title": "Every part, one by one",
+      "text": "How to wire each radio and sensor, how to test it, and what it does.",
+      "href": "docs/phylaxd1-modules.html"
     },
     {
-      "title": "Phylax D2",
-      "text": "The next device, in development: one purpose-built board with more radios. Board and case are designed; nothing is built yet.",
-      "href": "docs/phylaxd2.html"
+      "title": "Something is wrong",
+      "text": "A dark screen, a silent part, a refused command.",
+      "href": "docs/phylaxd1-fix.html"
     }
   ],
   "built_on": "Built on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>phylaxd1</code> package · from about $20 in off-the-shelf modules, up to about $75 with everything.",
   "runs_on": "Runs on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · packages: <a href=\"https://github.com/dash1101/RPCortex-repo\" target=\"_blank\" rel=\"noopener\">RPCortex-repo</a>",
-  "resources_intro": "Everything Phylax D1 in one place: the build guides, the Flipper compatibility map, the parts list and the plans for the Phylax D2.",
+  "resources_intro": "Everything you need to build one and use it, in the order you need it. <a href=\"docs/\">See all the guides</a>.",
   "legend": {
     "done": "done",
     "hw": "done · board test next",
@@ -316,7 +306,7 @@
       "name": "Phylax D1 on RPCortex v2",
       "sub": "The <code>phylaxd1</code> package: the GUI, its apps and its radios.",
       "href": "docs/phylaxd1-v2.html",
-      "link": "Phylax D1 on RPCortex v2",
+      "link": "What works today",
       "groups": [
         {
           "name": "Done",

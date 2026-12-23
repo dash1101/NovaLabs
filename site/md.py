@@ -71,14 +71,31 @@ def convert(text, link_map=None):
 
     def list_block(i):
         """Consume a list starting at lines[i]; returns (html, next index)."""
-        items = []                       # (indent, ordered, text)
+        items = []                       # [indent, ordered, text, html that follows the text]
         while i < len(lines):
             li = _list_item(lines[i])
             if li:
-                items.append(list(li))
+                items.append(list(li) + [""])
                 i += 1
-            elif lines[i].strip() and lines[i].startswith((" ", "\t")) and items:
-                items[-1][2] += " " + lines[i].strip()      # a wrapped item
+            elif not lines[i].strip():
+                # A blank line ends the list, unless what follows is a code block set in under the item.
+                j = i + 1
+                if j < len(lines) and re.match(r"^\s+```", lines[j]):
+                    pad, j, code = len(lines[j]) - len(lines[j].lstrip()), j + 1, []
+                    while j < len(lines) and not lines[j].strip().startswith("```"):
+                        code.append(lines[j][pad:])
+                        j += 1
+                    items[-1][3] += "<pre><code>%s</code></pre>" % html.escape("\n".join(code))
+                    i = j + 1
+                    if i + 1 < len(lines) and not lines[i].strip() and (_list_item(lines[i + 1]) or lines[i + 1].startswith("   ")):
+                        i += 1
+                else:
+                    break
+            elif lines[i].startswith((" ", "\t")) or not re.match(r"^(#{1,6}\s|```|>|\||<|\{\{)", lines[i]):
+                if items[-1][3]:
+                    items[-1][3] += "<p>%s</p>" % inl(lines[i].strip())
+                else:
+                    items[-1][2] += " " + lines[i].strip()  # a wrapped item
                 i += 1
             else:
                 break
@@ -90,7 +107,7 @@ def convert(text, link_map=None):
             while p < len(items) and items[p][0] >= indent:
                 if items[p][0] > indent:
                     break
-                res.append("<li>%s" % inl(items[p][2]))
+                res.append("<li>%s%s" % (inl(items[p][2]), items[p][3]))
                 p += 1
                 if p < len(items) and items[p][0] > indent:
                     sub, p = build(p, items[p][0])

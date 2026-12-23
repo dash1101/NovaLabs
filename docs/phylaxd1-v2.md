@@ -1,91 +1,63 @@
-# Phylax D1 on RPCortex v2
+# What works today
 
-Phylax D1 is a package for RPCortex v2 "Vela II", the C++ rewrite of the operating system. It is not
-firmware: install the OS on a Raspberry Pi Pico 2 W, install the package, and the device has a
-screen, an app system and the radio tools. Remove the package and it is an ordinary RPCortex
-board again.
+This is where the Phylax D1 stands in version 1.9.0, the one `pkg install phylaxd1` gives you. It
+runs on RPCortex v2, on a Raspberry Pi Pico 2 W.
 
-The Phylax D1 is a DIY kit: off-the-shelf modules wired on a breadboard or in a printed case, with no
-custom board. Its hardware is settled, so from here on the work is software. The next device, the
-[Phylax D2](phylaxd2.md), is designed but not built yet.
+"On a board" means it has run on a real Pico 2 W. "On a computer" means the software is written and passes its
+tests, but nobody has tried it with the real part wired up yet. It may well work. It may also need a fix.
 
-This page covers the C++ build, which is where development is now. The MicroPython build for RPCortex
-v1 is tracked in the [V1 reference](phylaxd1-v1.md).
+## The device itself
 
-## Install
+| What | Has run |
+|---|---|
+| The screen, the menus and the knob | On a board |
+| Starting by itself when the power comes on | On a board |
+| Installing and updating over Wi-Fi | On a board |
+| Browser simulator, the same software in a web page | Yes. [Open it](https://phylaxlabs.app/d1-sim) |
 
-On a Pico 2 W running RPCortex v2 (see [Get RPCortex](https://rpc.phylaxlabs.app/get)):
+## Built into the Pico 2 W
 
-```
-pkg update
-pkg install phylaxd1
-phylaxd1 service start
-```
+| What | Has run |
+|---|---|
+| [Wi-Fi](phylaxd1-wifi.md): scan and join | On a board |
+| [Bluetooth](phylaxd1-bluetooth.md): scan for devices | On a board |
+| Finding a device by its signal, and pinging a phone | On a computer |
+| [Wardrive](phylaxd1-wifi.md#map-access-points-with-wardrive): a survey of access points | On a computer |
+| [Music](phylaxd1-music.md) to a Bluetooth speaker | On a computer |
+| [BadUSB](phylaxd1-badusb.md), started from the D1's screen | On a computer |
 
-The commands `phylaxd1` and `d1` appear once it is installed, and `novad1`, its old name, still
-works. `phylaxd1 service start` and `stop` control the GUI, which runs in the background, and
-`sudo phylaxd1 setup` makes it start every time the board turns on. The 2.42" SSD1309 is the screen it
-expects; `phylaxd1 display` switches to an SSD1306 or an SH1106, and `phylaxd1 pins` shows and changes
-the pins.
+## Parts you add
 
-To upgrade, run `pkg update` first (the install compares against the cached package index), then:
+| Part | What it does | Has run |
+|---|---|---|
+| [CC1101](phylaxd1-mod-subghz.md) | Record, replay and save fixed-code remotes | On a computer |
+| [SX1276](phylaxd1-mod-lora.md) | Send and receive short messages | On a computer |
+| [PN532](phylaxd1-mod-nfc.md) | Read cards, and save their memory | On a computer |
+| [GPS](phylaxd1-mod-gps.md) | Position, waypoints, set the clock | On a computer |
+| [microSD](phylaxd1-mod-sd.md) | Open files. It cannot write to the card. | On a computer |
+| [DHT11](phylaxd1-mod-dht11.md) | Temperature and humidity | On a computer |
+| [Battery](phylaxd1-mod-battery.md) | How full the cell is | On a computer |
+| [Buzzer and vibration](phylaxd1-mod-buzzer.md) | An alert you can hear or feel | On a computer |
+| [iButton](phylaxd1-mod-ibutton.md) | Read a contact key's number | On a computer |
+| [Infrared receiver](phylaxd1-mod-ir.md) | Only sees that a remote was pressed | On a computer |
 
-```
-phylaxd1 service stop
-pkg install phylaxd1
-phylaxd1 service start
-```
+## Not in this version
 
-The current version needs RPCortex v2.0.1217-rc2.1 or newer, so run `sudo update online` first on an older
-one. A board that has the package under its old name, `novad1`, is then moved to `phylaxd1` by
-`pkg upgrade`, and keeps its settings and saved files.
+- **Learning and sending TV remotes.** The infrared app only tells you that the receiver sees a signal.
+- **Encrypted messages and relaying** over LoRa. Messages go out as plain text, straight from one device to
+  the other.
+- **Saving to a microSD card.** What you record is saved on the board.
+- **A phone control panel**, a random network address, and watching for Bluetooth devices in the
+  background.
+- **125 kHz fobs**, the older kind of building key. No part for them is supported.
 
-`phylaxd1 shot` prints the screen that is currently on the display as text, which is also how the
-screens are checked without a panel attached.
+Some of these exist in the [older MicroPython build](phylaxd1-v1.md), which is a separate line of software.
+The [build progress](https://phylaxlabs.app/d1#progress) on the Phylax D1 page shows what comes next.
 
-## How it runs
+## Good to know about the software
 
-- **From a flash slot.** A package built position-independent executes from a reserved 256 KB slot in
-  flash instead of being copied into RAM. On a Pico 2 W, Phylax D1 1.7.1 runs from it with about 80 KB
-  resident, which leaves the heap free for the radios and the network. The Pico 2 W and Pico 2 have
-  the slot; the RP2040 boards do not, so Phylax D1 targets the RP2350 boards.
-- **In a sandbox.** On RP2350 a package runs unprivileged with the memory protection unit limiting
-  what it can touch, so a bad screen costs a command and not the device.
-- **On both cores.** The OS schedules tasks on both cores; the GUI and the input reader are separate
-  tasks you can see with `ps`.
-- **A package, so it updates like one.** `pkg update` and `pkg install` bring a new version over the
-  air, checked against a SHA-256 before anything is written.
-
-## What exists
-
-The GUI and its app system, the app store, and the Wi-Fi, Bluetooth, radio (sub-GHz, LoRa, NFC),
-sensor, file, task, settings and USB (including BadUSB) screens are written, ported file by file from
-the MicroPython build so the two stay comparable. The pure logic is covered by host tests, and every screen is rendered as
-text on the host and fails the test run if it draws nothing.
-
-## What has run on a board
-
-The package has run on a bare Pico 2 W, drawing its screens into a framebuffer, and from Phylax D1
-1.8.0 it has driven the screen and the knob on a board running v2, from its flash slot and started as a
-service. The current version is 1.9.0, which is where the package took the name `phylaxd1`.
-
-The radio and sensor modules have **not** been wired to a board running v2 yet. Every module therefore
-starts at "written and host-tested" and moves to "confirmed on hardware" as it is brought up. The
-[V1 reference](phylaxd1-v1.md) shows what has been confirmed on the MicroPython build, which is the same
-hardware and the same screens.
-
-## Not there yet
-
-- **Infrared** only tells you that the receiver sees a signal. Learning, decoding and sending remotes is
-  the next port from the MicroPython build.
-- **LoRa mesh** with encrypted messages. Today there is a link test and plain short messages.
-- **The phone control panel** and MAC address randomization.
-- **Writing to a microSD card.** Cards are read-only in RPCortex v2, so captures and dumps are saved in
-  the board's own flash, under `/nova/codes`.
-
-## Hardware
-
-The reference board is the Raspberry Pi Pico 2 W; the pin map, the parts and their prices are in
-[Wiring](phylaxd1-wiring.md) and [Parts & prices](phylaxd1-bom.md). The browser simulator is this C++
-build compiled to WebAssembly, so it draws the same screens the device does. [Try the
-simulator](https://phylaxlabs.app/d1-sim).
+- **It is a package, not firmware.** RPCortex checks each download against a fingerprint (SHA-256) before it
+  installs it.
+- **It runs from the board's flash memory** instead of being copied into RAM. Version 1.7.1 used about 80 KB of
+  RAM that way, which leaves room for the radios.
+- **It runs in a sandbox.** If a screen goes wrong, it costs you that screen and not the whole device.

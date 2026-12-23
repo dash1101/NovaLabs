@@ -1,235 +1,104 @@
-# Phylax D1: what it does, and what it costs to build
+# Parts and prices
 
-The Phylax D1 is a pocket multi-tool for radio, RFID and infrared: a small OLED, a
-rotary encoder and three buttons on top of a microcontroller running
-[RPCortex](https://rpc.phylaxlabs.app), the Phylax operating system. It is made to read and
-replay IR remotes, capture and replay sub-GHz signals, read NFC tags, send
-encrypted LoRa messages across a self-relaying mesh, and use Flipper Zero files
-directly.
+You can start with about $20 of parts and add the rest later. The software is the same either way. A
+part that is not there is simply marked as missing.
 
-It's **fully DIY**: every part is an off-the-shelf module, no custom PCB, no
-soldering iron strictly required if you use a breadboard. The software is free and
-source-available.
-
-**Trying it before you buy anything:** the [browser simulator](https://phylaxlabs.app/d1-sim) runs
-the real Phylax D1 software in a web page, with made-up radios and sensors.
-
-> **Prices below are indicative, gathered July 2026, in USD, before shipping and tax.**
-> The microcontroller and display prices are stable. The radio and sensor modules are
-> commodity parts sold by hundreds of sellers, and prices swing a lot with source and
-> quantity: buying from AliExpress or eBay is typically a third of the price of a
-> Western hobby retailer, with a 2 to 4 week wait.
-
----
-
-## 1. What it can do
-
-This is the full feature list, as the MicroPython build for RPCortex v1 has it. Not every module has
-been tried on a Pico 2 W yet: the [V1 reference](phylaxd1-v1.md) tracks that one by one. The newer C++
-build for RPCortex v2 has most of these screens and is still catching up on a few of them (learning
-remotes, the LoRa mesh, the phone panel, Python apps);
-[Phylax D1 on RPCortex v2](phylaxd1-v2.md) lists what is there.
-
-### Infrared
-- **Learn any remote.** Capture a raw IR burst and replay it with the correct 38 kHz
-  carrier: TV, air conditioner, soundbar, LED strip.
-- **Reads and writes Flipper Zero `.ir` files**, so the community's existing remote
-  libraries work as-is, and files you make work on a Flipper.
-- **Decoded protocols** so a signal can be stored compactly rather than as raw
-  timings: NEC, NEC-extended, Samsung32, Sony SIRC (12/15/20-bit), Philips RC5/RC5X,
-  RC6, and Pioneer.
-- A saved remote becomes an on-screen button grid you can drive with the encoder.
-
-### Sub-GHz radio (433 / 868 / 915 MHz)
-- **Capture and replay** fixed-code OOK signals: your own garage remote or gate fob, cheap
-  doorbells, 433 MHz sensors. (The MicroPython build sends saved codes; capturing is in the C++ build.)
-- **Reads Flipper Zero `.sub` files.**
-- Configurable frequency, and a saved-code library on the device.
-- **Deliberately not supported: rolling-code / keeloq rotation.** Modern car keys and
-  good garage openers change their code every press. Replaying an old capture will not
-  open them, and the D1 does not pretend otherwise.
-
-### NFC / RFID (13.56 MHz)
-- **Read tags** (UID, type, and stored blocks) from MIFARE Classic, NTAG and other
-  ISO14443-A tags.
-- **Reads and writes Flipper Zero `.nfc` files.**
-- Save a tag to the device and browse your collection.
-
-### LoRa: long-range mesh messaging
-- **Encrypted text messaging** between Phylax D1 units, AES-128, kilometers of range
-  with a clear path.
-- **Multi-hop mesh routing.** Messages relay through other units to reach further than
-  any single radio can, using managed flooding with a hop limit and duplicate
-  suppression: the same approach Meshtastic uses.
-- It works without Wi-Fi, cell service or any other infrastructure.
-
-### The rest
-- **GPS**: position, altitude, satellite count, live NMEA.
-- **WiFi**: scan networks, connect, and a **phone control panel** served over WiFi so
-  you can drive the device from a browser.
-- **Bluetooth LE**: scan for nearby devices; proximity "ping" advertisements.
-- **iButton / 1-Wire**: read DS1990-style contact keys.
-- **Environment**: temperature and humidity from a DHT11/22.
-- **Battery monitoring** with a low-battery warning.
-- **microSD** for storing captures, scripts and apps.
-
-### The interface
-- **A real app system**: a folders home screen, an icon gallery, or a plain list;
-  your choice. Plus an on-device **app store** that installs new apps over WiFi.
-- **Nine apps included**: TOTP two-factor authenticator, countdown timer, tally
-  counter, base converter, dice, flashlight, LoRa quick-message, BLE pranks, and a
-  system shortcut panel.
-- **Write your own apps** in a few lines of Python with the `nova` scripting API: one
-  file, drop it on the device, it appears on the home screen.
-- Clock, notifications, screen dimming, auto-lock, and a system self-check.
-- Everything is also driveable from the **serial shell**, because underneath it's a
-  full operating system with a package manager, user accounts and OTA updates.
-
-### Known limits, stated plainly
-- **125 kHz LF RFID** (old building fobs, EM4100) needs an extra reader module: see
-  the optional parts. The PN532 physically cannot do 125 kHz.
-- **WiFi packet capture** to `.pcap` is not possible with the Pico 2 W's stock radio
-  firmware, which has no monitor mode. The file writer is built, but the capture itself
-  would need different radio firmware.
-- **Sub-GHz rolling codes**: see above. Not a limitation planned for removal.
-
----
-
-## 2. Three ways to build it
-
-Pick a tier. Every tier runs the same software; missing modules simply show as
-unavailable in the menu, so you can start small and add radios later.
-
-| Tier | What you get | Rough cost |
+| Build | What you get | Rough cost |
 |---|---|---|
-| **Essentials** | The device, its screen and controls, IR send/receive | **$20 to $30** |
-| **Recommended** | Adds sub-GHz, NFC and LoRa mesh: the full multi-tool | **$35 to $55** |
-| **Everything** | Adds GPS, SD, sensors, battery, iButton, haptics | **$50 to $75** |
+| **Essentials** | The screen, the knob, Wi-Fi, Bluetooth and all the tools | **$20 to $30** |
+| **Recommended** | Adds the sub-GHz radio, LoRa and NFC | **$35 to $55** |
+| **Everything** | Adds GPS, sensors, a card slot, a battery and more | **$50 to $75** |
 
-The **Recommended** tier is the one to build. It's what the project is designed
-around and it lands close to a **$60 target per unit** if you source the commodity
-modules from AliExpress or eBay.
+These prices are a guide, gathered in July 2026, in US dollars, before shipping and tax. The small modules are
+sold by hundreds of shops and prices vary a lot. AliExpress or eBay is often a third of the price of a hobby
+shop, with a wait of 2 to 4 weeks.
 
----
+Not sure yet? The [simulator](https://phylaxlabs.app/d1-sim) is free.
 
-## 3. Parts
+## Essentials
 
-### Essentials: you need all of these
+You need all of these.
 
-| Part | What for | Price | Where |
+| Part | What it is for | Price | Where |
 |---|---|---|---|
-| **Raspberry Pi Pico 2 W** | The microcontroller. RP2350, 520 KB RAM, WiFi + Bluetooth. | $6 - $7 | [Official](https://www.raspberrypi.com/news/raspberry-pi-pico-2-w-on-sale-now/) · [PiShop](https://www.pishop.us/product/raspberry-pi-pico-2-w/) · [Pimoroni](https://shop.pimoroni.com/en-us/products/raspberry-pi-pico-2-w) · [Seeed](https://www.seeedstudio.com/Raspberry-Pi-Pico-2-W-p-6244.html) |
-| **2.42" OLED display**, 128×64, SSD1309, **I2C** | The screen. Bigger and much more readable than the common 0.96". | $8 to $12 | Search `2.42 inch OLED SSD1309 I2C` |
-| **EC11 rotary encoder** with push switch | Primary control: scroll and click. | $1 - $2 | Search `EC11 rotary encoder module` |
-| **2 × tactile push buttons** | Back and Home. | <$1 | Any electronics kit |
-| **IR receiver** (VS1838B / TSOP38238) | Learning remotes. | <$1 | Search `VS1838B IR receiver` |
-| **IR LED emitter** (940 nm) | Sending. A 3-pin module is easiest. | <$1 | Search `940nm IR LED module` |
-| Breadboard + jumper wires | Wiring it up. | $3 to $8 | Any starter kit |
-| Total | Starter | **≈ $20 to $30** | |
+| **Raspberry Pi Pico 2 W** | The computer in the middle, with Wi-Fi and Bluetooth | $6 to $7 | [Raspberry Pi](https://www.raspberrypi.com/news/raspberry-pi-pico-2-w-on-sale-now/) · [PiShop](https://www.pishop.us/product/raspberry-pi-pico-2-w/) · [Pimoroni](https://shop.pimoroni.com/en-us/products/raspberry-pi-pico-2-w) · [Seeed](https://www.seeedstudio.com/Raspberry-Pi-Pico-2-W-p-6244.html) |
+| **2.42 inch OLED**, 128 x 64, SSD1309, **I2C** | The [screen](phylaxd1-mod-screen.md) | $8 to $12 | Search `2.42 inch OLED SSD1309 I2C` |
+| **EC11 rotary encoder** with a push switch | The [knob](phylaxd1-mod-knob.md) | $1 to $2 | Search `EC11 rotary encoder module` |
+| **2 push buttons** | Back and Home | under $1 | Any electronics kit |
+| **Breadboard and jumper wires** | Joining it all up | $3 to $8 | Any starter kit |
 
-### Recommended: the full multi-tool
+Buy the Pico with its header pins already soldered (often called "WH" or "with headers") if you don't want to
+solder.
 
-Everything above, plus:
+## Recommended
 
-| Part | What for | Price | Where |
+The radios. Add them one at a time, in any order.
+
+| Part | What it is for | Price | Where |
 |---|---|---|---|
-| **CC1101 module**, 433 MHz *(or 868/915 for your region)* | Sub-GHz capture and replay. | $2 to $5 | Search `CC1101 433MHz module` |
-| **SX1276 LoRa module**, 433 or 868/915 MHz | LoRa mesh messaging. | $5 to $7 | Search `SX1276 LoRa module RA-02` |
-| **PN532 NFC module** | NFC/RFID reading. Set its DIP switches to **I2C**. | $3 to $6 | Search `PN532 NFC module V3` |
-| **2 × antennas** (SMA or spring, matched to your frequencies) | **Required**: transmitting without an antenna can damage the radio. | $2 to $5 | Search `433MHz SMA antenna` |
-| Total | Recommended | **≈ +$12 to $23** | |
+| **CC1101 module** for your band | [Recording and replaying remotes](phylaxd1-mod-subghz.md) | $2 to $5 | Search `CC1101 433MHz module` |
+| **SX1276 LoRa module** for your band | [Long-range messages](phylaxd1-mod-lora.md). You need two devices. | $5 to $7 | Search `SX1276 LoRa module 915MHz` |
+| **PN532 NFC module** | [Reading tap cards](phylaxd1-mod-nfc.md) | $3 to $6 | Search `PN532 NFC module V3` |
+| **2 antennas**, matched to your bands | One for each radio. **Not optional.** | $2 to $5 | Search `433MHz SMA antenna` |
 
-> ⚠️ **Pick your frequencies by region.** 433 MHz is common in Europe and most of
-> Asia; **915 MHz** is the license-free band in North America. Buy the CC1101, the
-> SX1276 and the antennas for the same band, and check what's legal to transmit on
-> where you live.
+> **Buy the antennas with the radios.** Sending without an antenna can damage the radio.
 
-### Everything: the rest of the sensors
+### Which band to buy
 
-| Part | What for | Price | Where |
+A radio module and its antenna are made for one band. Buy both for the same one.
+
+- **433 MHz** is common in Europe and most of Asia. Many cheap remotes and sensors use it.
+- **868 MHz** is used in Europe.
+- **915 MHz** is the license-free band in North America. In the US, choose it for LoRa messages, because
+  433 MHz is mostly limited to short control signals there.
+
+The popular LoRa module **Ra-02 only covers 410 to 525 MHz**. It is right for 433 MHz and does not work on
+868 or 915 MHz.
+
+## Everything else
+
+Pick what you like.
+
+| Part | What it is for | Price | Where |
 |---|---|---|---|
-| **NEO-M8N GPS module** *(NEO-6M is a cheaper alternative)* | Position and satellites. | $8 to $10 | Search `NEO-M8N GPS module` |
-| **microSD card module** (SPI) + a card | Storing captures and apps. | $1 to $3 | Search `microSD card module SPI` |
-| **DHT22** *(or the cheaper DHT11)* | Temperature and humidity. | $2 to $3 | Search `DHT22 module` |
-| **LiPo battery**, 2000 mAh | Making it portable. | $6 to $8 | [Adafruit](https://www.adafruit.com/product/377) · search `2000mAh LiPo 3.7V` |
-| **TP4056 charger module** (USB-C version) | Charging the battery safely. | $1 to $2 | Search `TP4056 USB-C charging module` |
-| **2 × 100 kΩ resistors** | Voltage divider for battery sensing. **Never** wire a battery straight to a GPIO. | <$1 | Any resistor kit |
-| **Vibration motor** + a small transistor | Haptic feedback. | $1 to $2 | Search `coin vibration motor 3V` |
-| **Active buzzer**, 3 V | Beeps and the timer alarm. | <$1 | Search `3V active buzzer` |
-| **iButton / 1-Wire reader probe** + 4.7 kΩ resistor | Reading DS1990 contact keys. | $2 to $4 | Search `DS1990 iButton probe` |
-| Total | Maximum | **≈ +$25 to $45** | |
+| **NEO-M8N GPS module**, or the cheaper NEO-6M | [Position and time](phylaxd1-mod-gps.md) | $8 to $10 | Search `NEO-M8N GPS module` |
+| **microSD module** (SPI) and a card of up to 32 GB | [Opening files from a card](phylaxd1-mod-sd.md) | $1 to $3 | Search `microSD card module SPI` |
+| **DHT11** | [Temperature and humidity](phylaxd1-mod-dht11.md) | up to $3 | Search `DHT11 module` |
+| **LiPo battery**, 3.7 V, 2000 mAh | [Running without a cable](phylaxd1-mod-battery.md) | $6 to $8 | [Adafruit](https://www.adafruit.com/product/377) · search `2000mAh LiPo 3.7V` |
+| **TP4056 charger** with USB-C and protection | Charging the battery safely | $1 to $2 | Search `TP4056 USB-C charging module` |
+| **2 resistors, 100k** | Showing how full the battery is | under $1 | Any resistor kit |
+| **Buzzer**, 3 V | [Beeps](phylaxd1-mod-buzzer.md) | under $1 | Search `3V buzzer` |
+| **Vibration motor** and a small transistor | [A buzz you can feel](phylaxd1-mod-buzzer.md) | $1 to $2 | Search `coin vibration motor 3V` |
+| **iButton probe** and a 4.7k resistor | [Reading contact keys](phylaxd1-mod-ibutton.md) | $2 to $4 | Search `DS1990 iButton probe` |
+| **IR receiver**, VS1838B | [Sees a TV remote](phylaxd1-mod-ir.md), nothing more yet | under $1 | Search `VS1838B IR receiver` |
 
-### Optional extras
+## Leave these out for now
 
-| Part | What for | Price | Where |
-|---|---|---|---|
-| **PCF8574 I2C expander** *(or a 74HC165 shift register)* | **Recommended on Pico boards.** The default map already uses all 26 available pins; this frees about seven of them for the buttons, so you have room to grow. | $1 to $2 | Search `PCF8574 I2C expander module` |
-| **125 kHz LF RFID** | The one band the PN532 can't do (old building/apartment fobs, EM4100). Two ways to add it: see the note below. | $3 to $6 | see below |
-| **DS3231 RTC module** | Keeps the clock accurate with no WiFi. | $2 to $4 | Search `DS3231 RTC module` |
-| **3D-printed or laser-cut case** | Making it pocketable. | varies | Your own design for now |
+Older parts lists mention them, but version 1.9.0 has no use for them:
 
-**125 kHz LF RFID: read vs. emulate.** There's no cheap module that *emulates* a
-125 kHz tag over the air, so there are two levels:
+- **An infrared LED.** The software cannot send yet.
+- **A DHT22.** The Climate app reads the DHT11 only and shows wrong numbers for a DHT22.
+- **A clock module (DS3231).** It shows up in a scan, but nothing reads the time from it. The Phylax D1 gets the time
+  from Wi-Fi or GPS.
+- **A pin expander** (PCF8574 or 74HC165), and a **125 kHz reader** (RDM6300). There is no software for them.
 
-- **Read only (available now):** an **RDM6300** module (~$3 to 6, UART, one data pin). It
-  reads EM4100 fobs and nothing else: no writing, no emulation. Plug-and-play if you
-  just want to identify a fob.
-- **Read + emulate (the standout, planned):** a small **125 kHz coil front-end**: an
-  antenna coil, a driver transistor, and an envelope detector (~$3 to 5 in passives):
-  driven by the RP2350's **PIO**. This is how a Flipper does it, and PIO is exactly the
-  right tool for the carrier timing. One antenna reads, clones, *and* emulates. It's a
-  bit of analog to get right, so it lands after the coil is tuned on real hardware; the
-  RDM6300 covers reading in the meantime.
+## Which board
 
-### Which board
+**Buy the Raspberry Pi Pico 2 W.** It is the board these guides are for.
 
-The software supports all three and detects which one it's on, so the build is the
-same either way. But there's a clear recommendation:
+- A plain **Pico 2** works too, without Wi-Fi and Bluetooth.
+- The older **Pico** and **Pico W** cannot run the Phylax D1.
+- The **Pimoroni Pico Plus 2 W** has the same pins and more memory, and the software knows its pin map. RPCortex v2 has no
+  download for it yet, so it is not a board to buy for this today.
+- The **ESP32-S3** only runs the [older MicroPython build](phylaxd1-v1.md).
 
-| Board | Role | Price |
-|---|---|---|
-| **Raspberry Pi Pico 2 W** | **The reference board: build this.** RP2350, so it has the full PIO block (the hardware that drives IR / sub-GHz / LF timing), plus WiFi + Bluetooth, in 520 KB of RAM. At $7 it leaves almost the whole budget for radios. | **$7**: [official](https://www.raspberrypi.com/news/raspberry-pi-pico-2-w-on-sale-now/) · [PiShop](https://www.pishop.us/product/raspberry-pi-pico-2-w/) |
-| **Pimoroni Pico Plus 2 W** | **The "Rev 2" board.** Same RP2350 family and identical header, so the code drops straight in, but 8 MB PSRAM, 16 MB flash, USB-C and extra GPIO. Headroom for big capture buffers and every module at once without an expander. | **≈$25**: [Pimoroni](https://shop.pimoroni.com/en-us/products/pimoroni-pico-plus-2-w) · [Adafruit](https://www.adafruit.com/product/6243) |
-| **ESP32-S3 devkit (N16R8)** | Legacy: what the project was first built on. Still runs, but no PIO, so it's not the direction. | $8 to $15 |
+## Before you order
 
-**Pico 2 W vs. Pico Plus 2 W:** they share the same RP2350 core, the *same* PIO, and
-the *same* CYW43439 radio, so PIO, speed and WiFi capability (including whatever the
-radio can and can't capture) are identical. The Plus only adds memory, flash and pins.
-The Pico 2 W's one tight spot is GPIO count, and a **$1 to 2 I²C expander** solves that far
-more cheaply than the ~$18 board difference. So the Pico 2 W is the build; the Plus is
-the premium **Rev 2** for anyone who wants the extra headroom, and its extra RAM is the
-natural home if WiFi packet capture ever needs big buffers.
+- **Almost every part runs on 3.3 V.** Putting 5 V on a 3.3 V part can break it. The microSD module is the usual
+  exception, because many of them want 5 V.
+- **The PN532 has two tiny switches** that must be set to I2C. A module without them may not do I2C at all.
+- **The OLED must be the I2C kind**, with four pins. The same screen is also sold with seven pins, for SPI, and
+  that one does not work here.
+- **Check your local radio rules** before you buy a radio that sends.
 
----
-
-## 4. Software: all free
-
-| What | Cost | Where |
-|---|---|---|
-| **RPCortex OS**: the operating system | Free, source-available | [rpc.phylaxlabs.app](https://rpc.phylaxlabs.app): flash it from your browser |
-| **Phylax D1 package**: the multi-tool itself | Free | `pkg install phylaxd1` on the device |
-| Apps, and the app store | Free | Built in |
-| **Browser simulator** | Free | [Open it](https://phylaxlabs.app/d1-sim) |
-
-Once RPCortex is on the board, the install is a couple of commands: see
-[Phylax D1 on RPCortex v2](phylaxd1-v2.md). The full walkthrough for the MicroPython build is
-[SETUP.md](https://github.com/dash1101/RPCortex-repo/blob/main/repo/packages/phylaxd1/SETUP.md).
-
----
-
-## 5. Before you order
-
-- **Everything runs at 3.3 V**: display, CC1101, SX1276, PN532, DHT, GPS. The only
-  common exception is the microSD module, which usually wants 5 V because it regulates
-  onboard. Check each module's silkscreen; 5 V into a 3.3 V part kills it.
-- **Buy the antennas with the radios.** Transmitting on a bare module can destroy it,
-  and it's the part people forget.
-- **The PN532 has DIP switches.** Set them to I2C mode or it won't answer.
-- **You don't need everything at once.** Wire the essentials, confirm the screen and
-  menu work, then add one radio at a time: the built-in System Check tells you what it
-  can see. The [wiring guide](phylaxd1-wiring.md)
-  has the pin table for each board, and `d1 pins` on the device shows the live map.
-- **Check your local radio rules.** Receiving is broadly fine; transmitting on
-  sub-GHz bands is regulated, and the legal band differs by country.
-
-Questions, or want to show off a build? [Get in touch](https://phylaxlabs.app/contact).
+Next: [wire it up](phylaxd1-build.md).
