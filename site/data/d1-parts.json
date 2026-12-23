@@ -66,14 +66,14 @@
       "tips": ["Look at your module first. One with a small voltage regulator on it wants 5 V.", "Use a card of up to 32 GB, formatted as FAT32. The device cannot read exFAT."]},
     "piezo": {"title": "Buzzer", "does": "Beeps when something happens.", "volts": "3.3 V, straight from its pin", "wires": ["buzzer"], "guide": "mod-buzzer", "buy": ["Buzzer"],
       "tips": ["Take a small 3 V one.", "A passive buzzer plays two notes. An active one can only beep."]},
-    "motor": {"title": "Vibration motor", "does": "A buzz that you can feel in your pocket.", "volts": "3.3 V, switched by a transistor", "wires": ["vibe"], "guide": "mod-buzzer", "buy": ["Vibration motor", {"name": "1k resistor and 1N4148 diode", "what": "A 1k resistor and a 1N4148 diode", "find": ""}],
+    "motor": {"title": "Vibration motor", "does": "A buzz that you can feel in your pocket.", "volts": "3.3 V, switched by a transistor", "wires": ["vibe"], "guide": "mod-buzzer", "buy": ["Vibration motor", "1k resistor and 1N4148 diode"],
       "tips": ["Never connect a motor straight to a GPIO pin. It can damage the Pico.", "Put the diode across the motor, with its stripe towards plus.", "A ready-made vibration module with three pins has the transistor on it already."]},
-    "led": {"title": "Alert light (LED)", "does": "Blinks when something happens.", "volts": "3.3 V, through a resistor", "wires": ["led"], "guide": "mod-buzzer", "buy": [{"name": "LED and 330 ohm resistor", "what": "An LED and a 330 ohm resistor", "find": ""}],
+    "led": {"title": "Alert light (LED)", "does": "Blinks when something happens.", "volts": "3.3 V, through a resistor", "wires": ["led"], "guide": "mod-buzzer", "buy": ["LED and 330 ohm resistor"],
       "tips": ["The longer leg goes towards the pin.", "The light on the Pico 2 W itself belongs to its Wi-Fi chip, so the Phylax D1 cannot use it."]},
     "ds1990": {"title": "iButton reader", "does": "Reads the number of a round metal contact key (DS1990).", "volts": "3.3 V, through a resistor", "wires": ["ibutton"], "guide": "mod-ibutton", "buy": ["iButton probe"],
       "tips": ["The 4.7k resistor is needed. The Pico's own is too weak for this.", "It shows the number. It cannot save it or copy it to another key."]},
     "divider": {"title": "Battery, with its level", "does": "Runs without a cable, and shows how full the battery is.", "volts": "The battery has up to 4.2 V, so it only meets a pin through the two resistors", "wires": ["battery", "charger"], "guide": "mod-battery",
-      "buy": ["LiPo battery", "TP4056 charger", "2 resistors, 100k", {"name": "Schottky diode", "what": "A Schottky diode, for the wire to VSYS", "find": "1N5817 Schottky diode"}],
+      "buy": ["LiPo battery", "TP4056 charger", "2 resistors, 100k", "Schottky diode"],
       "tips": ["Never connect a battery straight to a GPIO pin or to 3V3.", "Check plus and minus with a meter before you connect the battery. A LiPo battery can catch fire if it is shorted or charged wrongly.", "Charge it through the USB port of the charger. The USB port of the Pico does not charge it."]}
   },
   "left_out": {

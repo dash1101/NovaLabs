@@ -111,6 +111,10 @@ that light (`data-parts`), the label on them (`data-call`), the app on the scree
 stands in without 3D (`data-still`). The views (where the camera goes, how far the case opens, whether the device
 turns over) are `VIEWS` and `MODES` at the top of `js/d2-3d.js`.
 
+**Prices.** They are in the lists of `docs/d1/bom.md` and nowhere else. `{{total:Recommended}}` in a page or a guide is the sum of
+the lists down to that heading, `{{unpriced}}` names the parts without a price and `{{prices_when}}` is the month they are from
+(`fill_prices` in `site/d1_parts.py`).
+
 **The part picker.** `site/d1_parts.py` puts its data together from the pin tables, the price list, the guides and a copy of the
 package's own table of parts, and its first lines say what comes from where. After a new release of the Phylax D1 package, with
 RPCortex-v2 and RPCortex-repo beside this repository:

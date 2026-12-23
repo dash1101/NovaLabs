@@ -1,13 +1,16 @@
 # Parts and prices
 
-You can start with about $20 of parts and add the rest later. The software is the same either way. A
+You can start with the essentials and add the rest later. The software is the same either way. A
 part that is not there is simply marked as missing.
 
 | Build | What you get | Rough cost |
 |---|---|---|
-| **Essentials** | The screen, the knob, Wi-Fi, Bluetooth and all the tools | **$20 to $30** |
-| **Recommended** | Adds the sub-GHz radio, LoRa and NFC | **$35 to $55** |
-| **Everything** | Adds GPS, sensors, a card slot, a battery and more | **$50 to $75** |
+| **Essentials** | The screen, the knob, Wi-Fi, Bluetooth and all the tools | **{{total:Essentials}}** |
+| **Recommended** | Adds the sub-GHz radio, LoRa and NFC | **{{total:Recommended}}** |
+| **Everything** | Adds GPS, sensors, a card slot, a battery and more | **{{total:Everything else}}** |
+
+Each line includes the ones above it, and adds up the prices in the lists below. These parts have no price here and
+are not counted: {{unpriced}}.
 
 These prices are a guide, gathered in July 2026, in US dollars, before shipping and tax. The small modules are
 sold by hundreds of shops and prices vary a lot. AliExpress or eBay is often a third of the price of a hobby
@@ -68,8 +71,11 @@ Pick what you like.
 | **LiPo battery**, 3.7 V, 2000 mAh | [Running without a cable](mod-battery.md) | $6 to $8 | [Adafruit](https://www.adafruit.com/product/377) · search `2000mAh LiPo 3.7V` |
 | **TP4056 charger** with USB-C and protection | Charging the battery safely | $1 to $2 | Search `TP4056 USB-C charging module` |
 | **2 resistors, 100k** | Showing how full the battery is | under $1 | Any resistor kit |
+| **Schottky diode** | Between the charger and the Pico | no price | Search `1N5817 Schottky diode` |
 | **Buzzer**, 3 V | [Beeps](mod-buzzer.md) | under $1 | Search `3V buzzer` |
 | **Vibration motor** and a small transistor | [A buzz you can feel](mod-buzzer.md) | $1 to $2 | Search `coin vibration motor 3V` |
+| **1k resistor and 1N4148 diode** | They go with the vibration motor | no price | Any electronics kit |
+| **LED and 330 ohm resistor** | [An alert light](mod-buzzer.md#a-light) | no price | Any electronics kit |
 | **iButton probe** and a 4.7k resistor | [Reading contact keys](mod-ibutton.md) | $2 to $4 | Search `DS1990 iButton probe` |
 | **IR receiver**, VS1838B | [Sees a TV remote](mod-ir.md), nothing more yet | under $1 | Search `VS1838B IR receiver` |
 

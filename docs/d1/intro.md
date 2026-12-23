@@ -32,7 +32,7 @@ page here says which is which. [What works today](status.md) has the full list.
 
 ## What you need
 
-- **Money:** about $20 for the first parts, and up to about $75 with everything. See
+- **Money:** {{total:Essentials}} for the first parts, and {{total:Everything else}} with everything. See
   [Parts and prices](bom.md).
 - **Tools:** a breadboard and jumper wires. If your parts come with their pins attached, you can do it without
   a soldering iron.

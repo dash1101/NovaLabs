@@ -207,7 +207,7 @@
       "href": "docs/d1/fix.html"
     }
   ],
-  "built_on": "Built on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>phylaxd1</code> package · from about $20 in off-the-shelf modules, up to about $75 with everything.",
+  "built_on": "Built on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>phylaxd1</code> package · {{total:Essentials}} in off-the-shelf modules, {{total:Everything else}} with everything.",
   "runs_on": "Runs on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · packages: <a href=\"https://github.com/dash1101/RPCortex-repo\" target=\"_blank\" rel=\"noopener\">RPCortex-repo</a>",
   "resources_intro": "Everything you need to build one and use it, in the order you need it. <a href=\"docs/\">See all the guides</a>.",
   "legend": {

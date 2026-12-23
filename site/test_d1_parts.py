@@ -216,6 +216,23 @@ class Picker(unittest.TestCase):
         prices, _ = d1_parts.bom()
         self.assertEqual(got[:3], [sum(prices[n]["low"] for n in got[3]), sum(prices[n]["high"] for n in got[3]), 0])
 
+    def test_totals(self):
+        """The price list's totals are the sums of its rows, counted here straight from the page people see."""
+        import re
+        with open(os.path.join(d1_parts.ROOT, "docs", "d1", "bom.html"), encoding="utf-8") as f:
+            text = f.read()
+        tables = [re.findall(r"<tr><td>(.*?)</td></tr>", t, re.S) for t in re.findall(r"<tbody>(.*?)</tbody>", text, re.S)]
+        rows = [[[re.sub(r"<[^>]+>", "", c) for c in r.split("</td><td>")] for r in t] for t in tables]
+        low = high = 0
+        for shown, table in zip(rows[0], rows[1:4], strict=True):
+            for r in table:
+                n = [int(x) for x in re.findall(r"\$(\d+)", r[2])]
+                if not n:
+                    self.assertEqual(r[2], "no price")
+                    continue
+                low, high = low + (n[0] if len(n) == 2 else 0), high + n[-1]
+            self.assertEqual(shown[2], "$%d to $%d" % (low, high), shown[0])
+
     def test_words(self):
         with open(d1_parts.WORDS, encoding="utf-8") as f:
             words = f.read()

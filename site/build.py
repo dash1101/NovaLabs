@@ -360,7 +360,7 @@ class Site:
             body = body.replace("{{d1_parts_version}}", data["version"]).replace("{{d1_parts_when}}", data["when"])
             body = body.replace("{{d1_parts_data}}", d1_parts.page_json(data))
         body = re.sub(r"\{\{d1\.(\w+)\}\}", lambda m: self.d1[m.group(1)], body)
-        return body
+        return d1_parts.fill_prices(body)
 
 
 # ---- the guides ---------------------------------------------------------------
@@ -388,7 +388,7 @@ def home_sections():
             applies = g.pop("applies", "")
             for p in g["pages"]:
                 with open(os.path.join(src, sec["id"], p["id"] + ".md"), encoding="utf-8") as f:
-                    text = docs_parts.expand(docs_parts.pin_tables(f.read()), pages)
+                    text = docs_parts.expand(docs_parts.pin_tables(d1_parts.fill_prices(f.read())), pages)
                 p["html"], p["title"] = md.convert(text, shared_guides.link_map(sec["id"], sec["at"]))
                 p["applies"] = applies
     return cfg["sections"]

@@ -149,23 +149,45 @@ def guide(name):
 
 
 def bom():
-    """name -> {what, low, high, find}, and the month the prices are from."""
+    """name -> {what, price, low, high, find, list}, and the month the prices are from. low is None without a price."""
     text = guide("bom")
     when = re.search(r"gathered in (\w+ \d{4})", text)
     if not when:
         stop("bom.md does not say when its prices were gathered")
     out = {}
-    for what, price, where in re.findall(r"^\| ([^|]*\*\*[^|]*) \| [^|]* \| ([^|]*\$[^|]*|under[^|]*) \| ([^|]*) \|$", text, re.M):
-        name = re.search(r"\*\*(.+?)\*\*", what).group(1)
-        n = [int(x) for x in re.findall(r"\$(\d+)", price)]
-        if price.strip().startswith(("under", "up to")) and len(n) == 1:
-            n = [0] + n
-        if len(n) != 2:
-            stop("cannot read the price of %s in bom.md: %s" % (name, price))
-        find = re.search(r"[Ss]earch `([^`]+)`", where)
-        out[name] = {"what": re.sub(r"[*]", "", re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", what)).strip(), "price": price.strip(),
-                     "low": n[0], "high": n[1], "find": find.group(1) if find else name if "](http" in where else ""}
+    for part in re.split(r"(?m)^## ", text)[1:]:
+        for what, _, price, where in re.findall(r"^\| ([^|]*\*\*[^|]*) \| ([^|]*) \| ([^|]*) \| ([^|]*) \|$", part, re.M):
+            name = re.search(r"\*\*(.+?)\*\*", what).group(1)
+            m = re.match(r"(?:\$(\d+) to|under|up to) \$(\d+)$", price)
+            if not m and price != "no price":
+                stop("cannot read the price of %s in bom.md: %s" % (name, price))
+            find = re.search(r"[Ss]earch `([^`]+)`", where)
+            out[name] = {"what": re.sub(r"[*]", "", re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", what)).strip(), "price": price if m else "",
+                         "low": int(m.group(1) or 0) if m else None, "high": int(m.group(2)) if m else None,
+                         "find": find.group(1) if find else name if "](http" in where else "", "list": part.split("\n")[0]}
     return out, when.group(1)
+
+
+def fill_prices(text):
+    """The sums of the price list, wherever a page or a guide asks for one:
+
+        {{total:Recommended}}   everything in the lists of bom.md down to that heading, "$30 to $53"
+        {{unpriced}}            the parts of the list that have no price
+        {{prices_when}}         the month the prices are from
+    """
+    if "{{total:" not in text and "{{unpriced}}" not in text and "{{prices_when}}" not in text:
+        return text
+    rows, when = bom()
+    lists = list(dict.fromkeys(r["list"] for r in rows.values()))
+
+    def total(m):
+        if m.group(1) not in lists:
+            stop("bom.md has no list called %s" % m.group(1))
+        have = [r for r in rows.values() if lists.index(r["list"]) <= lists.index(m.group(1)) and r["price"]]
+        return "$%d to $%d" % (sum(r["low"] for r in have), sum(r["high"] for r in have))
+    text = re.sub(r"\{\{total:([^{}]+)\}\}", total, text)
+    none = ["the " + n for n, r in rows.items() if not r["price"]]
+    return text.replace("{{unpriced}}", ", ".join(none)).replace("{{prices_when}}", when)
 
 
 def status_of(name):
