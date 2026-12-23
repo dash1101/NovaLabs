@@ -108,15 +108,20 @@ function remember() {
 // --- the case, turned with the picture -----------------------------------------------------------
 // Upright the whole device stands on its right end: a quarter turn clockwise.
 const ARMS = ['Up', 'Right', 'Down', 'Left'];               // as they point, clockwise, from the top
-function face(up, move) {
-  const was = device.getBoundingClientRect();
-  upright = up;
+// A phone held upright has the device's own shape, so there the case always stands. With the picture held sideways it is the
+// phone that gets turned: the whole face, a quarter turn clockwise, as it lies in two hands once the phone is on its side.
+const phone = matchMedia('(max-width: 700px) and (orientation: portrait), (max-height: 480px) and (orientation: landscape) and (pointer: coarse)');
+const tall = matchMedia('(max-width: 700px) and (orientation: portrait)');
+function face(held, move) {
+  const was = device.getBoundingClientRect(), stood = device.classList.contains('up'), up = held || (tall.matches && !AS);
+  upright = held;
+  stage.classList.toggle('side', up && !held);
   stage.classList.toggle('up', up);
   device.classList.toggle('up', up);
   words();
-  [UP, RIGHT, DOWN, LEFT].forEach((k, i) => dpad.querySelector(`[data-key="${k}"]`).setAttribute('aria-label', ARMS[(i + (up ? 1 : 0)) % 4]));
+  [UP, RIGHT, DOWN, LEFT].forEach((k, i) => dpad.querySelector(`[data-key="${k}"]`).setAttribute('aria-label', ARMS[(i + (held ? 1 : 0)) % 4]));
   if (scale === 1) view(1, life);
-  if (!move || calm.matches || !device.animate) return;
+  if (!move || stood === up || calm.matches || !device.animate) return;
   // From where it lay to where it stands, in one move, on the compositor alone.
   const now = device.getBoundingClientRect();
   const dx = was.left + was.width / 2 - now.left - now.width / 2, dy = was.top + was.height / 2 - now.top - now.height / 2;
@@ -125,14 +130,20 @@ function face(up, move) {
   device.animate([{ transform: `translate(${dx}px, ${dy}px) rotate(${from}deg) scale(${s})` }, { transform: `rotate(${at}deg)` }],
     { duration: 460, easing: 'cubic-bezier(.3, .1, .2, 1)' });
 }
-// On a phone the device lying down would be a stamp: there its keys are made large instead, on a drawn body.
-const phone = matchMedia('(max-width: 700px)');
 function words() {
-  $('flipword').textContent = upright ? (phone.matches ? 'Large keys' : 'Hold it sideways') : phone.matches ? 'Show the real shape' : 'Hold it upright';
-  $('words').textContent = !upright && phone.matches ? 'Large keys: the body is simplified, and the screen lies as it does with the device held sideways.' : '';
+  $('flipword').textContent = upright ? 'Hold it sideways' : 'Hold it upright';
+  $('words').textContent = stage.classList.contains('side') ? 'Turn your phone on its side, top to the left.' : '';
 }
-phone.addEventListener('change', words);
-function flip() { stopShow(); sim.sim_setting_put(SET_UPRIGHT, upright ? 0 : 1); remember(); }
+// Turning the phone itself turns the picture with it, as a phone does. What was chosen by hand comes back with the phone.
+let before = null;
+tall.addEventListener('change', () => {
+  if (!sim || AS) return;
+  if (phone.matches && !tall.matches && upright) { before = 1; sim.sim_setting_put(SET_UPRIGHT, 0); }
+  else if (tall.matches && before) { before = null; sim.sim_setting_put(SET_UPRIGHT, 1); }
+  face(upright, false);
+  if (scrollY > 0 || !tall.matches) setTimeout(() => device.scrollIntoView({ block: 'center' }), 250);
+});
+function flip() { stopShow(); before = null; sim.sim_setting_put(SET_UPRIGHT, upright ? 0 : 1); remember(); }
 
 // --- the picture ------------------------------------------------------------------------------
 let life = false;
@@ -415,7 +426,7 @@ $('flip').addEventListener('click', (e) => {
   if (e.detail) e.currentTarget.blur();
   if (!sim) return;
   flip();
-  if (phone.matches) requestAnimationFrame(() => requestAnimationFrame(() => stage.scrollIntoView({ block: 'start' })));      // the other shape, from its top
+  if (tall.matches && !AS) setTimeout(() => (stage.classList.contains('side') ? device : stage).scrollIntoView({ block: stage.classList.contains('side') ? 'center' : 'start', behavior: calm.matches ? 'auto' : 'smooth' }), 120);
 });
 $('v3').addEventListener('click', () => view(3));
 $('v1').addEventListener('click', () => view(1));
@@ -438,10 +449,10 @@ try {
   document.body.classList.add(canRun ? 'real' : 'samples');
   const v = AS ? {} : recall();
   sim.sim_setting_put(SET_THEME, v.theme ?? 2)                        // red until one is chosen: THEME_FIRST;
-  sim.sim_setting_put(SET_UPRIGHT, (v.upright ?? (!AS && phone.matches)) ? 1 : 0);        // a phone starts with the device's own shape
+  sim.sim_setting_put(SET_UPRIGHT, (v.upright ?? (!AS && tall.matches)) ? 1 : 0);        // a phone starts with the device's own shape
   sim.sim_start(3, calm.matches ? 0 : 1, AS ? 0 : 1);
   kept = sim.sim_kept();
-  if (sim.sim_upright()) face(true, false); else words();
+  face(!!sim.sim_upright(), false);
   $('stamp').textContent = text(sim.sim_stamp());
   device.dataset.ready = '1';
   device.classList.add('ask');
