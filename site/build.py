@@ -13,7 +13,7 @@ SOURCES
   site/data/donate.json the ways to give on the donate page; a card's button appears once it has a url
   site/data/d1.json     the Phylax D1 progress list and resource links
   site/data/docs.json   the guides: which group each page is in, their order, names and descriptions
-  docs/*.md             the guides, rendered to docs/*.html, and docs/search.json for the search box
+  docs/<section>/*.md   the guides, rendered beside themselves, and docs/search.json for the search box
   ds/                   the shared design system (a copy; see ds/README.md)
 
 The generated .html files are committed beside the sources, because GitHub Pages
@@ -313,40 +313,52 @@ class Site:
 
     # ---- the guides ---------------------------------------------------------
     def guides(self):
-        """The groups of docs.json, checked against the files in docs/, with every page converted."""
+        """The sections of docs.json, checked against the files in docs/<section>/, with every page converted."""
         cfg = load("docs.json")
         src = os.path.join(ROOT, "docs")
-        have = {f[:-3] for f in os.listdir(src) if f.endswith(".md")}
-        named = [p["id"] for g in cfg["groups"] for p in g["pages"]]
+        have = {"%s/%s" % (d, f[:-3]) for d in os.listdir(src) if os.path.isdir(os.path.join(src, d))
+                for f in os.listdir(os.path.join(src, d)) if f.endswith(".md")}
+        have |= {f for f in os.listdir(src) if f.endswith(".md")}      # a guide outside a section
+        named = ["%s/%s" % (sec["id"], p["id"]) for sec in cfg["sections"] for g in sec["groups"] for p in g["pages"]]
         if set(named) != have or len(named) != len(set(named)):
-            raise SystemExit("site/data/docs.json and docs/*.md do not match: %s"
+            raise SystemExit("site/data/docs.json and docs/*/*.md do not match: %s"
                              % ", ".join(sorted(set(named) ^ have) or ["a page is listed twice"]))
-        by_id = {g["id"]: g for g in cfg["groups"]}
+        for sec in cfg["sections"]:
+            by_id = {g["id"]: g for g in sec["groups"]}
 
-        def pages(gid):
-            return ('<ul class="g-list">%s</ul>'
-                    % "".join('<li><a href="%s.html">%s</a><span>%s</span></li>' % (p["id"], p["nav"], p["desc"]) for p in by_id[gid]["pages"]))
-        for g in cfg["groups"]:
-            for p in g["pages"]:
-                with open(os.path.join(src, p["id"] + ".md"), encoding="utf-8") as f:
-                    text = docs_parts.expand(docs_parts.pin_tables(f.read()), pages)
-                p["html"], p["title"] = md.convert(text, link_map)
-                p["group"] = g
+            def pages(gid):
+                return self.guide_list(by_id[gid]["pages"])
+            for g in sec["groups"]:
+                for p in g["pages"]:
+                    with open(os.path.join(src, sec["id"], p["id"] + ".md"), encoding="utf-8") as f:
+                        text = docs_parts.expand(docs_parts.pin_tables(f.read()), pages)
+                    p["html"], p["title"] = md.convert(text, link_map)
+                    p["group"] = g
         return cfg
 
-    def guide_menu(self, cfg, active):
-        out = '<a class="g-home" href="./"%s>All guides</a>' % (' aria-current="page"' if active == "index" else "")
-        for g in cfg["groups"]:
+    def guide_list(self, pages):
+        return ('<ul class="g-list">%s</ul>'
+                % "".join('<li><a href="%s.html">%s</a><span>%s</span></li>' % (p["id"], p["nav"], p["desc"]) for p in pages))
+
+    def guide_side(self, up, inner):
+        # open in the page, so the menu is there without script; the line after it folds it on a phone
+        return ('<div class="g-side">%s<details class="g-menu" open><summary>Menu</summary><nav aria-label="Guides">%s</nav></details>'
+                '<script>if(matchMedia("(max-width:900px)").matches)document.currentScript.previousElementSibling.open=false</script></div>'
+                % (GUIDE_SEARCH % up, inner))
+
+    def guide_menu(self, cfg, sec, active):
+        """The side menu of one section: a switch between the sections, then this one's guides."""
+        out = '<div class="g-switch">%s</div>' % "".join(
+            '<a href="../%s/"%s>%s</a>' % (o["id"], ' aria-current="true"' if o is sec else "", o["title"]) for o in cfg["sections"])
+        out += '<a class="g-home" href="./"%s>All %s guides</a>' % (' aria-current="page"' if active == "index" else "", sec["title"])
+        for g in sec["groups"]:
             out += '<h2>%s</h2><ul>' % g["title"]
             for p in g["pages"]:
                 out += '<li><a href="%s.html"%s>%s</a></li>' % (p["id"], ' aria-current="page"' if p["id"] == active else "", p["nav"])
             out += "</ul>"
-        # open in the page, so the menu is there without script; the line after it folds it on a phone
-        return ('<div class="g-side">%s<details class="g-menu" open><summary>Menu</summary><nav aria-label="Guides">%s</nav></details>'
-                '<script>if(matchMedia("(max-width:900px)").matches)document.currentScript.previousElementSibling.open=false</script></div>'
-                % (GUIDE_SEARCH, out))
+        return self.guide_side("../", out)
 
-    def guide_page(self, cfg, order, i):
+    def guide_page(self, cfg, sec, order, i):
         p = order[i]
         g = p["group"]
         heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', p["html"], re.S)
@@ -361,23 +373,39 @@ class Site:
                 around += ('<a class="g-%s" href="%s.html" rel="%s"><small>%s</small>%s</a>'
                            % (cls, order[j]["id"], cls, word, order[j]["nav"]))
         applies = '<p class="g-applies">%s</p>' % g["applies"] if g.get("applies") else ""
-        return ('<main id="main"><div class="wrap guide%s">%s<article class="g-body prose"><p class="g-crumb"><a href="./">Guides</a> <span aria-hidden="true">/</span> %s</p>'
+        slash = ' <span aria-hidden="true">/</span> '
+        return ('<main id="main"><div class="wrap guide%s">%s<article class="g-body prose"><p class="g-crumb"><a href="../">Guides</a>%s<a href="./">%s</a>%s%s</p>'
                 '%s</h1>%s%s%s<nav class="g-around" aria-label="Previous and next guide">%s</nav></article></div></main>'
-                % (" has-toc" if toc else "", self.guide_menu(cfg, p["id"]), g["title"], head, toc, rest, applies, around))
+                % (" has-toc" if toc else "", self.guide_menu(cfg, sec, p["id"]), slash, sec["title"], slash, g["title"], head, toc, rest, applies, around))
+
+    def guides_section(self, cfg, sec):
+        """docs/<section>/: the first steps, then every guide of the section."""
+        steps = "".join('<li><a href="%s.html"><strong>%s</strong><span>%s</span></a></li>' % (s["id"], s["title"], s["text"]) for s in sec.get("path", []))
+        if steps:
+            steps = '<h2 class="vh">Build one, step by step</h2><ol class="g-path">%s</ol>' % steps
+        groups = "".join('<section><h2 id="%s">%s</h2><p>%s</p>%s</section>' % (g["id"], g["title"], g["text"], self.guide_list(g["pages"])) for g in sec["groups"])
+        return ('<main id="main"><div class="wrap guide">%s<div class="g-body g-front"><p class="g-crumb"><a href="../">Guides</a> <span aria-hidden="true">/</span> %s</p>'
+                '<h1>%s</h1><p class="lede">%s</p>%s%s<div class="g-groups">%s</div></div></div></main>'
+                % (self.guide_menu(cfg, sec, "index"), sec["title"], sec["heading"], sec["lede"], docs_parts.fcc() if sec.get("fcc") else "", steps, groups))
 
     def guides_home(self, cfg):
-        steps = "".join('<li><a href="%s.html"><strong>%s</strong><span>%s</span></a></li>' % (s["id"], s["title"], s["text"]) for s in cfg["path"])
-        groups = ""
-        for g in cfg["groups"]:
-            items = "".join('<li><a href="%s.html">%s</a><span>%s</span></li>' % (p["id"], p["nav"], p["desc"]) for p in g["pages"])
-            note = docs_parts.fcc() if g.get("fcc") else ""
-            groups += '<section><h2 id="%s">%s</h2><p>%s</p><ul class="g-list">%s</ul>%s</section>' % (g["id"], g["title"], g["text"], items, note)
+        """docs/: one card for each section, with its most useful guides, and the way to everything else."""
+        cards = menu = ""
+        for sec in cfg["sections"]:
+            top = sec.get("path") or [{"id": p["id"], "title": p["nav"]} for g in sec["groups"] for p in g["pages"]]
+            cards += ('<section class="g-card"><h2><a href="%s/">%s</a></h2><p>%s</p><ul>%s</ul><a class="g-all" href="%s/">All %d guides</a>%s</section>'
+                      % (sec["id"], sec["title"], sec["card"], "".join('<li><a href="%s/%s.html">%s</a></li>' % (sec["id"], t["id"], t["title"]) for t in top),
+                         sec["id"], sum(len(g["pages"]) for g in sec["groups"]), docs_parts.fcc() if sec.get("fcc") else ""))
+            menu += '<li><a href="%s/">%s</a></li>' % (sec["id"], sec["title"])
+        more = "".join('<li><a href="%s">%s</a><span>%s</span></li>' % (m["href"], m["title"], m["text"]) for m in cfg["more"])
+        side = ('<a class="g-home" href="./" aria-current="page">All guides</a><h2>Devices</h2><ul>%s</ul><h2>More</h2><ul>%s</ul>'
+                % (menu, "".join('<li><a href="%s">%s</a></li>' % (m["href"], m["title"]) for m in cfg["more"])))
         return ('<main id="main"><div class="wrap guide">%s<div class="g-body g-front"><h1>%s</h1><p class="lede">%s</p>'
-                '<h2 class="vh">Build one, step by step</h2><ol class="g-path">%s</ol><div class="g-groups">%s</div></div></div></main>'
-                % (self.guide_menu(cfg, "index"), cfg["heading"], cfg["lede"], steps, groups))
+                '<div class="g-cards">%s</div><section class="g-more"><h2>More</h2><ul class="g-list">%s</ul></section></div></div></main>'
+                % (self.guide_side("", side), cfg["heading"], cfg["lede"], cards, more))
 
 
-GUIDE_SEARCH = ('<div class="g-search" data-index="search.json" hidden><label class="vh" for="g-q">Search the guides</label>'
+GUIDE_SEARCH = ('<div class="g-search" data-index="%ssearch.json" hidden><label class="vh" for="g-q">Search the guides</label>'
                 '<input id="g-q" type="search" placeholder="Search the guides" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="g-hits" aria-autocomplete="list">'
                 '<kbd aria-hidden="true">/</kbd><div id="g-hits" role="listbox" aria-label="Search results" hidden></div><p class="vh" role="status"></p></div>')
 
@@ -391,11 +419,11 @@ def plain(markup):
 def search_index(cfg):
     """docs/search.json: every guide, cut at its headings. The search box reads it in the page; nothing is sent anywhere."""
     out = []
-    for g in cfg["groups"]:
-        for p in g["pages"]:
-            parts = re.split(r'<h[23] id="([^"]+)">(.*?)</h[23]>', p["html"].partition("</h1>")[2], flags=re.S)
-            secs = [["", "", plain(parts[0])]] + [[parts[i], plain(parts[i + 1]), plain(parts[i + 2])] for i in range(1, len(parts), 3)]
-            out.append({"u": p["id"], "t": plain(p["title"]), "n": plain(p["nav"]), "g": g["title"], "d": plain(p["desc"]), "k": (p.get("words", "") + " " + g.get("words", "")).strip(), "s": secs})
+    for sec, g, p in ((sec, g, p) for sec in cfg["sections"] for g in sec["groups"] for p in g["pages"]):
+        parts = re.split(r'<h[23] id="([^"]+)">(.*?)</h[23]>', p["html"].partition("</h1>")[2], flags=re.S)
+        secs = [["", "", plain(parts[0])]] + [[parts[i], plain(parts[i + 1]), plain(parts[i + 2])] for i in range(1, len(parts), 3)]
+        out.append({"u": "%s/%s" % (sec["id"], p["id"]), "t": plain(p["title"]), "n": plain(p["nav"]), "g": "%s: %s" % (sec["title"], g["title"]),
+                    "d": plain(p["desc"]), "k": (p.get("words", "") + " " + g.get("words", "")).strip(), "s": secs})
     return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
 
@@ -415,8 +443,8 @@ def faq_jsonld(body, url):
 
 
 def link_map(url):
-    """other-guide.md, or other-guide.md#heading, as the address of the page made from it."""
-    return re.sub(r"^([\w-]+)\.md(?=#|$)", r"\1.html", url)
+    """other-guide.md, ../d1/other-guide.md or other-guide.md#heading, as the address of the page made from it."""
+    return re.sub(r"^((?:\.\./[\w-]+/)?[\w-]+)\.md(?=#|$)", r"\1.html", url)
 
 
 MOVED_PAGE = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>This page moved</title><meta name="robots" content="noindex">'
@@ -455,10 +483,14 @@ def build(out_dir, status=None):
 
     cfg = s.guides()
     write("docs/search.json", search_index(cfg))      # first: the pages name it with its hash
-    order = [p for g in cfg["groups"] for p in g["pages"]]
-    for i, p in enumerate(order):
-        meta = {"title": plain(p["title"]), "description": plain(p["desc"]), "nav": "docs", "path": "docs/%s.html" % p["id"], "scripts": "js/docs.js"}
-        write("docs/%s.html" % p["id"], s.page(meta, s.guide_page(cfg, order, i), "../"))
+    for sec in cfg["sections"]:
+        order = [p for g in sec["groups"] for p in g["pages"]]
+        for i, p in enumerate(order):
+            meta = {"title": "%s, %s" % (plain(p["title"]), sec["title"]) if sec["title"] not in plain(p["title"]) else plain(p["title"]),
+                    "description": plain(p["desc"]), "nav": "docs", "path": "docs/%s/%s.html" % (sec["id"], p["id"]), "scripts": "js/docs.js"}
+            write(meta["path"], s.page(meta, s.guide_page(cfg, sec, order, i), "../../"))
+        write("docs/%s/index.html" % sec["id"], s.page({"title": sec["heading"], "description": sec["description"], "nav": "docs", "path": "docs/%s/index.html" % sec["id"],
+                                                        "scripts": "js/docs.js"}, s.guides_section(cfg, sec), "../../"))
     write("docs/index.html", s.page({"title": cfg["title"], "description": cfg["description"], "nav": "docs", "path": "docs/index.html", "scripts": "js/docs.js"},
                                     s.guides_home(cfg), "../"))
     write_moved(s.site, out_dir)

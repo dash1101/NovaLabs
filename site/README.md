@@ -23,7 +23,7 @@ A build fails on a broken link, a missing anchor, or a `{{placeholder}}` left un
 | The ways to give on the donate page | `site/data/donate.json`: put the page's address in `url` and its button appears; without one the card says "Opening soon" |
 | A guide | `docs/<name>.md`, rendered to `docs/<name>.html` |
 | The order, the groups, the names and the descriptions of the guides, and the words people search for | `site/data/docs.json` |
-| Wires, the Pico 2 W picture, status lines in a guide | `site/docs_parts.py`. The GPIO numbers come from the generated table in `docs/phylaxd1-wiring.md` |
+| Wires, the Pico 2 W picture, status lines in a guide | `site/docs_parts.py`. The GPIO numbers come from the generated table in `docs/d1/wiring.md` |
 | The small screens in the guides | `python3 site/d1_screens.py` (a Python with playwright) takes them from the simulator into `img/d1/sim/` |
 | A Phylax D1 render | `img/d1/render/`: each render in AVIF, WebP and JPEG at a few widths, made from the case model's `preview/photo_*.png`. The numbered dots on the Phylax D1 page and the round crops on the Phylax D2 page are positions in the exploded render, as fractions of its width and height |
 | The brand mark, favicon and profile pictures | Brand v2. The wordmark is "Phylax" in the heading face, Bricolage Grotesque 700, outlined and slanted 13 degrees, a red spark at the P and three red bars under the whole word, light to deep: #fca5a5, #ef4444, #b91c1c. The nav carries the lockup, `img/brand/lockup-v2.svg`: the profile picture without its ground (the big P with its spark, "hylax" set smaller under the spark beside the P's stem, the bars under the whole word). The footer and the site-wide link-preview card (`site/og.html`, rendered to `img/og.png` at 1200 by 630) carry the wordmark, `img/brand/wordmark-v2.svg`. The icons are the lockup too: `logo.svg` on transparent, `favicon.svg` on a near-black charcoal tile, `img/brand/apple-touch-icon.png` (180 px, the profile picture itself). `site/brand_icons.py` (run with a Python that has playwright) makes the lockup and the three icons from `profile-v2.svg`. The v1 files (`wordmark.svg`, `profile.svg`, `profile-circle.svg` and their PNGs, the bold italic DejaVu Sans P) stay in `img/brand/` for now |
@@ -57,19 +57,19 @@ commit the rebuilt pages with it.
 **Add a feature or a category.** Add an object to `items` or `categories` in `d1.json`. The page,
 the percentages and the legend follow.
 
-**Add a guide.** Write `docs/<name>.md`, starting with a `# Title`, and add it to a group in
-`site/data/docs.json` (the build stops if the two do not match). The side menu, the front page, previous and next, the
-list of headings and the search follow from that. Files stay flat in `docs/`. A link to another guide is written
-`[text](other-guide.md)` or `[text](other-guide.md#heading)`.
+**Add a guide.** Write `docs/<section>/<name>.md` (`d1` or `d2`), starting with a `# Title`, and add it to a group of that
+section in `site/data/docs.json` (the build stops if the two do not match). The side menu, the front page, previous and next, the
+list of headings and the search follow from that. A link to another guide is written
+`[text](other-guide.md)`, `[text](other-guide.md#heading)`, or `[text](../d2/other-guide.md)` for another section.
 
 A line of its own such as `{{wires:cc1101}}`, `{{status:desk}}` or `{{screens:ble|A caption}}` puts in a piece from
 `site/docs_parts.py`; the top of that file lists them. When a part has run on a real board, change its status line,
-`docs/phylaxd1-v2.md` and `docs/phylaxd1-modules.md`.
+`docs/d1/status.md` and `docs/d1/modules.md`.
 
 **Rename or remove a guide.** Add its old address to `redirects` in `site.json`. The build checks that every old
 address forwards to a page that exists.
 
-**The pin maps.** The block between the GENERATED markers in `docs/phylaxd1-wiring.md` is written by
+**The pin maps.** The block between the GENERATED markers in `docs/d1/wiring.md` is written by
 `repo/tools/phylaxd1/gen_wiring.py` in RPCortex-repo, which looks for the file at that path. Keep both.
 
 **Change what the D2 tour shows.** Each chapter in `site/pages/d2.html` names a view (`data-view`), the parts
@@ -90,7 +90,7 @@ on the Phylax D1 page are `img/d1/sim/`, 512 by 256 pictures of the simulator's 
 
 ## Writing about the products
 
-The home page, the Phylax D1 page and `docs/phylaxd1-v2.md` describe the current state of the C++ build. The guides
+The home page, the Phylax D1 page and `docs/d1/status.md` describe the current state of the C++ build. The guides
 describe the released version, the one `pkg install phylaxd1` gives, and nothing newer. Say plainly what has run on a
 board and what has not. Names of buttons and rows are written as the device shows them, in bold.
 

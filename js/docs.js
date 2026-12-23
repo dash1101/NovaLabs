@@ -147,7 +147,7 @@
     input.removeAttribute('aria-activedescendant');
     found.forEach(function (f, n) {
       var a = document.createElement('a');
-      a.href = f.p.u + (f.s[0] ? '#' + f.s[0] : '');
+      a.href = new URL(f.p.u, new URL(box.getAttribute('data-index'), document.baseURI)) + (f.s[0] ? '#' + f.s[0] : '');
       a.id = 'g-hit-' + n;
       a.setAttribute('role', 'option');
       a.setAttribute('aria-selected', 'false');

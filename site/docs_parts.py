@@ -1,4 +1,4 @@
-"""The pieces a guide in docs/*.md can ask for by name, on a line of its own:
+"""The pieces a guide in docs/*/*.md can ask for by name, on a line of its own:
 
     {{status:desk}}              the "has this run on a board?" line of a module page
     {{pico}}                     the Pico 2 W with every pin of the Phylax D1 marked on it
@@ -8,7 +8,7 @@
     {{fcc}}                      the Phylax D2's FCC notice, word for word from the D2 page
 
 The GPIO numbers are never written here. They are read from the generated table in
-docs/phylaxd1-wiring.md, which comes from the board profiles in the package's code, so the
+docs/d1/wiring.md, which comes from the board profiles in the package's code, so the
 pictures, the module pages and the pin maps cannot disagree.
 """
 
@@ -67,12 +67,12 @@ HEADER = [None, 0, 1, "GND", 2, 3, 4, 5, "GND", 6, 7, 8, 9, "GND", 10, 11, 12, 1
 
 
 def board_pins(board="pico2w"):
-    """signal -> GPIO for one board, from the generated tables of docs/phylaxd1-wiring.md."""
-    with open(os.path.join(ROOT, "docs", "phylaxd1-wiring.md"), encoding="utf-8") as f:
+    """signal -> GPIO for one board, from the generated tables of docs/d1/wiring.md."""
+    with open(os.path.join(ROOT, "docs", "d1", "wiring.md"), encoding="utf-8") as f:
         text = f.read()
     m = re.search(r"^### [^\n]*<code>%s</code>\n(.*?)(?=^### |<!-- END)" % re.escape(board), text, re.S | re.M)
     if not m:
-        raise SystemExit("docs/phylaxd1-wiring.md has no table for %s" % board)
+        raise SystemExit("docs/d1/wiring.md has no table for %s" % board)
     pins = {s: int(g) for s, g in re.findall(r"^\|[^|]*\| `(\w+)` \| \*\*(\d+)\*\* \|", m.group(1), re.M)}
     if len(pins) < 15:
         raise SystemExit("could not read the pin table for %s" % board)
@@ -165,7 +165,7 @@ def screens(arg):
     for name, cap in items:
         if not os.path.exists(os.path.join(ROOT, "img", "d1", "sim", name + ".png")):
             raise SystemExit("no simulator screen called %s (site/d1_screens.py makes them)" % name)
-        figs += ('<figure><img src="../img/d1/sim/%s.png" width="512" height="256" alt="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>'
+        figs += ('<figure><img src="../../img/d1/sim/%s.png" width="512" height="256" alt="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>'
                  % (name, html.escape(re.sub(r"[*`]", "", cap), quote=True), html.escape(cap, quote=False)))
     return '<div class="shots%s">%s</div>' % (" one" if len(items) == 1 else "", figs)
 

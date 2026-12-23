@@ -179,32 +179,32 @@
     {
       "title": "What works today",
       "text": "Each feature of version 1.9.0, and whether it has run on a real board yet.",
-      "href": "docs/phylaxd1-v2.html"
+      "href": "docs/d1/status.html"
     },
     {
       "title": "Parts &amp; prices",
       "text": "What to buy, what it costs, and what to leave out for now.",
-      "href": "docs/phylaxd1-bom.html"
+      "href": "docs/d1/bom.html"
     },
     {
       "title": "Wire it up",
       "text": "The Pico 2 W with every pin marked, and the first parts to connect.",
-      "href": "docs/phylaxd1-build.html"
+      "href": "docs/d1/build.html"
     },
     {
       "title": "Install the software",
       "text": "Put RPCortex on the board, then add the Phylax D1.",
-      "href": "docs/phylaxd1-install.html"
+      "href": "docs/d1/install.html"
     },
     {
       "title": "Every part, one by one",
       "text": "How to wire each radio and sensor, how to test it, and what it does.",
-      "href": "docs/phylaxd1-modules.html"
+      "href": "docs/d1/modules.html"
     },
     {
       "title": "Something is wrong",
       "text": "A dark screen, a silent part, a refused command.",
-      "href": "docs/phylaxd1-fix.html"
+      "href": "docs/d1/fix.html"
     }
   ],
   "built_on": "Built on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>phylaxd1</code> package · from about $20 in off-the-shelf modules, up to about $75 with everything.",
@@ -305,7 +305,7 @@
       "id": "d1",
       "name": "Phylax D1 on RPCortex v2",
       "sub": "The <code>phylaxd1</code> package: the GUI, its apps and its radios.",
-      "href": "docs/phylaxd1-v2.html",
+      "href": "docs/d1/status.html",
       "link": "What works today",
       "groups": [
         {

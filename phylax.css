@@ -593,6 +593,19 @@ a.contact-card .more { margin-top: auto; padding-top: 12px; }
 .g-path a::before { content: counter(s); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--red-800); color: #fff; font: 600 13px/1 var(--mono); margin-bottom: 10px; }
 .g-path strong { display: block; font: 600 1.1rem/1.3 var(--display); }
 .g-path span { display: block; margin-top: 4px; color: var(--dim); font-size: .92rem; line-height: 1.5; }
+.g-switch { display: flex; gap: 4px; padding: 4px; margin: 0 0 10px; border: 1px solid var(--line-hi); border-radius: 11px; }
+.g-menu .g-switch a { flex: 1; text-align: center; padding: 7px 4px; font-weight: 600; }
+.g-menu .g-switch a[aria-current] { color: var(--text); background: rgba(239,68,68,.18); }
+.g-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.g-card { padding: 24px 26px; border: 1px solid var(--line-hi); border-radius: 16px; background: var(--ink-2); }
+.g-card h2 { font-size: 1.6rem; margin: 0 0 6px; }
+.g-card h2 a { color: var(--text); text-decoration: none; }
+.g-card h2 a:hover { text-decoration: underline; text-decoration-color: var(--red-line); }
+.g-card > p:not(.fcc-note) { color: var(--dim); margin: 0 0 14px; }
+.g-card ul { list-style: none; margin: 0 0 16px; padding: 0; }
+.g-card li a { display: block; padding: 8px 0; border-top: 1px solid var(--line); color: var(--text); text-decoration-color: var(--red-line); }
+.g-all { font-weight: 600; }
+.g-more { margin-top: 44px; }
 .g-groups { columns: 2; column-gap: 48px; margin-top: 44px; }
 .g-groups section { break-inside: avoid; padding-bottom: 36px; }
 .g-groups h2 { font-size: 1.35rem; margin-bottom: 4px; }
@@ -665,7 +678,7 @@ a.contact-card .more { margin-top: auto; padding-top: 12px; }
   .g-menu a { padding: 9px 10px; }
   .g-search { position: relative; background: none; box-shadow: none; }
   .g-search > kbd { display: none; }
-  .g-path { grid-template-columns: minmax(0, 1fr); }
+  .g-path, .g-cards { grid-template-columns: minmax(0, 1fr); }
   .g-groups { columns: 1; margin-top: 34px; }
 }
 @media (max-width: 560px) {
