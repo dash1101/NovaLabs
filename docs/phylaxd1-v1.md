@@ -19,26 +19,27 @@ drop-in headroom option.
 ### Pico 2 W pinout
 
 Board profile `pico2w`. SD shares the radio SPI0 bus. `d1 pins` on the device is
-canonical; this table is a snapshot.
+canonical; this table is a snapshot. Older MicroPython builds used the other pair for the screen and
+the GPS: the [wiring guide](phylaxd1-wiring.md) explains it.
 
 | Signal | GPIO | Signal | GPIO |
 |---|---|---|---|
-| I²C SDA | 4 | CC1101 CS | 17 |
-| I²C SCL | 5 | CC1101 GDO0 | 20 |
+| I²C SDA | 0 | CC1101 CS | 17 |
+| I²C SCL | 1 | CC1101 GDO0 | 20 |
 | Encoder A | 14 | SX1276 CS | 21 |
 | Encoder B | 15 | SX1276 RST | 12 |
 | Encoder SW | 13 | IR TX | 6 |
 | Button 1 | 22 | IR RX | 7 |
-| Button 2 | 26 | GPS TX | 0 |
-| Kill switch | 8 | GPS RX | 1 |
+| Button 2 | 26 | GPS TX | 4 |
+| Kill switch | 8 | GPS RX | 5 |
 | SPI SCK | 18 | Buzzer | 27 |
 | SPI MOSI | 19 | Vibration | 28 |
-| SPI MISO | 16 | Status LED | 2 |
+| SPI MISO | 16 | Status LED | not set |
 | SD CS | 9 | DHT | 3 |
 
 Reserved by the board (wireless module): GPIO 23, 24, 25, 29. iButton and a 125 kHz LF
-front-end need a GPIO expander (PCF8574 / 74HC165); the base map has no free pins for
-them. Full per-module wiring: [phylaxd1-wiring.md](phylaxd1-wiring.md).
+front-end have no default pins. GPIO 2, 10 and 11 are free, and a GPIO expander (PCF8574 / 74HC165)
+makes room for more. Full per-module wiring: [phylaxd1-wiring.md](phylaxd1-wiring.md).
 
 ### V1 bill of materials
 

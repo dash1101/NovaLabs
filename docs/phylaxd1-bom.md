@@ -11,8 +11,8 @@ It's **fully DIY**: every part is an off-the-shelf module, no custom PCB, no
 soldering iron strictly required if you use a breadboard. The software is free and
 source-available.
 
-**Trying it before you buy anything:** the browser simulator runs the real Phylax D1 software in
-a web page. It is offline for now while the Phylax D1 & Phylax D2 software changes, and will be back.
+**Trying it before you buy anything:** the [browser simulator](https://phylaxlabs.app/d1-sim) runs
+the real Phylax D1 software in a web page, with made-up radios and sensors.
 
 > **Prices below are indicative, gathered July 2026, in USD, before shipping and tax.**
 > The microcontroller and display prices are stable. The radio and sensor modules are
@@ -209,7 +209,7 @@ natural home if WiFi packet capture ever needs big buffers.
 | **RPCortex OS**: the operating system | Free, source-available | [rpc.phylaxlabs.app](https://rpc.phylaxlabs.app): flash it from your browser |
 | **Phylax D1 package**: the multi-tool itself | Free | `pkg install phylaxd1` on the device |
 | Apps, and the app store | Free | Built in |
-| **Browser simulator** | Free | Offline for now; it comes back once the software settles |
+| **Browser simulator** | Free | [Open it](https://phylaxlabs.app/d1-sim) |
 
 Once RPCortex is on the board, the install is a couple of commands: see
 [Phylax D1 on RPCortex v2](phylaxd1-v2.md). The full walkthrough for the MicroPython build is

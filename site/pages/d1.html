@@ -13,6 +13,7 @@ path: d1.html
     <div class="pills" style="margin-top:22px"><span class="pill ok"><i></i>Usable today</span><span class="pill idle"><i></i>Kit prototype</span><span class="pill idle"><i></i>Off-the-shelf modules</span></div>
     <div class="actions">
       <a class="btn btn-primary" href="#progress">Build progress &middot; {{d1_pct_d1}}%</a>
+      <a class="btn btn-ghost" href="{{root}}d1-sim.html">Try the simulator</a>
       <a class="btn btn-ghost" href="{{root}}d2.html">Meet the Phylax D2</a>
     </div>
   </div>
@@ -84,12 +85,18 @@ path: d1.html
 </section>
 
 <section class="wrap sec" id="simulator">
-  <div class="paused glass">
-    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="12" rx="2"/><line x1="9" y1="21" x2="15" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="10" y1="9" x2="10" y2="13"/><line x1="14" y1="9" x2="14" y2="13"/></svg>
+  <div class="sim-band glass">
     <div>
       <div class="kicker" style="margin-bottom:8px">Simulator</div>
-      <h3>The browser simulator is paused for now</h3>
-      <p>The simulator runs the real Phylax D1 software, compiled to WebAssembly, right in the page. It&rsquo;s offline for a while because the software is changing: the Phylax D2 uses a D-pad instead of a knob, and the screens have to work with both. It comes back once that settles.</p>
+      <h2>Try it before you build it</h2>
+      <p>The simulator runs the Phylax D1&rsquo;s real software in your browser. Turn the knob, press the buttons and open any app. The radios, the sensors and the files are made up, and nothing is sent or received.</p>
+      <div class="actions"><a class="btn btn-primary" href="{{root}}d1-sim.html">Open the simulator</a></div>
+    </div>
+    <div class="sim-shots">
+      <img src="{{root}}img/d1/sim/home.png" width="512" height="256" alt="The home screen, with the Wireless folder in the middle" loading="lazy" decoding="async">
+      <img src="{{root}}img/d1/sim/wifi.png" width="512" height="256" alt="A list of made-up Wi-Fi networks with their signal strength" loading="lazy" decoding="async">
+      <img src="{{root}}img/d1/sim/subghz.png" width="512" height="256" alt="The Sub-GHz app after a capture, with Capture, Replay, Save and Library" loading="lazy" decoding="async">
+      <img src="{{root}}img/d1/sim/dice.png" width="512" height="256" alt="The dice app showing a roll" loading="lazy" decoding="async">
     </div>
   </div>
 </section>

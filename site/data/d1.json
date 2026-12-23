@@ -330,7 +330,7 @@
               "status": "done"
             },
             {
-              "text": "The browser simulator: the same C++, compiled to WebAssembly (offline for now while the software changes)",
+              "text": "The browser simulator: the same C++, compiled to WebAssembly",
               "status": "done"
             },
             {
@@ -388,10 +388,6 @@
             },
             {
               "text": "Bluetooth: advertisement details, tracker detection, presence in the background",
-              "status": "next"
-            },
-            {
-              "text": "The simulator back online, with scans, files, settings and the clock",
               "status": "next"
             },
             {

@@ -16,6 +16,10 @@ d1 pins set enc_a 4        # override one pin  (d1 pins clear enc_a to revert)
 d1 pins check              # validate the map for this MCU
 ```
 
+On a Pico 2 W the screen goes on GPIO 0 and 1, and the GPS on GPIO 4 and 5. Older MicroPython
+builds used the other pair (screen on 4 and 5, GPS on 0 and 1). `d1 pins` shows what your build
+uses, and `d1 pins set` changes it.
+
 Full walkthrough: **`SETUP.md`** in the package.
 
 ---
@@ -24,7 +28,7 @@ Full walkthrough: **`SETUP.md`** in the package.
 
 <!-- BEGIN GENERATED PINMAPS -->
 
-*Generated from the board profiles in `phylaxboard.py`. The code is the source of truth, so these cannot drift. Regenerate with `repo/tools/phylaxd1/gen_wiring.py`.*
+*These tables are generated from the board profiles in the code, with `repo/tools/phylaxd1/gen_wiring.py`.*
 
 ### Raspberry Pi Pico 2 W  <code>pico2w</code>
 
@@ -34,8 +38,8 @@ Full walkthrough: **`SETUP.md`** in the package.
 
 | Group | Signal | GPIO | Notes |
 |---|---|---|---|
-| I2C bus | `sda` | **4** | I2C data. Display, PN532, RTC all share this |
-|  | `scl` | **5** | I2C clock |
+| I2C bus | `sda` | **0** | I2C data. Display, PN532, RTC all share this |
+|  | `scl` | **1** | I2C clock |
 | SPI bus (radios) | `spi_sck` | **18** | SPI clock. Separate CS per device |
 |  | `spi_mosi` | **19** | SPI out (MOSI) |
 |  | `spi_miso` | **16** | SPI in (MISO) |
@@ -44,8 +48,8 @@ Full walkthrough: **`SETUP.md`** in the package.
 |  | `cc_gdo0` | **20** | CC1101 GDO0 (data) |
 | SX1276 LoRa | `sx_cs` | **21** | SX1276 chip select (NSS). DIO0 not needed - the driver polls |
 |  | `sx_rst` | **12** | SX1276 reset |
-| GPS | `gps_tx` | **0** | MCU TX -> GPS RX. UART, 9600 baud |
-|  | `gps_rx` | **1** | MCU RX <- GPS TX |
+| GPS | `gps_tx` | **4** | MCU TX -> GPS RX. UART, 9600 baud |
+|  | `gps_rx` | **5** | MCU RX <- GPS TX |
 | Controls | `enc_a` | **14** | Encoder A. EC11 encoder + 2 buttons |
 |  | `enc_b` | **15** | Encoder B |
 |  | `enc_sw` | **13** | Encoder button (Select) |
@@ -104,8 +108,8 @@ Full walkthrough: **`SETUP.md`** in the package.
 
 | Group | Signal | GPIO | Notes |
 |---|---|---|---|
-| I2C bus | `sda` | **4** | I2C data. Display, PN532, RTC all share this |
-|  | `scl` | **5** | I2C clock |
+| I2C bus | `sda` | **0** | I2C data. Display, PN532, RTC all share this |
+|  | `scl` | **1** | I2C clock |
 | SPI bus (radios) | `spi_sck` | **18** | SPI clock. Separate CS per device |
 |  | `spi_mosi` | **19** | SPI out (MOSI) |
 |  | `spi_miso` | **16** | SPI in (MISO) |
@@ -114,8 +118,8 @@ Full walkthrough: **`SETUP.md`** in the package.
 |  | `cc_gdo0` | **20** | CC1101 GDO0 (data) |
 | SX1276 LoRa | `sx_cs` | **21** | SX1276 chip select (NSS). DIO0 not needed - the driver polls |
 |  | `sx_rst` | **12** | SX1276 reset |
-| GPS | `gps_tx` | **0** | MCU TX -> GPS RX. UART, 9600 baud |
-|  | `gps_rx` | **1** | MCU RX <- GPS TX |
+| GPS | `gps_tx` | **4** | MCU TX -> GPS RX. UART, 9600 baud |
+|  | `gps_rx` | **5** | MCU RX <- GPS TX |
 | Controls | `enc_a` | **14** | Encoder A. EC11 encoder + 2 buttons |
 |  | `enc_b` | **15** | Encoder B |
 |  | `enc_sw` | **13** | Encoder button (Select) |
@@ -205,10 +209,10 @@ The N16R8's 16 MB flash and 8 MB octal PSRAM consume GPIO that look free:
   so a sensible-looking pinmap can simply be unassignable. Build around the valid
   groups and run `d1 pins check`, which knows the rules.
 - **GPIO 23/24/25/29 belong to the wireless module** (and VSYS sense). That leaves
-  **26 usable pins** on the standard header, and the default map uses all 26, which
-  is why `ibutton` is unassigned. A **PCF8574 I2C expander** or a **74HC165** shift
-  register for the buttons and switches collapses ~7 pins into ~2 and buys the room
-  back.
+  **26 usable pins** on the standard header. The default map uses 23 of them, and GPIO
+  2, 10 and 11 are free. `ibutton` has no default pin, so to add a reader, give it a free
+  one: `d1 pins set ibutton 2`. If you need more room, a **PCF8574 I2C expander** or a
+  **74HC165** shift register for the buttons and switches collapses ~7 pins into ~2.
 - **The display is on I2C**, sharing the bus with the PN532 and RTC. That's a
   deliberate choice: the frame buffer is only ~1 KB and the page-diff renderer only
   pushes changed rows, so I2C keeps up comfortably while saving 2 to 3 pins.

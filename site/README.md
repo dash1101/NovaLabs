@@ -66,14 +66,13 @@ turns over) are `VIEWS` and `MODES` at the top of `js/d2-3d.js`.
 **Show a notice on every page.** Set `status.text` in `site.json` (and optionally `link` and
 `link_text`; `tone` is `warn` or `ok`). Empty it to hide the bar.
 
-**The simulator is paused.** `d1-sim.html` is a short note and is not linked from the nav; `js/sim.js` and
-`sim/phylaxd1-sim.wasm` stay in the repository. To bring it back, restore `scripts: js/sim.js` and the simulator
-markup in `site/pages/d1-sim.html` from git history, and put it back in the nav.
-
 **Update the simulator.** `sim/phylaxd1-sim.wasm` is the Phylax D1 package for RPCortex v2 compiled to
 WebAssembly. It does not follow the source on its own: after a change to `RPCortex-v2/os/apps/phylaxd1`,
 run `os/host/build_sim.sh <this repo>/sim/phylaxd1-sim.wasm` there (it needs `zig`; the script header says how
-to get it from pip) and commit the result. The line under the simulator shows the build it came from.
+to get it from pip) and commit the result. The line under the simulator shows the build it came from. Build it
+from the commit of the version `pkg install phylaxd1` gives, so the page never shows software nobody can install.
+`js/sim.js` passes keys in and draws the screen; the page itself is `site/pages/d1-sim.html`, and the small screens
+on the Phylax D1 page are `img/d1/sim/`, 512 by 256 pictures of the simulator's own screen.
 
 ## Writing about the products
 

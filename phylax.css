@@ -1,8 +1,7 @@
 /* phylaxlabs.app: the shared design system plus what only this site has.
    This site re-values the ink and accent tokens to a neutral graphite with the Phylax reds
    as the accent, from the Phylax mark,
-   adds frosted-glass cards, the render frames, and the Phylax D2 part-by-part page.
-   The simulator styles stay for when it comes back. */
+   adds frosted-glass cards, the render frames, the simulator, and the Phylax D2 part-by-part page. */
 
 /* ---- tokens: neutral graphite, Phylax red accent ---- */
 :root {
@@ -159,41 +158,53 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 .partlist b { font-weight: 600; }
 .partlist span { color: var(--dim); font-size: .9rem; }
 @media (max-width: 520px) { .partlist { grid-template-columns: minmax(0, 1fr); } }
-.paused { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; padding: 24px; max-width: 760px; }
-.paused .ico { width: 36px; height: 36px; color: var(--accent); }
-.paused h3 { margin-bottom: 8px; }
-.paused p { color: var(--dim); }
 
 /* ---- simulator ---- */
-.sim { max-width: 760px; margin-inline: auto; }
-.sim-card { background: var(--ink-2); border: 1px solid var(--line); border-radius: 26px; padding: clamp(14px, 3vw, 28px); }
-.bezel { position: relative; width: 100%; padding: 12px; border-radius: 14px; background: var(--ink-0); border: 1px solid var(--line-hi); box-shadow: inset 0 0 24px rgba(248,113,113,.08); }
+.sim-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(18px, 3vw, 32px); align-items: start; padding-bottom: clamp(48px, 7vw, 90px); }
+@media (max-width: 900px) { .sim-grid { grid-template-columns: minmax(0, 1fr); } }
+.sim-unit { padding: clamp(12px, 2.6vw, 26px); border-radius: 26px; }
+.bezel { position: relative; width: 100%; padding: 12px; border-radius: 16px; background: var(--ink-0); border: 1px solid var(--line-hi); box-shadow: inset 0 0 24px rgba(248,113,113,.08); }
 #oled { display: block; image-rendering: pixelated; border-radius: 6px; width: 100%; height: auto; aspect-ratio: 2 / 1; background: #04080e; transition: opacity .25s; }
 /* The gaps between an OLED's pixels. One cell per panel pixel, so it stays aligned at any width. */
 .bezel .grid { position: absolute; inset: 12px; border-radius: 6px; pointer-events: none;
   background-image: linear-gradient(to right, rgba(0,0,0,.42) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.42) 1px, transparent 1px);
   background-size: calc(100% / 128) calc(100% / 64); }
 .bezel.off { box-shadow: none; }
-#status { color: var(--dim); font: 400 13px/1.4 var(--mono); margin: 14px 0 0; min-height: 1.4em; text-align: center; }
-.controls { display: flex; flex-direction: column; gap: 10px; margin: 22px auto 0; width: 100%; max-width: 480px; }
-.crow { display: flex; gap: 10px; }
-.ctl { touch-action: none; -webkit-touch-callout: none; flex: 1; min-height: 56px; background: var(--ink-2); color: var(--text); border: 1px solid var(--line-hi); border-radius: 12px; font: 600 16px/1.2 var(--body); cursor: pointer; transition: background .15s, transform .1s; -webkit-tap-highlight-color: transparent; user-select: none; }
+#status { color: var(--dim); font: 400 13px/1.4 var(--mono); margin: 0; text-align: center; }
+#status:not(:empty) { margin-top: 12px; }
+.controls { display: grid; gap: 12px; margin: 20px auto 0; width: 100%; max-width: 480px; }
+.knob-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; }
+.crow { display: flex; gap: 12px; }
+.ctl { touch-action: none; -webkit-touch-callout: none; flex: 1; min-height: 60px; padding: 8px; background: var(--ink-2); color: var(--text); border: 1px solid var(--line-hi); border-radius: 14px; font: 600 16px/1.2 var(--body); cursor: pointer; transition: background .15s, transform .1s, border-color .15s; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
 .ctl:hover { background: var(--ink-3); }
-.ctl:active { transform: scale(.97); background: rgba(248,113,113,.18); }
-.ctl small { display: block; font: 400 11px/1.3 var(--mono); color: var(--faint); margin-top: 3px; }
-.ctl-sel { border-color: var(--accent); color: var(--accent); }
-.ctl-turn { font-size: 22px; }
-.crow-aux { margin-top: 14px; justify-content: center; }
-.chip-btn { min-height: 36px; padding: 0 16px; background: transparent; color: var(--dim); border: 1px solid var(--line-hi); border-radius: 999px; font: 500 13px/1 var(--mono); cursor: pointer; }
+.ctl small { display: block; font: 400 11.5px/1.3 var(--mono); color: var(--dim); margin-top: 4px; }
+.ctl svg { display: block; width: 26px; height: 26px; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ctl-turn { min-height: 76px; }
+.knob { width: 124px; height: 124px; border-radius: 50%; border-color: var(--red-line); background: radial-gradient(circle at 38% 30%, #34363f, #17181d 70%); box-shadow: 0 0 0 5px var(--ink-0), 0 0 0 6px var(--line-hi), 0 12px 28px rgba(0,0,0,.5); margin: 6px; }
+.knob:hover { background: radial-gradient(circle at 38% 30%, #3e414b, #1c1d23 70%); }
+.knob b { font-weight: 600; font-size: 17px; }
+.ctl.down { transform: scale(.97); background: rgba(248,113,113,.18); border-color: var(--red-hi); }
+.crow-aux { justify-content: center; }
+.chip-btn { min-height: 44px; padding: 0 18px; background: transparent; color: var(--dim); border: 1px solid var(--line-hi); border-radius: 999px; font: 500 13px/1 var(--mono); cursor: pointer; }
 .chip-btn:hover { color: var(--text); border-color: var(--accent); }
-.ctl.down { transform: scale(.97); background: rgba(248,113,113,.18); }
-.stamp { color: var(--faint); font: 400 12px/1.4 var(--mono); text-align: center; margin: 14px 0 0; min-height: 1.4em; }
-#err { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line-hi); border-radius: 10px; color: var(--text); white-space: pre-wrap; font: 400 13px/1.5 var(--mono); }
-.filebtn { display: block; width: fit-content; margin: 22px auto 0; padding: 12px 18px; border-radius: 11px; cursor: pointer; font: 600 14px/1.3 var(--body); color: var(--text); border: 1px dashed var(--accent); background: rgba(248,113,113,.05); }
-.filebtn:hover { background: rgba(248,113,113,.14); }
-.device.drag { outline: 2px dashed var(--accent); outline-offset: 8px; }
-.simhint { color: var(--dim); font-size: .88rem; line-height: 1.7; margin-top: 22px; text-align: center; max-width: 62ch; margin-inline: auto; }
-#err { color: var(--hw); font: 400 13px/1.6 var(--mono); white-space: pre-wrap; text-align: left; background: rgba(251,154,125,.07); border: 1px solid rgba(251,154,125,.4); border-radius: 12px; padding: 16px; margin-top: 20px; display: none; }
+.stamp { color: var(--faint); font: 400 12px/1.4 var(--mono); text-align: center; margin: 16px 0 0; min-height: 1.4em; }
+#err { margin-top: 16px; padding: 14px 16px; border: 1px solid rgba(251,154,125,.4); border-radius: 12px; background: rgba(251,154,125,.07); color: var(--hw); font: 400 13px/1.6 var(--mono); white-space: pre-wrap; }
+.sim-side { display: grid; gap: 16px; }
+.sim-note { padding: 20px 22px; }
+.sim-note h2 { font-size: 1.15rem; margin-bottom: 8px; }
+.sim-note p { color: var(--dim); font-size: .96rem; }
+.sim-note p + p { margin-top: 8px; }
+.sim-keys { margin: 12px 0 0; }
+.sim-keys > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .94rem; }
+.sim-keys dd { margin: 0; color: var(--dim); }
+
+/* ---- the simulator band on the Phylax D1 page ---- */
+.sim-band { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(22px, 4vw, 48px); align-items: center; padding: clamp(18px, 3vw, 32px); }
+@media (max-width: 900px) { .sim-band { grid-template-columns: minmax(0, 1fr); } }
+.sim-band h2 { margin-bottom: 12px; }
+.sim-band p { color: var(--dim); }
+.sim-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sim-shots img { display: block; width: 100%; height: auto; image-rendering: pixelated; border-radius: 10px; border: 1px solid var(--line-hi); }
 
 /* Build progress: one panel per track, the percentage worked out by site/build.py */
 .tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; }

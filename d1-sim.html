@@ -1,13 +1,54 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Phylax D1 Simulator | Phylax</title><meta name="description" content="The Phylax D1 browser simulator is paused for now while the Phylax D1 &amp; Phylax D2 software changes."><meta name="theme-color" content="#0b0c0f"><link rel="canonical" href="https://phylaxlabs.app/d1-sim"><meta property="og:site_name" content="Phylax"><meta property="og:type" content="website"><meta property="og:title" content="Phylax D1 Simulator | Phylax"><meta property="og:description" content="The Phylax D1 browser simulator is paused for now while the Phylax D1 &amp; Phylax D2 software changes."><meta property="og:url" content="https://phylaxlabs.app/d1-sim"><meta property="og:image" content="https://phylaxlabs.app/img/og.png?v=5"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex"><link rel="icon" type="image/svg+xml" href="./favicon.svg?v=5612744f5a"><link rel="apple-touch-icon" href="./img/brand/apple-touch-icon.png?v=a124bff00f"><link rel="preload" as="font" type="font/woff2" crossorigin href="./ds/fonts/BricolageGrotesque-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="./ds/fonts/InstrumentSans-latin.woff2"><link rel="stylesheet" href="./ds/ds.css?v=15409a8230"><link rel="stylesheet" href="./phylax.css?v=d335f5a42b"></head><body><a class="skip" href="#main">Skip to content</a><header class="nav"><div class="wrap nav-in"><a class="brand" href="./"><img class="lockup" src="./img/brand/lockup-v2.svg?v=66b1ffdb5c" alt="Phylax" width="85" height="40"><small class="formerly">formerly NovaLabs</small></a><button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button><nav id="menu" class="menu" aria-label="Main"><a href="./#projects">Projects</a><a href="./d1" aria-current="page">Phylax D1</a><a href="./d2">Phylax D2</a><a href="./docs/">Docs</a><a href="./#about">About</a><a href="./contact">Contact</a><a href="./donate">Donate</a><a class="ext" href="https://rpc.phylaxlabs.app" target="_blank" rel="noopener">RPCortex &#8599;</a></nav></div></header><main id="main">
-<section class="wrap page-head" style="padding-bottom:70px">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Phylax D1 Simulator | Phylax</title><meta name="description" content="The Phylax D1&#x27;s own software, running in your browser. Turn the knob, press the buttons and open any app. Nothing to install and no board needed."><meta name="theme-color" content="#0b0c0f"><link rel="canonical" href="https://phylaxlabs.app/d1-sim"><meta property="og:site_name" content="Phylax"><meta property="og:type" content="website"><meta property="og:title" content="Phylax D1 Simulator | Phylax"><meta property="og:description" content="The Phylax D1&#x27;s own software, running in your browser. Turn the knob, press the buttons and open any app. Nothing to install and no board needed."><meta property="og:url" content="https://phylaxlabs.app/d1-sim"><meta property="og:image" content="https://phylaxlabs.app/img/og.png?v=5"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="./favicon.svg?v=5612744f5a"><link rel="apple-touch-icon" href="./img/brand/apple-touch-icon.png?v=a124bff00f"><link rel="preload" as="font" type="font/woff2" crossorigin href="./ds/fonts/BricolageGrotesque-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="./ds/fonts/InstrumentSans-latin.woff2"><link rel="stylesheet" href="./ds/ds.css?v=15409a8230"><link rel="stylesheet" href="./phylax.css?v=f66bdaabbe"></head><body><a class="skip" href="#main">Skip to content</a><header class="nav"><div class="wrap nav-in"><a class="brand" href="./"><img class="lockup" src="./img/brand/lockup-v2.svg?v=66b1ffdb5c" alt="Phylax" width="85" height="40"><small class="formerly">formerly NovaLabs</small></a><button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button><nav id="menu" class="menu" aria-label="Main"><a href="./#projects">Projects</a><a href="./d1" aria-current="page">Phylax D1</a><a href="./d2">Phylax D2</a><a href="./docs/">Docs</a><a href="./#about">About</a><a href="./contact">Contact</a><a href="./donate">Donate</a><a class="ext" href="https://rpc.phylaxlabs.app" target="_blank" rel="noopener">RPCortex &#8599;</a></nav></div></header><main id="main">
+<section class="wrap page-head">
   <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Simulator</div>
-  <h1>The simulator is paused.</h1>
-  <p class="lede">The Phylax D1 simulator ran the device&rsquo;s own software in this page. It is offline for a while because the Phylax D1 &amp; Phylax D2 software is changing, and it comes back once that settles.</p>
-  <div class="actions">
-    <a class="btn btn-primary" href="./d1">The Phylax D1</a>
-    <a class="btn btn-ghost" href="./d2">The Phylax D2</a>
+  <h1>Try the Phylax D1 in your browser.</h1>
+  <p class="lede">This is the Phylax D1&rsquo;s own software, running in this page. Turn the knob, press the buttons and open any app. There is nothing to install, and you don&rsquo;t need a board.</p>
+</section>
+<section class="wrap sim-grid">
+  <div class="sim-unit glass" id="sim" data-model="./sim/phylaxd1-sim.wasm?v=be7b82bb0f">
+    <div class="bezel" id="bezel"><canvas id="oled" width="128" height="64" role="img" aria-label="The Phylax D1 screen, 128 by 64 pixels"></canvas><div class="grid" aria-hidden="true"></div></div>
+    <p id="status" role="status">Loading</p>
+    <div class="controls" role="group" aria-label="The Phylax D1 controls">
+      <div class="knob-row">
+        <button type="button" class="ctl ctl-turn" id="b-ccw" aria-label="Turn the knob left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 3v5h5"/></svg><small>left</small></button>
+        <button type="button" class="ctl knob" id="b-select" aria-label="Press the knob to select. Hold for more."><b>Select</b><small>hold for more</small></button>
+        <button type="button" class="ctl ctl-turn" id="b-cw" aria-label="Turn the knob right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 3v5h-5"/></svg><small>right</small></button>
+      </div>
+      <div class="crow">
+        <button type="button" class="ctl" id="b-back">Back<small>one step back</small></button>
+        <button type="button" class="ctl" id="b-home">Home<small>hold for power</small></button>
+      </div>
+      <div class="crow crow-aux">
+        <button type="button" class="chip-btn" id="b-net" aria-pressed="true">Wi-Fi: on</button>
+        <button type="button" class="chip-btn" id="b-reset">Restart</button>
+      </div>
+    </div>
+    <div id="err" role="alert" hidden></div>
+    <noscript><p class="simhint">The simulator needs JavaScript.</p></noscript>
+    <p class="stamp" id="stamp"></p>
+  </div>
+  <div class="sim-side">
+    <div class="glass sim-note">
+      <h2>What is simulated</h2>
+      <p>The radios, the sensors, the GPS and the files are made up, and so is every network and device it finds. Nothing is sent or received. The screens, the menus and the settings are the real software.</p>
+    </div>
+    <div class="glass sim-note">
+      <h2>The controls</h2>
+      <p>A real Phylax D1 has one knob and two buttons. Use the buttons here, or a keyboard:</p>
+      <dl class="sim-keys">
+        <div><dt><kbd>&uarr;</kbd> <kbd>&darr;</kbd></dt><dd>Turn the knob. So does the mouse wheel over the screen.</dd></div>
+        <div><dt><kbd>Enter</kbd></dt><dd>Press the knob to choose. Hold it for more.</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Back</dd></div>
+        <div><dt><kbd>H</kbd></dt><dd>Home. Hold it for the power menu.</dd></div>
+      </dl>
+    </div>
+    <div class="glass sim-note">
+      <h2>Build the real one</h2>
+      <p>The Phylax D1 is a kit you put together from parts anyone can buy.</p>
+      <p><a href="./docs/phylaxd1-bom">Parts and prices</a><br><a href="./docs/phylaxd1-wiring">Wiring guide</a><br><a href="./d1">About the Phylax D1</a></p>
+    </div>
   </div>
 </section>
 </main>
-<footer class="foot"><div class="wrap foot-in"><a class="brand" href="./"><img class="wordmark" src="./img/brand/wordmark-v2.svg?v=9e1033f79b" alt="Phylax" width="88" height="31"></a><div class="foot-links"><a href="https://rpc.phylaxlabs.app" target="_blank" rel="noopener">RPCortex</a><a href="./d1">Phylax D1</a><a href="./d2">Phylax D2</a><a href="./docs/">Docs</a><a href="./contact">Contact</a><a href="./donate">Donate</a><a href="./privacy">Privacy</a><a href="./terms">Terms</a><a href="https://github.com/dash1101" target="_blank" rel="noopener">GitHub</a></div><small>An independent lab built by dash1101 &middot; &copy; 2026 Phylax LLC, formerly NovaLabs &middot; all rights reserved</small></div></footer><template id="moved-t"><dialog class="moved" aria-labelledby="moved-h" aria-describedby="moved-p"><div class="moved-in"><button class="moved-x" type="button" data-close aria-label="Close" autofocus><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><p class="moved-k"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>A new name</p><h2 id="moved-h">NovaLabs is now Phylax</h2><p id="moved-p">Same projects, same people, new name. novalabs.app now points here; update your bookmarks.</p><button class="btn btn-primary moved-ok" type="button" data-close>Got it</button></div></dialog></template><script src="./ds/ds.js?v=ca0d129a0d"></script><script src="./js/count.js?v=cd75efebeb" defer></script></body></html>
+<footer class="foot"><div class="wrap foot-in"><a class="brand" href="./"><img class="wordmark" src="./img/brand/wordmark-v2.svg?v=9e1033f79b" alt="Phylax" width="88" height="31"></a><div class="foot-links"><a href="https://rpc.phylaxlabs.app" target="_blank" rel="noopener">RPCortex</a><a href="./d1">Phylax D1</a><a href="./d2">Phylax D2</a><a href="./docs/">Docs</a><a href="./contact">Contact</a><a href="./donate">Donate</a><a href="./privacy">Privacy</a><a href="./terms">Terms</a><a href="https://github.com/dash1101" target="_blank" rel="noopener">GitHub</a></div><small>An independent lab built by dash1101 &middot; &copy; 2026 Phylax LLC, formerly NovaLabs &middot; all rights reserved</small></div></footer><template id="moved-t"><dialog class="moved" aria-labelledby="moved-h" aria-describedby="moved-p"><div class="moved-in"><button class="moved-x" type="button" data-close aria-label="Close" autofocus><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><p class="moved-k"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>A new name</p><h2 id="moved-h">NovaLabs is now Phylax</h2><p id="moved-p">Same projects, same people, new name. novalabs.app now points here; update your bookmarks.</p><button class="btn btn-primary moved-ok" type="button" data-close>Got it</button></div></dialog></template><script src="./ds/ds.js?v=ca0d129a0d"></script><script src="./js/count.js?v=cd75efebeb" defer></script><script src="./js/sim.js?v=3af839edc7"></script></body></html>

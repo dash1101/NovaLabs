@@ -10,21 +10,22 @@
 (function () {
   'use strict';
 
-  var WASM = 'sim/phylaxd1-sim.wasm';
+  var $ = function (id) { return document.getElementById(id); };
+  var unit = $('sim');
+  var WASM = unit.getAttribute('data-model');     // build.py adds the file's version to it
 
-  var canvas = document.getElementById('oled');
+  var canvas = $('oled');
   var ctx = canvas.getContext('2d');
-  var bezel = document.getElementById('bezel');
-  var statusEl = document.getElementById('status');
-  var errEl = document.getElementById('err');
-  var stampEl = document.getElementById('stamp');
+  var bezel = $('bezel'), statusEl = $('status'), errEl = $('err'), stampEl = $('stamp');
   var img = ctx.createImageData(128, 64);
 
   // The gestures, as the module numbers them (nova::Event).
   var EV = { cw: 1, ccw: 2, select: 3, back: 4, home: 5, selectHold: 6, homeHold: 7 };
-  var HOLD_MS = 600;     // the device's own threshold (HOLD_MS in novainput.h)
+  var HOLD_MS = 600;       // the device's own threshold (HOLD_MS in novainput.h)
+  var REPEAT_AFTER = 400, REPEAT_MS = 110;       // a turn button that is held keeps turning
 
-  var x = null;          // the module's exports
+  var x = null;            // the module's exports
+  var netOn = true;
   var lastGen = -1, lastPanel = -1;
   var lastTs = 0, carry = 0;
   var raf = 0;
@@ -32,13 +33,13 @@
   function fail(msg) {
     errEl.hidden = false;
     errEl.textContent = 'The simulator could not start.\n' + msg;
-    statusEl.textContent = 'not running';
+    statusEl.textContent = '';
   }
 
   // ---- drawing -------------------------------------------------------------------
 
   // The panel's memory is 8 pages of 128 columns; a byte is a column, bit 0 the top
-  // row of its page. Lit pixels take the page's accent colour, the rest are black.
+  // row of its page.
   var ON = [214, 238, 255];
 
   function draw() {
@@ -61,7 +62,7 @@
   // picture, so they are applied to the glass and not baked into the pixels.
   function applyPanel(p) {
     var on = p & 1, inv = (p >> 1) & 1, contrast = (p >> 8) & 255;
-    canvas.style.opacity = on ? (0.22 + 0.78 * contrast / 255).toFixed(2) : '0';
+    canvas.style.opacity = on ? (0.5 + 0.5 * contrast / 255).toFixed(2) : '0';
     canvas.style.filter = inv ? 'invert(1)' : 'none';
     bezel.classList.toggle('off', !on);
   }
@@ -86,83 +87,107 @@
 
   function send(ev) { if (x) x.sim_key(ev); }
 
-  // A press that is held becomes the hold gesture and is not also sent as a tap,
-  // which is how the device treats SELECT and HOME. BACK and the knob only tap.
-  function holdable(el, tap, hold) {
-    var timer = 0, fired = false;
-    function down(e) {
-      e.preventDefault();
-      fired = false;
-      if (hold) timer = setTimeout(function () { fired = true; send(hold); }, HOLD_MS);
-      el.classList.add('down');
-    }
-    function up() {
-      clearTimeout(timer);
-      el.classList.remove('down');
-      if (!fired && timer !== -1) send(tap);
-      timer = -1;
-    }
-    function cancel() { clearTimeout(timer); timer = -1; el.classList.remove('down'); }
-    el.addEventListener('pointerdown', down);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointerleave', cancel);
-    el.addEventListener('pointercancel', cancel);
-    // A long press on a phone opens the context menu, which would cancel the hold.
-    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    // A keyboard user activating the focused button: Enter or Space is a tap.
-    el.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); send(tap); }
+  // One control: a tap, and for some a hold, which is sent instead of the tap the
+  // way the device treats Select and Home. Turning repeats while it is held.
+  function control(id, tap, hold, repeats) {
+    var el = $(id), timer = 0, down = false, done = false;
+    var c = {
+      press: function () {
+        if (down) return;
+        down = true; done = false;
+        el.classList.add('down');
+        if (repeats) {
+          send(tap); done = true;
+          timer = setTimeout(function again() { send(tap); timer = setTimeout(again, REPEAT_MS); }, REPEAT_AFTER);
+        } else if (hold) {
+          timer = setTimeout(function () { done = true; send(hold); }, HOLD_MS);
+        }
+      },
+      release: function (cancelled) {
+        if (!down) return;
+        down = false;
+        clearTimeout(timer);
+        el.classList.remove('down');
+        if (!done && !cancelled) send(tap);
+      }
+    };
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+      c.press();
     });
+    el.addEventListener('pointerup', function (e) {
+      // Slid off before letting go: a change of mind, not a press.
+      var r = el.getBoundingClientRect();
+      c.release(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+    });
+    el.addEventListener('pointercancel', function () { c.release(true); });
+    // The mouse does not take the focus, or Enter would press this button again
+    // rather than the knob.
+    el.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    // A long press on a phone opens a menu, which would cancel the hold.
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    // Reached with Tab, or pressed by a screen reader: a click with no pointer.
+    el.addEventListener('click', function (e) { if (e.detail === 0) send(tap); });
+    return c;
   }
 
   function wireButtons() {
-    holdable(document.getElementById('b-ccw'), EV.ccw, 0);
-    holdable(document.getElementById('b-cw'), EV.cw, 0);
-    holdable(document.getElementById('b-back'), EV.back, 0);
-    holdable(document.getElementById('b-select'), EV.select, EV.selectHold);
-    holdable(document.getElementById('b-home'), EV.home, EV.homeHold);
+    var ccw = control('b-ccw', EV.ccw, 0, true);
+    var cw = control('b-cw', EV.cw, 0, true);
+    var back = control('b-back', EV.back);
+    var select = control('b-select', EV.select, EV.selectHold);
+    var home = control('b-home', EV.home, EV.homeHold);
 
-    document.getElementById('b-net').addEventListener('click', function (e) {
-      var on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
-      e.currentTarget.setAttribute('aria-pressed', on ? 'true' : 'false');
-      e.currentTarget.textContent = on ? 'Wi-Fi: on' : 'Wi-Fi: off';
-      x.sim_net(on ? 1 : 0);
+    var net = $('b-net');
+    net.addEventListener('click', function (e) {
+      netOn = !netOn;
+      net.setAttribute('aria-pressed', netOn ? 'true' : 'false');
+      net.textContent = netOn ? 'Wi-Fi: on' : 'Wi-Fi: off';
+      if (x) x.sim_net(netOn ? 1 : 0);
+      if (e.detail) net.blur();
     });
-    document.getElementById('b-reset').addEventListener('click', start);
+    $('b-reset').addEventListener('click', function (e) { start(); if (e.detail) e.currentTarget.blur(); });
 
-    // The knob, on the wheel.
-    canvas.addEventListener('wheel', function (e) {
+    // The knob, on the wheel. A notch of a mouse wheel is one step; a trackpad sends
+    // many small moves, which are added up until they make one.
+    var turned = 0;
+    function wheel(e) {
+      if (e.ctrlKey) return;                       // zooming the page
       e.preventDefault();
-      send(e.deltaY > 0 ? EV.cw : EV.ccw);
-    }, { passive: false });
+      turned += e.deltaMode ? e.deltaY * 40 : e.deltaY;
+      if (Math.abs(turned) < 40) return;
+      send(turned > 0 ? EV.cw : EV.ccw);
+      turned = 0;
+    }
+    bezel.addEventListener('wheel', wheel, { passive: false });
+    $('b-select').addEventListener('wheel', wheel, { passive: false });
 
-    // The keyboard. Enter and h are held for their hold gestures; the rest tap.
-    var keyTimer = {}, keyFired = {};
-    var taps = {
-      ArrowUp: EV.ccw, ArrowLeft: EV.ccw, ArrowDown: EV.cw, ArrowRight: EV.cw,
-      Backspace: EV.back, Escape: EV.back
+    // The keyboard, while the simulator is on the screen.
+    var KEYS = {
+      ArrowUp: ccw, ArrowLeft: ccw, ArrowDown: cw, ArrowRight: cw,
+      Backspace: back, Escape: back, Enter: select, ' ': select, h: home, H: home
     };
-    var holds = { Enter: [EV.select, EV.selectHold], ' ': [EV.select, EV.selectHold],
-                  h: [EV.home, EV.homeHold], H: [EV.home, EV.homeHold], Home: [EV.home, EV.homeHold] };
+    var held = {};                                 // physical key -> the control it holds
     window.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      var t = e.target && e.target.tagName;
-      if (t === 'INPUT' || t === 'TEXTAREA') return;
-      if (e.target && e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
-      if (taps[e.key] !== undefined) { e.preventDefault(); send(taps[e.key]); return; }
-      var h = holds[e.key];
-      if (h && !e.repeat) {
-        e.preventDefault();
-        keyFired[e.key] = false;
-        keyTimer[e.key] = setTimeout(function () { keyFired[e.key] = true; send(h[1]); }, HOLD_MS);
-      }
+      var c = KEYS[e.key];
+      if (!c) return;
+      var on = e.target && e.target.closest ? e.target.closest('a, button, input, textarea, select, summary') : null;
+      if (on && (c === select || !unit.contains(on))) return;       // that element's own key
+      var r = unit.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      e.preventDefault();
+      if (e.repeat || held[e.code]) return;
+      held[e.code] = c;
+      c.press();
     });
     window.addEventListener('keyup', function (e) {
-      var h = holds[e.key];
-      if (!h || keyTimer[e.key] === undefined) return;
-      clearTimeout(keyTimer[e.key]);
-      delete keyTimer[e.key];
-      if (!keyFired[e.key]) send(h[0]);
+      if (held[e.code]) { held[e.code].release(); delete held[e.code]; }
+    });
+    window.addEventListener('blur', function () {
+      for (var k in held) held[k].release(true);
+      held = {};
     });
   }
 
@@ -170,30 +195,26 @@
 
   var bytes = null;
 
-  function instantiate() {
-    return WebAssembly.instantiate(bytes, {}).then(function (r) {
-      x = r.instance.exports;
-      x._initialize();
-    });
-  }
-
   function start() {
     lastGen = -1; lastPanel = -1; lastTs = 0; carry = 0;
-    statusEl.textContent = 'starting…';
+    statusEl.textContent = 'Loading';
     var go = bytes ? Promise.resolve() : fetch(new URL(WASM, document.baseURI)).then(function (r) {
-      if (!r.ok) throw new Error('could not load ' + WASM + ' (' + r.status + ')');
+      if (!r.ok) throw new Error('Could not load the simulator (' + r.status + ').');
       return r.arrayBuffer();
     }).then(function (b) { bytes = b; });
-    go.then(instantiate).then(function () {
+    go.then(function () { return WebAssembly.instantiate(bytes, {}); }).then(function (r) {
+      var m = r.instance.exports;
+      m._initialize();
       // The visitor's local time as seconds, so the status bar shows their clock.
       var now = new Date();
       var local = Math.floor(now.getTime() / 1000) - now.getTimezoneOffset() * 60;
-      if (!x.sim_init(local)) throw new Error('the runner refused to start');
-      var p = x.sim_build();
-      var s = '', m = new Uint8Array(x.memory.buffer);
-      while (m[p]) s += String.fromCharCode(m[p++]);
+      if (!m.sim_init(local)) throw new Error('The software refused to start.');
+      if (!netOn) m.sim_net(0);
+      x = m;
+      var p = m.sim_build(), s = '', mem = new Uint8Array(m.memory.buffer);
+      while (mem[p]) s += String.fromCharCode(mem[p++]);
       stampEl.textContent = s;
-      statusEl.textContent = 'running';
+      statusEl.textContent = '';
       errEl.hidden = true;
       if (!raf) raf = requestAnimationFrame(frame);
     }).catch(function (e) { fail(String(e && e.message || e)); });
