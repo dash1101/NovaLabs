@@ -39,3 +39,17 @@ async function start() {
 }
 wide.addEventListener('change', start);
 start();
+
+// the site's menu slides in when the mouse reaches the top edge, and away again below it
+const peek = document.getElementById('peek');
+if (peek) {
+  let away = 0;
+  const show = (on) => { clearTimeout(away); if (on) peek.classList.add('on'); else away = setTimeout(() => peek.classList.remove('on'), 350); };
+  let over = false;
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const now = e.clientY < (over ? peek.offsetHeight + 12 : 18);
+    if (now !== over) show(over = now);
+  }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => { if (over) show(over = false); });
+}
