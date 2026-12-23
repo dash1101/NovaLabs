@@ -74,7 +74,8 @@ These belong to RPCortex, and the apps use them too.
 | `lora config 915 7 125 5` | Frequency, spreading factor, bandwidth, coding rate |
 | `lora send 48656c6c6f` | Sends bytes, written in hex. This one says "Hello". |
 | `lora recv 10` | Listens for 10 seconds |
-| `nfc status`, `nfc read` | Is the reader there, and which card is on it? |
+| `nfc status 0 1` | Is the NFC reader there? The numbers are the pins for SDA and SCL. |
+| `nfc read 5 0 1` | Waits 5 seconds for a card |
 | `ibutton read 2` | Reads a key on GPIO 2 |
 | `sd status`, `sd mount`, `sd unmount` | The card slot |
 | `badusb hello.txt` | Types a script into the computer |

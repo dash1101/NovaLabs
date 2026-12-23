@@ -3,7 +3,7 @@
 Bluetooth is on the Pico 2 W, so these apps need no extra parts. They are in the **Wireless** folder. A scan takes about 12
 seconds.
 
-{{status:board|Scanning has run on a Pico 2 W. Locate, and pinging a phone, have only been tested on a computer.}}
+{{status:board|Scanning runs on a Pico 2 W from a terminal, with bt scan. The screens on this page are tested on a computer.}}
 
 ## See what is nearby
 

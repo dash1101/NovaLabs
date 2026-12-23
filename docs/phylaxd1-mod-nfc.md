@@ -17,10 +17,10 @@ The two data wires go to the same pins as the screen's. That is right. They shar
 
 ## Test it
 
-Open **System**, **Hardware**. **NFC** should say **ok**. In a terminal:
+Open **System**, **Hardware**. **NFC** should say **ok**. In a terminal, give the two pins as well:
 
 ```
-nfc status
+nfc status 0 1
 ```
 
 ## Read a card

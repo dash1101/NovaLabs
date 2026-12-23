@@ -26,7 +26,7 @@ You can start with the screen and the knob, and add one part at a time.
 
 ## Is it finished?
 
-It works, and it is still growing. The screen, the knob, Wi-Fi and Bluetooth have run on a real board. The
+It works, and it is still growing. The screen and the knob have run on a real board, and so have the Pico's Wi-Fi and Bluetooth. The
 add-on parts are written and tested on a computer, and trying each one on a real board comes next. Every
 page here says which is which. [What works today](phylaxd1-v2.md) has the full list.
 

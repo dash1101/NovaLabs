@@ -19,8 +19,9 @@ tests, but nobody has tried it with the real part wired up yet. It may well work
 
 | What | Has run |
 |---|---|
-| [Wi-Fi](phylaxd1-wifi.md): scan and join | On a board |
-| [Bluetooth](phylaxd1-bluetooth.md): scan for devices | On a board |
+| [Wi-Fi](phylaxd1-wifi.md): scan and join | On a board from a terminal. The D1's screens for it, on a computer. |
+| [LAN](phylaxd1-wifi.md#see-what-is-on-your-network): devices on your network | On a board |
+| [Bluetooth](phylaxd1-bluetooth.md): scan for devices | On a board from a terminal. The D1's screens for it, on a computer. |
 | Finding a device by its signal, and pinging a phone | On a computer |
 | [Wardrive](phylaxd1-wifi.md#map-access-points-with-wardrive): a survey of access points | On a computer |
 | [Music](phylaxd1-music.md) to a Bluetooth speaker | On a computer |
