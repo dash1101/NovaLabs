@@ -74,7 +74,7 @@ for it yet.
 |  | `ir_rx` | **7** | IR receiver |
 | Feedback | `buzzer` | **27** | Buzzer |
 |  | `vibe` | **28** | Vibration motor |
-| Sensors | `dht` | **3** | DHT11/22 data |
+| Sensors | `dht` | **3** | DHT11 data |
 | Power sense | `battery` | _unset_ | Battery ADC (via divider). Optional - unset unless wired |
 |  | `vbus` | _unset_ | USB-power sense |
 
@@ -108,7 +108,7 @@ for it yet.
 | Feedback | `buzzer` | **40** | Buzzer |
 |  | `vibe` | **41** | Vibration motor |
 |  | `led` | **48** | Status LED |
-| Sensors | `dht` | **2** | DHT11/22 data |
+| Sensors | `dht` | **2** | DHT11 data |
 |  | `ibutton` | **1** | iButton / 1-Wire |
 | Power sense | `battery` | _unset_ | Battery ADC (via divider). Optional - unset unless wired |
 |  | `vbus` | _unset_ | USB-power sense |
@@ -144,7 +144,7 @@ for it yet.
 |  | `ir_rx` | **7** | IR receiver |
 | Feedback | `buzzer` | **27** | Buzzer |
 |  | `vibe` | **28** | Vibration motor |
-| Sensors | `dht` | **3** | DHT11/22 data |
+| Sensors | `dht` | **3** | DHT11 data |
 | Power sense | `battery` | _unset_ | Battery ADC (via divider). Optional - unset unless wired |
 |  | `vbus` | _unset_ | USB-power sense |
 
