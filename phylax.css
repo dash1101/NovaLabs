@@ -193,19 +193,77 @@ a.link-card:hover, a.contact-card:hover { background: var(--card-hover); border-
 @media (max-width: 520px) { .partlist { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- simulator ---- */
-.sim-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(18px, 3vw, 32px); align-items: start; padding-bottom: clamp(48px, 7vw, 90px); }
-@media (max-width: 900px) { .sim-grid { grid-template-columns: minmax(0, 1fr); } }
-.sim-unit { padding: clamp(12px, 2.6vw, 26px); border-radius: 26px; }
+/* The device on the left from the top of the page, and the words beside it; on a phone the words that open the
+   page come first. Both devices, the D-pad one and the knob one, stand in one cell, so changing over moves nothing. */
+.sim-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "unit head" "unit side"; grid-template-rows: auto 1fr; column-gap: clamp(24px, 4vw, 56px); padding-block: clamp(20px, 3vw, 36px) clamp(48px, 7vw, 90px); }
+.sim-head { grid-area: head; padding: clamp(12px, 3vw, 40px) 0 26px; }
+.sim-head h1 { margin-bottom: 14px; }
+.sim-unit { grid-area: unit; align-self: start; position: relative; padding: 20px; border-radius: 26px; overflow: hidden; }
+.sim-side { grid-area: side; align-content: start; }
 [data-theme="light"] .sim-unit { background: var(--ink-2); }   /* the device is solid on a light page */
-.bezel { position: relative; width: 100%; padding: 12px; border-radius: 16px; background: var(--ink-0); border: 1px solid var(--line-hi); box-shadow: inset 0 0 24px rgba(248,113,113,.08); }
-#oled { display: block; image-rendering: pixelated; border-radius: 6px; width: 100%; height: auto; aspect-ratio: 2 / 1; background: #04080e; transition: opacity .25s; }
-/* The gaps between an OLED's pixels. One cell per panel pixel, so it stays aligned at any width. */
-.bezel .grid { position: absolute; inset: 12px; border-radius: 6px; pointer-events: none;
-  background-image: linear-gradient(to right, rgb(var(--lo) / calc(.42 * var(--shade))) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--lo) / calc(.42 * var(--shade))) 1px, transparent 1px);
-  background-size: calc(100% / 128) calc(100% / 64); }
-.bezel.off { box-shadow: none; }
-#status { color: var(--dim); font: 400 13px/1.4 var(--mono); margin: 0; text-align: center; }
-#status:not(:empty) { margin-top: 12px; }
+.sim-views { display: grid; justify-items: center; }
+.sim-view { grid-area: 1 / 1; transition: opacity .2s ease; }
+.sim-view[inert] { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
+.sim-unit canvas { display: block; aspect-ratio: 2 / 1; transition: opacity .25s; }
+
+/* The shell: a picture, the live screen on its glass, and a button over every button in it. */
+/* The top of the antenna goes behind the edge of the panel, so that every button is in the window from the start;
+   the shell itself begins at .908 of the picture's width, and stays under the switches. */
+.sh { --w: clamp(300px, calc((100svh - 60px) * .4), 430px); position: relative; width: var(--w); max-width: 100%; margin-top: clamp(-150px, calc(166px - .908 * var(--w)), 0px); }
+.sh picture, .sh img { display: block; width: 100%; height: 100%; }
+.sh img { -webkit-user-drag: none; user-select: none; }
+.sh > canvas, .sh-b, .sh-press { position: absolute; }
+.sh-b { padding: 0; border: 0; background: none; touch-action: none; cursor: pointer; border-radius: 22%; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.sh-ok, .sh-back, .sh-home { border-radius: 50%; }
+.sh-b::after { content: ""; position: absolute; inset: 12%; border-radius: inherit; background: #fff; opacity: 0; transition: opacity .12s; pointer-events: none; }
+.sh-ok::after { background: #000; }
+.sh-b.down::after { opacity: .16; transition-duration: .03s; }
+.sh-b:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; }
+/* The same places, drawn with the button down. They are there from the start, so a press has nothing to load. */
+.sh-press { pointer-events: none; opacity: 0; background-image: url("img/d1/shell/pressed-pad.webp"); background-size: 500% 100%; will-change: opacity; }
+.sh-press.on { opacity: 1; }
+.sh-press.p-down { background-position: 25% 0; }
+.sh-press.p-left { background-position: 50% 0; }
+.sh-press.p-right { background-position: 75% 0; }
+.sh-press.p-ok { background-position: 100% 0; }
+.sh-press.p-back, .sh-press.p-home { background-image: url("img/d1/shell/pressed-round.webp"); background-size: 200% 100%; }
+.sh-press.p-home { background-position: 100% 0; }
+/* d1-shell: written by site/d1_shell.py */
+.sh { aspect-ratio: 60 / 169.5; }
+.sh-screen { left: 25.483%; top: 39.912%; width: 49.033%; height: 8.673%; }
+.sh-up { left: 41.500%; top: 55.929%; width: 17.000%; height: 6.254%; }
+.sh-down { left: 41.500%; top: 68.201%; width: 17.000%; height: 6.254%; }
+.sh-left { left: 23.833%; top: 62.183%; width: 17.667%; height: 6.018%; }
+.sh-right { left: 58.500%; top: 62.183%; width: 17.667%; height: 6.018%; }
+.sh-ok { left: 41.500%; top: 62.183%; width: 17.000%; height: 6.018%; }
+.sh-back { left: 14.333%; top: 76.755%; width: 23.000%; height: 8.142%; }
+.sh-home { left: 62.667%; top: 76.755%; width: 23.000%; height: 8.142%; }
+.sh-press { left: 24.167%; top: 56.047%; width: 51.667%; height: 18.289%; }
+.sh-press-back { left: 11.667%; top: 75.516%; width: 38.333%; height: 10.619%; }
+.sh-press-home { left: 50.000%; top: 75.516%; width: 38.333%; height: 10.619%; }
+/* d1-shell: end */
+
+/* The switches stand in the free corner beside the antenna. */
+.sim-tools { position: absolute; z-index: 2; left: 20px; top: 20px; display: grid; gap: 10px; justify-items: start; }
+.sim-pick { display: flex; padding: 3px; border: 1px solid var(--line-hi); border-radius: 999px; background: var(--ink-0); }
+.sim-pick button { min-height: 42px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--dim); font: 500 13px/1 var(--mono); cursor: pointer; transition: background .15s, color .15s; }
+.sim-pick button[aria-pressed="true"] { background: var(--ink-3); color: var(--text); box-shadow: inset 0 0 0 1px var(--red-line); }
+
+.knob-view { width: 100%; max-width: 520px; padding-top: 178px; }
+.bezel { position: relative; width: 100%; padding: 12px; border-radius: 16px; background: #04080e; border: 1px solid var(--line-hi); box-shadow: inset 0 0 24px rgba(248,113,113,.08); }
+.bezel canvas { width: 100%; height: auto; }
+.sim-large { margin: 0 0 16px; }
+.sim-large figcaption { margin-top: 8px; color: var(--faint); font: 400 12px/1.4 var(--mono); }
+#status { position: absolute; z-index: 2; left: 24px; top: 176px; color: var(--dim); font: 400 13px/1.4 var(--mono); margin: 0; }
+@media (max-width: 900px) {
+  .sim-page { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "unit" "side"; grid-template-rows: auto; padding-top: 8px; }
+  .sim-head { padding: 18px 0 18px; }
+  .sim-unit { padding: 12px; margin-bottom: 18px; }
+  .sim-tools { left: 12px; top: 12px; }
+  .sh { width: min(100%, 430px); margin-top: clamp(-150px, calc(216px - 90.8vw), 0px); }
+  .sim-large { display: none; }
+  #status { left: 16px; top: 168px; }
+}
 .controls { display: grid; gap: 12px; margin: 20px auto 0; width: 100%; max-width: 480px; }
 .knob-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; }
 .crow { display: flex; gap: 12px; }
@@ -221,8 +279,9 @@ a.link-card:hover, a.contact-card:hover { background: var(--card-hover); border-
 .crow-aux { justify-content: center; }
 .chip-btn { min-height: 44px; padding: 0 18px; background: transparent; color: var(--dim); border: 1px solid var(--line-hi); border-radius: 999px; font: 500 13px/1 var(--mono); cursor: pointer; }
 .chip-btn:hover { color: var(--text); border-color: var(--accent); }
-.stamp { color: var(--faint); font: 400 12px/1.4 var(--mono); text-align: center; margin: 16px 0 0; min-height: 1.4em; }
+.stamp { color: var(--faint); font: 400 12px/1.4 var(--mono); text-align: center; margin: 14px 0 0; min-height: 1.4em; }
 #err { margin-top: 16px; padding: 14px 16px; border: 1px solid rgb(var(--hw-rgb) / .4); border-radius: 12px; background: rgb(var(--hw-rgb) / .07); color: var(--hw); font: 400 13px/1.6 var(--mono); white-space: pre-wrap; }
+.stamp + .stamp { margin-top: 4px; }
 .sim-side { display: grid; gap: 16px; }
 .sim-note { padding: 20px 22px; }
 .sim-note h2 { font-size: 1.15rem; margin-bottom: 8px; }
@@ -231,6 +290,10 @@ a.link-card:hover, a.contact-card:hover { background: var(--card-hover); border-
 .sim-keys { margin: 12px 0 0; }
 .sim-keys > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .94rem; }
 .sim-keys dd { margin: 0; color: var(--dim); }
+.sim-try { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sim-shell { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 20px; align-items: center; }
+.sim-shell img { display: block; width: 100%; height: auto; }
+@media (max-width: 420px) { .sim-shell { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; } }
 
 /* ---- the simulator band on the Phylax D1 page ---- */
 .sim-band { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(22px, 4vw, 48px); align-items: center; padding: clamp(18px, 3vw, 32px); }

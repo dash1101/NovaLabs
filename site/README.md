@@ -26,7 +26,7 @@ A build fails on a broken link, a missing anchor, or a `{{placeholder}}` left un
 | An RPCortex guide | not here: `site/docs/` in RPCortex-site, see "Guides on both sites" |
 | The order, the groups, the names and the descriptions of the guides, and the words people search for | `site/data/docs.json` |
 | Wires, the Pico 2 W picture, status lines in a guide | `site/docs_parts.py`. The GPIO numbers come from the generated table in `docs/d1/wiring.md` |
-| The small screens in the guides | `python3 site/d1_screens.py` (a Python with playwright) takes them from the simulator into `img/d1/sim/` |
+| The small screens | `python3 site/d1_screens.py` (a Python with playwright) takes the Phylax D1 page's from the simulator into `img/d1/sim/`; with `--guides` and the module of the version they are about, the guides' |
 | The part picker (`d1-parts.html`) | words: `site/data/d1-parts.json`; rules and page: `js/d1-parts.js`; looks: `css/d1-parts.css`. Pins, parts and prices are never typed there, see "The part picker" |
 | A Phylax D1 render | `img/d1/render/`: each render in AVIF, WebP and JPEG at a few widths, made from the case model's `preview/photo_*.png`. The numbered dots on the Phylax D1 page and the round crops on the Phylax D2 page are positions in the exploded render, as fractions of its width and height |
 | The brand mark, favicon and profile pictures | Brand v2. The wordmark is "Phylax" in the heading face, Bricolage Grotesque 700, outlined and slanted 13 degrees, a red spark at the P and three red bars under the whole word, light to deep: #fca5a5, #ef4444, #b91c1c. The nav carries the lockup, `img/brand/lockup-v2.svg` (`lockup-v2-dark.svg`, with near-black letters, in the light theme): the profile picture without its ground (the big P with its spark, "hylax" set smaller under the spark beside the P's stem, the bars under the whole word). The footer and the site-wide link-preview card (`site/og.html`, rendered to `img/og.png` at 1200 by 630) carry the wordmark, `img/brand/wordmark-v2.svg`. The icons are the lockup too: `logo.svg` on transparent, `favicon.svg` on a near-black charcoal tile, `img/brand/apple-touch-icon.png` (180 px, the profile picture itself). `site/brand_icons.py` (run with a Python that has playwright) makes the lockup and the three icons from `profile-v2.svg`. The v1 files (`wordmark.svg`, `profile.svg`, `profile-circle.svg` and their PNGs, the bold italic DejaVu Sans P) stay in `img/brand/` for now |
@@ -135,8 +135,11 @@ python3 site/test_d1_parts.py       # every combination through the picker's rul
 **Update the simulator.** `sim/phylaxd1-sim.wasm` is the Phylax D1 package for RPCortex v2 compiled to
 WebAssembly. It does not follow the source on its own: after a change to `RPCortex-v2/os/apps/phylaxd1`,
 run `os/host/build_sim.sh <this repo>/sim/phylaxd1-sim.wasm` there (it needs `zig`; the script header says how
-to get it from pip) and commit the result. Then take the guides' screens again with `python3 site/d1_screens.py`. The line under the simulator shows the build it came from. Build it
-from the commit of the version `pkg install phylaxd1` gives, so the page never shows software nobody can install.
+to get it from pip) and commit the result. Then take the Phylax D1 page's screens again with
+`python3 site/d1_screens.py`. The line under the simulator shows the build it came from. When that build is newer
+than what `pkg install phylaxd1` gives, the page has to say so, because the guides are about the one people have.
+The shell on the page is a picture with a button over every button in it: `site/d1_shell.py` makes the pictures
+from the shell's renders and writes the places into `phylax.css`, and its `--check` says whether they still agree.
 `js/sim.js` passes keys in and draws the screen; the page itself is `site/pages/d1-sim.html`, and the small screens
 on the Phylax D1 page are `img/d1/sim/`, 512 by 256 pictures of the simulator's own screen.
 

@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Take the pictures of the Phylax D1's screen that the guides use, from the simulator.
+"""Take pictures of the Phylax D1's screen from the simulator, into img/d1/sim/.
 
-    python3 site/d1_screens.py                 every picture, into img/d1/sim/
-    python3 site/d1_screens.py nfc-read power  only these
+    python3 site/d1_screens.py                 the ones on the Phylax D1 page
+    python3 site/d1_screens.py new-send        only this
+    python3 site/d1_screens.py --guides --wasm OLD.wasm    the ones in the guides
     --chrome PATH                              a Chromium to use instead of playwright's own
 
-Needs a Python with playwright. It runs sim/phylaxd1-sim.wasm, the package the simulator page shows, and
-presses the keys listed below, so the pictures follow the software: after a new sim/phylaxd1-sim.wasm, run
-this, look at the pictures, and build the site. The ones named home, wifi, subghz and dice belong to the
-Phylax D1 page and are used by the guides too; they are not made here.
+Needs a Python with playwright. It presses the keys listed below in a simulator module. The Phylax D1 page's
+pictures come from sim/phylaxd1-sim.wasm, the one the simulator page runs: after a new one, run this, look at
+them, and build the site. The guides are about version 1.9.0, whose menus are different, so theirs need that
+version's module (it is in this repository's history); home, wifi, subghz and dice are among them, and are
+not made here.
 """
 
 import argparse
@@ -21,9 +23,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 # A key each: the numbers of nova::Event, as js/sim.js has them.
-KEYS = {"cw": 1, "ccw": 2, "sel": 3, "back": 4, "home": 5, "hold": 6, "homehold": 7}
+KEYS = {"cw": 1, "ccw": 2, "sel": 3, "back": 4, "home": 5, "hold": 6, "homehold": 7, "sendhold": 6}
 
-# From the home screen: folders and apps are rings, and one step of "ccw" is the next one.
+# The Phylax D1 page, with the interface the simulator page shows.
+PAGE_STEPS = [
+    "!new-home",
+    "sel !new-signals sel sel w5000 !new-captured",
+    "sel sel cw sel sel sendhold w300 !new-send",
+]
+
+# The guides, version 1.9.0. From the home screen: folders and apps are rings, and one step of "ccw" is the next one.
 # wN waits N milliseconds of the device's time, key*N presses it N times, !name takes the picture.
 STEPS = [
     "@boot w3100 !boot",
@@ -51,6 +60,7 @@ START = """async ([b64, wait]) => {
   const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
   const m = (await WebAssembly.instantiate(bytes, {})).instance.exports;
   m._initialize();
+  window.m = m;
   m.sim_init(Date.UTC(2026, 11, 22, 14, 30) / 1000);
   window.run = ms => { for (let i = 0; i < ms; i += 20) m.sim_frame(20); };
   window.key = k => { m.sim_key(k); run(400); };
@@ -79,12 +89,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--chrome")
+    ap.add_argument("--guides", action="store_true", help="the guides' pictures; needs --wasm")
+    ap.add_argument("--wasm", default=os.path.join(ROOT, "sim", "phylaxd1-sim.wasm"))
     a = ap.parse_args()
-    with open(os.path.join(ROOT, "sim", "phylaxd1-sim.wasm"), "rb") as f:
+    if a.guides and a.wasm == ap.get_default("wasm"):
+        ap.error("--guides needs --wasm: the module of the version the guides are about")
+    with open(a.wasm, "rb") as f:
         module = base64.b64encode(f.read()).decode()
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=a.chrome) if a.chrome else p.chromium.launch()
-        for steps in STEPS:
+        for steps in STEPS if a.guides else PAGE_STEPS:
             steps = steps.split()
             if a.names and not any(s[1:] in a.names for s in steps if s[0] == "!"):
                 continue
@@ -101,6 +115,8 @@ def main():
                     page.evaluate("ms => run(ms)", int(s[1:]))
                 else:
                     name, _, n = s.partition("*")
+                    if name == "sendhold":
+                        page.evaluate("m.sim_hold(1)")
                     for _ in range(int(n or 1)):
                         page.evaluate("k => key(k)", KEYS[name])
             page.close()
