@@ -489,7 +489,6 @@ export function mount(box, opt) {
         // the still of this scene comes up first; then nothing is seen of the change
         if (m.scene !== screenHave || S.scr.t < 1 || S.scr.v < 0.98) return false;
         live.on = true;
-        if (killed) live.radios(false);
       }
       if (m) {
         live.next = null;
@@ -762,6 +761,7 @@ export function mount(box, opt) {
       if (!view.spin) settleSpin();
       wantScreen(screenAt(0));
       live.show(screenWant);
+      live.radios(true);
       aim(true);
     },
     // how far the current chapter has scrolled (0..1): the kill switch flips past the middle

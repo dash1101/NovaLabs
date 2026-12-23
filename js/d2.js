@@ -76,7 +76,7 @@
     capN.textContent = n;
     capT.textContent = ch.getAttribute('data-title') || '';
     if (asked.chapter === ch) asked.here = true; else if (asked.here) asked = {};      // it was seen: the next visit starts from the first screen
-    if (viewer) viewer.show(info(ch));
+    if (viewer) { viewer.show(info(ch)); viewer.progress(progress(ch)); }
     else { setStill(ch.getAttribute('data-still')); if (noModel) setFlat(ch); }
   }
 
@@ -133,6 +133,7 @@
     }
     var s = info(ch), all = s.s.split(' '), v = box.getAttribute('data-v-screens');
     var name = s.pick || all[Math.min(all.length - 1, Math.floor(progress(ch) * all.length))];
+    if (s.kill && progress(ch) > .42) name = 'killed';
     if (name === flatName) return;
     flatName = name;
     flat.src = box.getAttribute('data-screens') + name + '.webp' + (v ? '?v=' + v : '');

@@ -205,7 +205,7 @@ export async function module(base) {
 
 /* ---- as a worker: {base}, then {scene}, {run}, {radios}; a picture's memory comes back as {back} ---- */
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
-  let base = '', mod = null, dev = null, name = '', run = true, last = 0, timer = 0, spare = [], turnNo = 0;
+  let base = '', mod = null, dev = null, name = '', run = true, last = 0, timer = 0, spare = [], turnNo = 0, radios = true;
   const FRAME = 33;
   const send = () => {
     if (!dev || !dev.live || !dev.changed || !spare.length) return;        // the page has not drawn the last two: this one can wait
@@ -235,6 +235,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
         const d = await Device.on(base, await (mod ||= module(base)));
         await s.go(d);
         if (me !== turnNo) return;
+        if (!radios) d.radios(false);                // the switch stays as it is when a scene begins again
         d.slow = d.live = d.changed = true; d.cut = again;
         dev = d;
         begin();
@@ -247,7 +248,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
     if (m.base) { base = m.base; spare = [new ArrayBuffer(W * H * 4), new ArrayBuffer(W * H * 4)]; }
     if (m.back) spare.push(m.back);
     if (m.run !== undefined) { run = m.run; begin(); }
-    if (m.scene !== undefined && m.scene !== name) show(m.scene);
-    if (m.radios !== undefined && dev && dev.live) dev.radios(m.radios);
+    if (m.scene !== undefined && m.scene !== name) { radios = true; show(m.scene); }
+    if (m.radios !== undefined) { radios = m.radios; if (dev && dev.live) dev.radios(radios); }
   };
 }
