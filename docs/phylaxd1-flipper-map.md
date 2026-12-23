@@ -2,15 +2,15 @@
 
 How the Phylax D1 (a Raspberry Pi Pico 2 W + RPCortex + the `phylaxd1` package) lines up with
 the Flipper Zero, what's done, and what each missing piece needs. This guides what
-to build and what hardware to add. The package version this tracks is whatever
-`repo/index.json` currently lists for PhylaxD1; the status marks below move with it.
+to build and what hardware to add. The marks are for the MicroPython build on RPCortex v1, which has the
+longer feature list; [Phylax D1 on RPCortex v2](phylaxd1-v2.md) says where the C++ build stands.
 
 Legend: ✅ working · 🟡 partial / device-pending · 🔧 needs hardware · 🗺 roadmap
 
 ## Sub-GHz (315/433/868/915 MHz)
 | Flipper | Phylax D1 | Notes |
 |---|---|---|
-| Read/replay OOK remotes (garage, some car fobs) | 🟡 CC1101 detected; capture/replay 🗺 | CC1101 is wired + ID-detected. OOK timing capture + replay is the next RF build. Rolling codes (KeeLoq) can't be replayed by design. |
+| Read/replay fixed-code OOK remotes (your own garage or gate remote) | 🟡 CC1101 detected | Sending saved codes and Flipper `.sub` files is written; capture, save and replay are written in the C++ build. Neither has been tried on the air yet. Rolling codes (KeeLoq) can't be replayed by design. |
 | Frequency analyzer / RSSI | 🗺 | CC1101 can report RSSI; a scanner app is straightforward. |
 
 ## 125 kHz RFID (LF)
@@ -28,7 +28,7 @@ Legend: ✅ working · 🟡 partial / device-pending · 🔧 needs hardware · �
 | Flipper | Phylax D1 | Notes |
 |---|---|---|
 | Receive a remote signal | ✅ | Raw mark/space capture; saved as a Flipper `.ir` file. |
-| Send a signal | ✅ | 38 kHz, ~33% duty, frames repeated (real-remote behaviour). |
+| Send a signal | ✅ | 38 kHz, ~33% duty, frames repeated (as a real remote does). |
 | Universal remote + saved IR library | ✅ | The IR app is a `.ir` file library: a file = a remote of named buttons. |
 | Learn → store → replay a specific code | ✅ | Record → `.ir` → replay; **Flipper `.ir` files interoperate both ways**. |
 
@@ -45,15 +45,15 @@ Legend: ✅ working · 🟡 partial / device-pending · 🔧 needs hardware · �
 | WiFi scan / connect | ✅ | Background manager + scan app. |
 | WiFi recon / deauth-detect / sniff | 🟡 scan ✅ / sniff 🗺 | Promiscuous mode is not available on the Pico 2 W's radio. |
 | Bluetooth LE scan | ✅ | BLE scan app. |
-| **LoRa P2P / mesh messaging** | 🟡 P2P foundation done; mesh 🗺 | Flipper Zero has no built-in LoRa radio. Packet layer done + tested; SX1276 driver device-pending; Messages app (point-to-point). Meshtastic-style mesh routing is the headline roadmap item. |
-| GPS | ✅ | NEO-M8N: RX + satellites-in-view; live-coordinates app next. |
+| **LoRa P2P / mesh messaging** | 🟡 written, needs a second unit | Flipper Zero has no built-in LoRa radio. The SX1276 answered on the first build. Messages, relaying and AES-128 are written and tested on a computer; two units have not talked over the air yet. |
+| GPS | ✅ | NEO-M8N: position, satellites in view. |
 | **Web control panel (phone)** | ✅ | Run apps and the shell from a browser. Flipper has its own phone app. |
 
 ## Platform / UX
 | Flipper | Phylax D1 | Notes |
 |---|---|---|
-| App/plugin ecosystem | 🟡 RPCortex packages ✅ / Phylax UI app repo 🗺 | OS has a full package manager; downloadable Phylax UI apps (script-apps) are roadmap. |
-| Scripting | 🟡 RPCortex `.rps` ✅ / Phylax script UI 🗺 | Button-grid script apps (IR remote, LoRa buttons) are the next build. |
+| App/plugin ecosystem | ✅ | The OS has a full package manager, and the D1 has its own app store for small apps. |
+| Scripting | ✅ RPCortex `.rps`, Python apps, button grids | A script can be a page of buttons, for example an IR remote. |
 | Animated UI, PIN lock, settings | ✅ | Icon gallery, PIN lock, kitted settings, web panel. |
 | Battery life | 🟡 platform-bound | A Pico 2 W with WiFi on won't match Flipper's STM32 deep-sleep. The trade is capability for runtime. |
 
@@ -64,6 +64,6 @@ Legend: ✅ working · 🟡 partial / device-pending · 🔧 needs hardware · �
 
 ## What to add to close the biggest gaps
 1. **125 kHz LF module** (RDM6300 / T5577 + coil) → match Flipper's 125 kHz reading.
-2. **Sub-GHz OOK capture/replay** on the CC1101 (software).
-3. **IR learn/library + button-grid script UI** (software).
+2. **Sub-GHz on the air**: trying capture and replay with the CC1101 wired up.
+3. **IR learning in the C++ build**, which only detects a signal today.
 4. **Second LoRa board** to actually test/use the mesh.

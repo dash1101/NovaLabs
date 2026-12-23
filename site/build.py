@@ -249,7 +249,7 @@ class Site:
         lv1 = d.get("legend_v1", d["legend"])
         for c in d["categories"]:
             tag = '<span class="pct">%s</span>' % c["tag"] if c.get("tag") else ""
-            items = "".join('<div class="feat">%s <span class="badge b-%s">%s</span></div>'
+            items = "".join('<div class="feat"><span>%s</span> <span class="badge b-%s">%s</span></div>'
                             % (i["text"], i["status"], lv1[i["status"]]) for i in c["items"])
             note = '<p class="progress-note">%s</p>' % c["note"] if c.get("note") else ""
             prog += '<div class="panel cat"><h3>%s %s</h3>%s%s</div>' % (c["name"], tag, items, note)
@@ -271,7 +271,7 @@ class Site:
             pcts[t["id"]] = pct
             done = sum(1 for i in items if i["status"] in ("done", "hw"))
             def rows(g):
-                return "".join('<div class="feat">%s <span class="badge b-%s">%s</span></div>'
+                return "".join('<div class="feat"><span>%s</span> <span class="badge b-%s">%s</span></div>'
                                % (i["text"], i["status"], d["legend"][i["status"]]) for i in g["items"])
             todo = [g for g in t["groups"] if g["name"] != "Done"]
             fin = [g for g in t["groups"] if g["name"] == "Done"]

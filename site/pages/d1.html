@@ -9,7 +9,7 @@ path: d1.html
   <div>
     <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Phylax D1</div>
     <h1>A multi-tool you build yourself.</h1>
-    <p class="lede">A pocket tool for sub-GHz radio, LoRa, NFC, infrared, Wi-Fi and Bluetooth. You build it around a Raspberry Pi Pico 2 W from modules anyone can buy. It runs RPCortex, and the Phylax D1 itself is an RPCortex package.</p>
+    <p class="lede">A pocket tool for sub-GHz radio, LoRa, NFC, infrared, <span class="nw">Wi-Fi</span> and Bluetooth. You build it around a Raspberry Pi <span class="nw">Pico 2 W</span> from modules anyone can buy. It runs RPCortex, and the Phylax D1 itself is a free RPCortex package.</p>
     <div class="pills" style="margin-top:22px"><span class="pill ok"><i></i>Mostly finished</span><span class="pill idle"><i></i>Kit prototype</span><span class="pill idle"><i></i>Off-the-shelf modules</span></div>
     <div class="actions">
       <a class="btn btn-primary" href="#progress">Build progress &middot; {{d1_pct_d1}}%</a>
@@ -28,20 +28,21 @@ path: d1.html
 
 <section class="wrap sec" id="what">
   <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Where it stands</div><h2>Mostly finished, and staying a kit</h2>
-    <p>The Phylax D1 is mostly finished, and it&rsquo;s staying a breadboard and kit prototype. Every part is an off-the-shelf module and there&rsquo;s no custom circuit board, so you wire it up on a breadboard or inside a printed case of your own. Put RPCortex on a Pico 2 W, run <code>pkg install novad1</code>, and the Phylax D1 GUI comes up with its background services. The OS and the package both update over Wi-Fi. From here on most of the D1&rsquo;s work is in the software, and the hardware ideas it couldn&rsquo;t hold went into the <a href="{{root}}d2.html">Phylax D2</a>.</p></div>
+    <p>The hardware is settled. Every part is an off-the-shelf module and there&rsquo;s no custom circuit board, so you wire it up on a breadboard or inside a printed case of your own. Put RPCortex on a <span class="nw">Pico 2 W</span>, run <code>pkg install phylaxd1</code>, and after <code>sudo phylaxd1 setup</code> its screen comes on every time the board does. The OS and the package both update over Wi-Fi.</p>
+    <p>What&rsquo;s left is mostly software. The screen and the knob work on a real board today. The radio apps are written and tested on a computer, and the next job is trying them with the modules wired up. The hardware ideas that didn&rsquo;t fit went into the <a href="{{root}}d2.html">Phylax D2</a>.</p></div>
   <div class="cap-grid">
     <div class="cap"><span class="cap-glyph" aria-hidden="true">RF</span><div><strong>Sub-1&nbsp;GHz RF</strong><span class="d">Capture, save and replay with a CC1101</span></div></div>
     <div class="cap"><span class="cap-glyph" aria-hidden="true">NFC</span><div><strong>NFC</strong><span class="d">Read, dump and save cards with a PN532</span></div></div>
-    <div class="cap"><span class="cap-glyph" aria-hidden="true">IR</span><div><strong>Infrared</strong><span class="d">Receive and send, towards a learning remote</span></div></div>
-    <div class="cap"><span class="cap-glyph" aria-hidden="true">GPS</span><div><strong>LoRa &amp; GPS</strong><span class="d">Long-range messages, position and wardriving</span></div></div>
-    <div class="cap"><span class="cap-glyph" aria-hidden="true">HID</span><div><strong>BadUSB / HID</strong><span class="d">Scripted keyboard payloads over USB</span></div></div>
-    <div class="cap"><span class="cap-glyph" aria-hidden="true">SD</span><div><strong>MicroSD</strong><span class="d">Captures, dumps, scripts and files</span></div></div>
+    <div class="cap"><span class="cap-glyph" aria-hidden="true">IR</span><div><strong>Infrared</strong><span class="d">Spots a remote&rsquo;s signal now; learning and replaying it come next</span></div></div>
+    <div class="cap"><span class="cap-glyph" aria-hidden="true">GPS</span><div><strong>LoRa &amp; GPS</strong><span class="d">Short long-range messages, your position, and Wi-Fi surveys</span></div></div>
+    <div class="cap"><span class="cap-glyph" aria-hidden="true">HID</span><div><strong>BadUSB / HID</strong><span class="d">Types a saved script into a computer over USB</span></div></div>
+    <div class="cap"><span class="cap-glyph" aria-hidden="true">SD</span><div><strong>MicroSD</strong><span class="d">Opens files from a card; what you capture is saved on the board</span></div></div>
   </div>
   <p class="progress-note">For research, for learning, and on gear you own. The parts start at about $20, and the <a href="{{root}}docs/phylaxd1-bom.html">parts list</a> has every tier.</p>
 </section>
 
 <section class="wrap sec" id="inside">
-  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Inside</div><h2>The reference build</h2><p>This is the reference build the printed case was drawn around, with each module at the size its maker publishes. Nothing here is fixed. The plan is for you to pick your own screen, D-pad or knob, GPS and radio modules when you set up the package, so you can build it with what you have or make your own case and board. That setup isn&rsquo;t in the package yet. The optional GPS, sensor and vibration modules are left out of this build.</p></div>
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Inside</div><h2>The reference build</h2><p>These are the parts the printed case was drawn around, each at the size its maker publishes. You don&rsquo;t have to match them. You can already choose between three kinds of screen and move any pin, and a setup that asks what you have (knob or D-pad, which GPS, which radios) is next. The case is a design on a computer so far, and nobody has test-fitted it with the real parts. The optional GPS, sensor and vibration modules are left out of this build.</p></div>
   <div class="inside">
     <figure class="render glass" style="margin:0">
       <div class="hotspots">
@@ -50,7 +51,7 @@ path: d1.html
           <source type="image/webp" srcset="{{root}}img/d1/render/render-exploded-720.webp 720w, {{root}}img/d1/render/render-exploded-1200.webp 1200w, {{root}}img/d1/render/render-exploded-1600.webp 1600w" sizes="(max-width: 900px) 94vw, 540px">
           <img src="{{root}}img/d1/render/render-exploded-1200.jpg" width="1200" height="1250" alt="The Phylax D1 taken apart in layers: the lens, screen and knob on top, then the Pico 2 W, radios and NFC board on a printed deck, then the battery and the bottom of the case" loading="lazy" decoding="async">
         </picture>
-        <span class="dot" style="--x:.4201;--y:.2749" aria-hidden="true">1</span>
+        <span class="dot" style="--x:.4600;--y:.3168" aria-hidden="true">1</span>
         <span class="dot" style="--x:.3760;--y:.4422" aria-hidden="true">2</span>
         <span class="dot" style="--x:.5809;--y:.4958" aria-hidden="true">3</span>
         <span class="dot" style="--x:.5023;--y:.4520" aria-hidden="true">4</span>
@@ -74,7 +75,7 @@ path: d1.html
       <li><b>IR LED and receiver</b><span>940&nbsp;nm out, 38&nbsp;kHz in</span></li>
       <li><b>EC11 encoder</b><span>Turn to move, press to choose</span></li>
       <li><b>Home and Back</b><span>6&nbsp;mm tact switches</span></li>
-      <li><b>microSD slot</b><span>Captures, dumps and files</span></li>
+      <li><b>microSD slot</b><span>For opening files from a card</span></li>
       <li><b>TP4056 charger</b><span>USB-C at the right end</span></li>
       <li><b>1000&nbsp;mAh LiPo</b><span>A 503450-size cell</span></li>
       <li><b>Active buzzer</b><span>12&nbsp;mm, under the grille</span></li>
@@ -88,7 +89,7 @@ path: d1.html
     <div>
       <div class="kicker" style="margin-bottom:8px">Simulator</div>
       <h3>The browser simulator is paused for now</h3>
-      <p>The simulator runs the real Phylax D1 software, compiled to WebAssembly, right in the page. It is offline for a while because the Phylax D1 &amp; Phylax D2 software is changing: the D2 uses a D-pad instead of a knob, and the screens have to work with both. It comes back once that settles.</p>
+      <p>The simulator runs the real Phylax D1 software, compiled to WebAssembly, right in the page. It&rsquo;s offline for a while because the software is changing: the Phylax D2 uses a D-pad instead of a knob, and the screens have to work with both. It comes back once that settles.</p>
     </div>
   </div>
 </section>
@@ -110,18 +111,18 @@ path: d1.html
     <details class="faq-q" id="faq-what"><summary>What is the Phylax D1?</summary><div class="faq-a">
       <p>A pocket-sized tool for exploring the invisible signals around everyday things: remote controls, tap cards, TV remotes, Wi-Fi and Bluetooth. It isn&rsquo;t sold ready-made. It&rsquo;s a build-it-yourself project, put together from small ready-made parts around a Raspberry Pi Pico 2 W, a small, inexpensive computer board.</p></div></details>
     <details class="faq-q" id="faq-does"><summary>What can it do?</summary><div class="faq-a">
-      <p>It is built to record the signal from your own remote controls, save it and play it back, to read tap cards and tags, to learn TV remotes, and to send text messages over long distances with LoRa, a radio made for small messages. Not every radio has been tried on real hardware yet. With an optional GPS part it knows where it is, and plugged into a computer it can act as a keyboard and type out a saved script, a common security test. Everything it records goes on a memory card.</p>
-      <p>Some of these are still being moved over to the newest version of its software, and the <a href="#progress">build progress</a> shows where each one stands.</p></div></details>
+      <p>It&rsquo;s built to record the signal from your own remote controls, save it and play it back, to read tap cards and tags, and to send text messages over long distances with LoRa, a radio made for small messages. With an optional GPS part it knows where it is, and plugged into a computer it can act as a keyboard and type out a saved script, a common security test. What it records is saved on the board. Learning TV remotes comes next.</p>
+      <p>With the newest software, the screen, the knob, Wi-Fi and Bluetooth have run on a real board. The add-on radios are written and tested on a computer but not tried on hardware yet, and the <a href="#progress">build progress</a> shows where each one stands.</p></div></details>
     <details class="faq-q" id="faq-software"><summary>What software does it run?</summary><div class="faq-a">
       <p>It runs RPCortex, the operating system Phylax makes for small boards: the software that runs the device, the way Windows runs a PC. The Phylax D1 itself is an app for RPCortex. It installs with one command and updates over Wi-Fi, and taking it off leaves an ordinary RPCortex board.</p></div></details>
     <details class="faq-q" id="faq-build"><summary>Is it hard to build?</summary><div class="faq-a">
-      <p>It helps to enjoy tinkering, but every part is an off-the-shelf piece anyone can order, and there&rsquo;s no custom circuit board. On a breadboard, a plastic board that wires push into, no soldering iron is strictly needed. It can also go inside a 3D-printed case. The <a href="{{root}}docs/phylaxd1-bom.html">parts list</a> and the <a href="{{root}}docs/phylaxd1-wiring.html">wiring guide</a> walk through it.</p></div></details>
+      <p>It helps to enjoy tinkering, but every part is an off-the-shelf piece anyone can order, and there&rsquo;s no custom circuit board. On a breadboard, a plastic board that wires push into, you can do without a soldering iron if your parts come with their pins attached. It can also go inside a 3D-printed case of your own. The <a href="{{root}}docs/phylaxd1-bom.html">parts list</a> and the <a href="{{root}}docs/phylaxd1-wiring.html">wiring guide</a> walk through it.</p></div></details>
     <details class="faq-q" id="faq-cost"><summary>How much does it cost?</summary><div class="faq-a">
-      <p>The parts start at about $20, and come to about $75 with everything. The software is free.</p></div></details>
+      <p>The parts start at about $20, and come to about $75 with everything, before shipping. You buy them yourself, from any shop that has them. The software is free.</p></div></details>
     <details class="faq-q" id="faq-finished"><summary>Is it finished?</summary><div class="faq-a">
-      <p>Mostly. The hardware is settled, and most of the work left is in the software. The <a href="#progress">build progress</a> on this page shows what is done and what is still to come, and the simulator that runs it in a web browser is paused for now.</p></div></details>
+      <p>Mostly. The choice of parts is settled, and the work left is in the software and in trying each radio on a real board. The <a href="#progress">build progress</a> on this page shows what is done and what is still to come.</p></div></details>
     <details class="faq-q" id="faq-d2"><summary>How is it different from the Phylax D2?</summary><div class="faq-a">
-      <p>The Phylax D1 came first, and stays the build-it-yourself kit. The <a href="{{root}}d2.html">Phylax D2</a> is the purpose-built one: a single board designed for the job, in a proper case, with a colour screen, more radios and a bigger battery. The D2 is still being designed and isn&rsquo;t for sale yet.</p></div></details>
+      <p>The Phylax D1 came first, and stays the build-it-yourself kit. The <a href="{{root}}d2.html">Phylax D2</a> is the purpose-built one: a single board designed for the job, in a proper case, with a color screen, more radios and a bigger battery. The D2 is in development and isn&rsquo;t for sale yet.</p></div></details>
   </div>
 </section>
 

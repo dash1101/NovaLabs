@@ -154,7 +154,7 @@ a.link-card:hover, a.contact-card:hover { background: rgba(34,37,44,.72); border
 .hotspots { position: relative; }
 .hotspots .dot { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 600 11px/1 var(--mono); color: var(--on-accent); background: var(--accent); box-shadow: 0 0 0 4px rgba(239,68,68,.22), 0 4px 12px rgba(0,0,0,.5); }
 .partlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 22px; counter-reset: p; }
-.partlist li { counter-increment: p; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+.partlist li { counter-increment: p; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-content: start; gap: 2px 10px; padding: 12px 0; border-top: 1px solid var(--line); }
 .partlist li::before { content: counter(p, decimal-leading-zero); grid-row: span 2; font: 500 12px/1.6 var(--mono); color: var(--red-hi); }
 .partlist b { font-weight: 600; }
 .partlist span { color: var(--dim); font-size: .9rem; }
@@ -399,7 +399,7 @@ html.reveal-js .reveal.in { opacity: 1; transform: none; }
 /* why carry one (Phylax D2 page): the audience tags in red, like the tour's */
 .why .card .tag { color: var(--red-hi); }
 .why .duo { margin-top: 16px; }
-.why .nw { white-space: nowrap; }
+.nw { white-space: nowrap; }
 .tm-note p { font: 400 12px/1.6 var(--mono); color: var(--faint); margin: 0; padding-bottom: 8px; }
 
 /* ---- the move notice: shown once to visitors the old novalabs.app address sent here (ds/ds.js) ---- */

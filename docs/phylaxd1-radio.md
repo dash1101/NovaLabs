@@ -81,7 +81,7 @@ Two independent sources of evidence, in order of reliability.
 **The advertising payload.** A Bluetooth advertisement carries a Bluetooth SIG
 company identifier, service UUIDs, and often a name and transmit power. This is
 the strongest signal available: it identifies the manufacturer even when the
-address is randomised.
+address is randomized.
 
 **The MAC prefix.** The first three bytes of an address are assigned to a
 manufacturer by the IEEE. The Phylax D1 carries a subset of that registry covering
@@ -89,12 +89,12 @@ camera, IoT, phone and network vendors.
 
 Two rules govern the result, and both matter:
 
-- **A randomised address has no manufacturer.** Modern phones rotate their
+- **A randomized address has no manufacturer.** Modern phones rotate their
   Bluetooth address specifically to prevent this kind of identification. When the
   locally-administered bit is set the device reports *randomised*: it does not
   guess a vendor, because there is nothing there to guess from.
-- **An unknown prefix stays unknown.** Unrecognised prefixes show as the raw
-  prefix, and unrecognised company identifiers as their number. On a tool whose
+- **An unknown prefix stays unknown.** Unrecognized prefixes show as the raw
+  prefix, and unrecognized company identifiers as their number. On a tool whose
   purpose is telling you what something is, a confident wrong answer is worse than
   an honest blank.
 
@@ -132,7 +132,7 @@ the hardware does not have.
 
 A rough distance appears when the device advertises its transmit power. Treat it
 as an order of magnitude: walls, bodies and antenna orientation each move it by
-metres.
+meters.
 
 ### Wardriving: surveying access points
 
@@ -154,7 +154,7 @@ they are independent:
 - **The MAC address**, in every frame.
 - **The DHCP hostname**, in every lease request.
 
-Randomising one without the other achieves nothing: a fixed hostname re-links
+Randomizing one without the other achieves nothing: a fixed hostname re-links
 your sessions however often the MAC changes. So *Settings → Security → Privacy →
 Random ID* controls both together, and it is **on by default**. The cost is that
 a network using MAC-based access control sees a new device each time, which is

@@ -1,5 +1,5 @@
 {
-  "progress_intro": "What is left, on the operating system first and then on the Phylax D1 itself. The percentage counts each item as done, half done or not started; &ldquo;board test next&rdquo; means it works and is tested on a computer, and is waiting to be tried on hardware.",
+  "progress_intro": "What is left, on the operating system first and then on the Phylax D1 itself. The percentage counts each item as done, half done or not started. &ldquo;Board test next&rdquo; items are written and tested on a computer, so they count as done, but they have not run on hardware yet.",
   "categories": [
     {
       "name": "Core platform",
@@ -29,7 +29,7 @@
       "tag": "radios",
       "items": [
         {
-          "text": "WiFi scan / background connect",
+          "text": "Wi-Fi scan / background connect",
           "status": "done"
         },
         {
@@ -38,11 +38,11 @@
         },
         {
           "text": "LoRa P2P messaging (SX1276)",
-          "status": "done"
+          "status": "hw"
         },
         {
-          "text": "LoRa mesh routing (Meshtastic-style)",
-          "status": "late"
+          "text": "LoRa mesh: relaying, with encrypted messages",
+          "status": "hw"
         },
         {
           "text": "GPS live coordinates (NEO-M8N)",
@@ -60,7 +60,7 @@
           "status": "done"
         },
         {
-          "text": "WiFi onboarding from your phone",
+          "text": "Wi-Fi setup from your phone",
           "status": "done"
         },
         {
@@ -87,11 +87,15 @@
           "status": "done"
         },
         {
-          "text": "IR record / replay library",
-          "status": "next"
+          "text": "IR record / replay library, Flipper <code>.ir</code> files",
+          "status": "done"
         },
         {
-          "text": "Sub-GHz capture / replay (CC1101)",
+          "text": "Sub-GHz: sending saved codes and Flipper <code>.sub</code> files (CC1101)",
+          "status": "hw"
+        },
+        {
+          "text": "Sub-GHz capture",
           "status": "next"
         },
         {
@@ -110,16 +114,16 @@
           "status": "done"
         },
         {
-          "text": "Python script API (nova.*)",
-          "status": "next"
+          "text": "Python script API",
+          "status": "done"
         },
         {
           "text": "Button-grid script apps (IR remote, LoRa)",
-          "status": "next"
+          "status": "done"
         },
         {
-          "text": "Downloadable Phylax UI apps",
-          "status": "late"
+          "text": "Apps to download on the device",
+          "status": "done"
         }
       ],
       "note": ""
@@ -184,7 +188,7 @@
     },
     {
       "title": "What it can see",
-      "text": "What the WiFi and Bluetooth radios can observe, and what they can't.",
+      "text": "What the Wi-Fi and Bluetooth radios can observe, and what they can&rsquo;t.",
       "href": "docs/phylaxd1-radio.html"
     },
     {
@@ -194,7 +198,7 @@
     },
     {
       "title": "Setup guide",
-      "text": "Install, pick your board, wire it, turn it on.",
+      "text": "For the MicroPython build: install, pick your board, wire it, turn it on.",
       "href": "https://github.com/dash1101/RPCortex-repo/blob/main/repo/packages/phylaxd1/SETUP.md"
     },
     {
@@ -209,11 +213,11 @@
     },
     {
       "title": "Phylax D2",
-      "text": "The next device, in development: one purpose-built board with more radios. The schematic is done.",
+      "text": "The next device, in development: one purpose-built board with more radios. Board and case are designed; nothing is built yet.",
       "href": "docs/phylaxd2.html"
     }
   ],
-  "built_on": "Built on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>phylaxd1</code> package · from about $20 in off-the-shelf modules, and up to about $75 with everything.",
+  "built_on": "Built on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · installable as the <code>phylaxd1</code> package · from about $20 in off-the-shelf modules, up to about $75 with everything.",
   "runs_on": "Runs on <a href=\"https://rpc.phylaxlabs.app\" target=\"_blank\" rel=\"noopener\">RPCortex</a> · packages: <a href=\"https://github.com/dash1101/RPCortex-repo\" target=\"_blank\" rel=\"noopener\">RPCortex-repo</a>",
   "resources_intro": "Everything Phylax D1 in one place: the build guides, the Flipper compatibility map, the parts list and the plans for the Phylax D2.",
   "legend": {
@@ -322,7 +326,7 @@
               "status": "done"
             },
             {
-              "text": "Runs on a bare Pico 2 W, drawing to a framebuffer",
+              "text": "Runs on a Pico 2 W with the 2.42&Prime; screen and the knob, and starts by itself as a service",
               "status": "done"
             },
             {
@@ -330,7 +334,7 @@
               "status": "done"
             },
             {
-              "text": "Six built-in apps, TOTP included",
+              "text": "Six small apps built in: two-factor codes (TOTP), timer, flashlight, dice, counter and a base converter",
               "status": "done"
             },
             {
@@ -352,6 +356,14 @@
             {
               "text": "GPS: position, waypoints, and setting the clock from the satellites",
               "status": "hw"
+            },
+            {
+              "text": "LoRa: a link test, and short messages typed on the device",
+              "status": "hw"
+            },
+            {
+              "text": "A buzz or a beep with each notification",
+              "status": "hw"
             }
           ]
         },
@@ -359,7 +371,7 @@
           "name": "Still to do",
           "items": [
             {
-              "text": "Phylax D1 work continues on RPCortex v2.1, after the stable v2.0. The D1 is mostly finished and stays a kit of off-the-shelf modules, so from here on it is software work",
+              "text": "A setup that asks which parts you have: the screen, a knob or a <span class=\"nw\">D-pad</span>, the GPS and each radio",
               "status": "next"
             },
             {
@@ -367,7 +379,7 @@
               "status": "part"
             },
             {
-              "text": "On a board running v2: the screen and knob work (Phylax D1 1.8.0); the radio modules are not wired yet",
+              "text": "Trying the add-on radios on a board: the screen and the knob work, and the radio modules are not wired up yet",
               "status": "part"
             },
             {
@@ -387,11 +399,11 @@
               "status": "late"
             },
             {
-              "text": "Notification haptics and buzzer tunes",
+              "text": "Buzzer tunes",
               "status": "late"
             },
             {
-              "text": "Stealth: a kill switch and MAC randomisation",
+              "text": "Stealth: a physical kill switch and a random MAC address (Incognito, which turns Wi-Fi and Bluetooth off, is in the menu)",
               "status": "late"
             },
             {
@@ -403,7 +415,7 @@
       ]
     }
   ],
-  "v1_note": "The MicroPython build for RPCortex v1. The V1 reference lists which modules have run on hardware. The C++ build above is a port of the same screens.",
+  "v1_note": "The MicroPython build for RPCortex v1, first brought up on an ESP32-S3. &ldquo;Needs hardware&rdquo; means the code is there and the part, or a second unit to talk to, is not. The V1 reference lists which modules have run on the Pico 2 W. The C++ build above is a port of the same screens.",
   "legend_v1": {
     "done": "done",
     "part": "partial",

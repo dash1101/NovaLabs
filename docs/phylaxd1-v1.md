@@ -62,7 +62,7 @@ Indicative USD, before shipping. Commodity modules are far cheaper from AliExpre
 | Breadboard + jumpers | assembly | $3 to 8 |
 
 Match the CC1101, SX1276, and antennas to one frequency band, legal for transmit in the
-region (433 MHz common in EU/Asia; 915 MHz licence-free in North America). Everything runs
+region (433 MHz common in EU/Asia; 915 MHz license-free in North America). Everything runs
 at 3.3 V except the microSD module (5 V, regulated onboard).
 
 ## Module support
@@ -94,7 +94,7 @@ Drivers exist for every module; the gap is on-hardware bring-up, one at a time.
 - **code**: Incognito kill switch: `incognito on` silences all radios instantly
   (WiFi/BLE/LoRa/sub-GHz/NFC). Also in the GUI power menu (STEALTH splash + notification)
   and via a physical `killsw` button (GPIO 8). `off` / `toggle` / `status`. `novastealth`.
-- **code**: MAC randomisation: `incognito mac on`.
+- **code**: MAC randomization: `incognito mac on`.
 
 ### UI
 - **hw**: GUI on the OLED; app system, app store, apps, scripting.

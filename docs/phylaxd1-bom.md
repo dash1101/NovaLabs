@@ -2,9 +2,9 @@
 
 The Phylax D1 is a pocket multi-tool for radio, RFID and infrared: a small OLED, a
 rotary encoder and three buttons on top of a microcontroller running
-[RPCortex](https://rpc.phylaxlabs.app), the Phylax operating system, written in C++. It reads and
-replays IR remotes, captures and replays sub-GHz signals, reads NFC tags, sends
-encrypted LoRa messages across a self-relaying mesh, and reads Flipper Zero files
+[RPCortex](https://rpc.phylaxlabs.app), the Phylax operating system. It is made to read and
+replay IR remotes, capture and replay sub-GHz signals, read NFC tags, send
+encrypted LoRa messages across a self-relaying mesh, and use Flipper Zero files
 directly.
 
 It's **fully DIY**: every part is an off-the-shelf module, no custom PCB, no
@@ -24,9 +24,11 @@ a web page. It is offline for now while the Phylax D1 & Phylax D2 software chang
 
 ## 1. What it can do
 
-A driver exists for everything in this section. Where a feature has not yet been
-brought up on real hardware it is marked, and the
-[V1 reference](phylaxd1-v1.md) tracks that module by module.
+This is the full feature list, as the MicroPython build for RPCortex v1 has it. Not every module has
+been tried on a Pico 2 W yet: the [V1 reference](phylaxd1-v1.md) tracks that one by one. The newer C++
+build for RPCortex v2 has most of these screens and is still catching up on a few of them (learning
+remotes, the LoRa mesh, the phone panel, Python apps);
+[Phylax D1 on RPCortex v2](phylaxd1-v2.md) lists what is there.
 
 ### Infrared
 - **Learn any remote.** Capture a raw IR burst and replay it with the correct 38 kHz
@@ -39,8 +41,8 @@ brought up on real hardware it is marked, and the
 - A saved remote becomes an on-screen button grid you can drive with the encoder.
 
 ### Sub-GHz radio (433 / 868 / 915 MHz)
-- **Capture and replay** fixed-code OOK signals: garage remotes, gate fobs, cheap
-  doorbells, 433 MHz sensors.
+- **Capture and replay** fixed-code OOK signals: your own garage remote or gate fob, cheap
+  doorbells, 433 MHz sensors. (The MicroPython build sends saved codes; capturing is in the C++ build.)
 - **Reads Flipper Zero `.sub` files.**
 - Configurable frequency, and a saved-code library on the device.
 - **Deliberately not supported: rolling-code / keeloq rotation.** Modern car keys and
@@ -54,7 +56,7 @@ brought up on real hardware it is marked, and the
 - Save a tag to the device and browse your collection.
 
 ### LoRa: long-range mesh messaging
-- **Encrypted text messaging** between Phylax D1 units, AES-128, kilometres of range
+- **Encrypted text messaging** between Phylax D1 units, AES-128, kilometers of range
   with a clear path.
 - **Multi-hop mesh routing.** Messages relay through other units to reach further than
   any single radio can, using managed flooding with a hop limit and duplicate
@@ -138,7 +140,7 @@ Everything above, plus:
 | Total | Recommended | **≈ +$12 to $23** | |
 
 > ⚠️ **Pick your frequencies by region.** 433 MHz is common in Europe and most of
-> Asia; **915 MHz** is the licence-free band in North America. Buy the CC1101, the
+> Asia; **915 MHz** is the license-free band in North America. Buy the CC1101, the
 > SX1276 and the antennas for the same band, and check what's legal to transmit on
 > where you live.
 
@@ -209,7 +211,8 @@ natural home if WiFi packet capture ever needs big buffers.
 | Apps, and the app store | Free | Built in |
 | **Browser simulator** | Free | Offline for now; it comes back once the software settles |
 
-Install is two commands once RPCortex is on the board. Full walkthrough:
+Once RPCortex is on the board, the install is a couple of commands: see
+[Phylax D1 on RPCortex v2](phylaxd1-v2.md). The full walkthrough for the MicroPython build is
 [SETUP.md](https://github.com/dash1101/RPCortex-repo/blob/main/repo/packages/phylaxd1/SETUP.md).
 
 ---

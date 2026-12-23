@@ -6,9 +6,8 @@ screen, an app system and the radio tools. Remove the package and it is an ordin
 board again.
 
 The Phylax D1 is a DIY kit: off-the-shelf modules wired on a breadboard or in a printed case, with no
-custom board. Its hardware is settled, so from here on the work is software. Phylax D1 is not part of
-RPCortex v2.0; its next steps land with v2.1, after the stable v2.0. The next device, the
-[Phylax D2](phylaxd2.md), is in planning.
+custom board. Its hardware is settled, so from here on the work is software. The next device, the
+[Phylax D2](phylaxd2.md), is designed but not built yet.
 
 This page covers the C++ build, which is where development is now. The MicroPython build for RPCortex
 v1 is tracked in the [V1 reference](phylaxd1-v1.md).
@@ -24,8 +23,12 @@ phylaxd1 service start
 ```
 
 The commands `phylaxd1` and `d1` appear once it is installed, and `novad1`, its old name, still
-works. `phylaxd1 service start` and `stop` control the GUI, which runs as a background service. To
-upgrade, run `pkg update` first (the install compares against the cached package index), then:
+works. `phylaxd1 service start` and `stop` control the GUI, which runs in the background, and
+`sudo phylaxd1 setup` makes it start every time the board turns on. The 2.42" SSD1309 is the screen it
+expects; `phylaxd1 display` switches to an SSD1306 or an SH1106, and `phylaxd1 pins` shows and changes
+the pins.
+
+To upgrade, run `pkg update` first (the install compares against the cached package index), then:
 
 ```
 phylaxd1 service stop
@@ -33,8 +36,9 @@ pkg install phylaxd1
 phylaxd1 service start
 ```
 
-A board that has the package under its old name, `novad1`, is moved to `phylaxd1` by `pkg upgrade`
-once its RPCortex knows about the rename, and keeps its settings and saved files.
+The current version needs RPCortex v2.0.1217-rc2.1 or newer, so run `sudo update online` first on an older
+one. A board that has the package under its old name, `novad1`, is then moved to `phylaxd1` by
+`pkg upgrade`, and keeps its settings and saved files.
 
 `phylaxd1 shot` prints the screen that is currently on the display as text, which is also how the
 screens are checked without a panel attached.
@@ -62,11 +66,22 @@ text on the host and fails the test run if it draws nothing.
 ## What has run on a board
 
 The package has run on a bare Pico 2 W, drawing its screens into a framebuffer, and from Phylax D1
-1.8.0 it has driven the screen and the knob on a board running v2. The current version is 1.8.2.
+1.8.0 it has driven the screen and the knob on a board running v2, from its flash slot and started as a
+service. The current version is 1.9.0, which is where the package took the name `phylaxd1`.
 
-The radio and sensor modules have **not** been wired to a board running v2 yet. Every module therefore starts at "written and host-tested" and moves to
-"confirmed on hardware" as it is brought up. The [V1 reference](phylaxd1-v1.md) shows what has been
-confirmed on the MicroPython build, which is the same hardware and the same screens.
+The radio and sensor modules have **not** been wired to a board running v2 yet. Every module therefore
+starts at "written and host-tested" and moves to "confirmed on hardware" as it is brought up. The
+[V1 reference](phylaxd1-v1.md) shows what has been confirmed on the MicroPython build, which is the same
+hardware and the same screens.
+
+## Not there yet
+
+- **Infrared** only tells you that the receiver sees a signal. Learning, decoding and sending remotes is
+  the next port from the MicroPython build.
+- **LoRa mesh** with encrypted messages. Today there is a link test and plain short messages.
+- **The phone control panel** and MAC address randomization.
+- **Writing to a microSD card.** Cards are read-only in RPCortex v2, so captures and dumps are saved in
+  the board's own flash, under `/nova/codes`.
 
 ## Hardware
 
