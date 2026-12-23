@@ -93,9 +93,9 @@
   }
   var queued = false;
   window.addEventListener('scroll', function () {
-    if (queued || !viewer) return;
+    if (queued || !viewer && !noModel) return;
     queued = true;
-    requestAnimationFrame(function () { queued = false; if (viewer && current) viewer.progress(progress(current)); });
+    requestAnimationFrame(function () { queued = false; if (viewer && current) viewer.progress(progress(current)); else if (noModel) setFlat(current); });
   }, { passive: true });
 
   // which chapter is on the reading line: mid-screen on a wide screen, below the pinned stage on a phone
@@ -119,7 +119,7 @@
   }, { rootMargin: '-40% 0px -40% 0px' }).observe(tour);
 
   /* ---- where there is no 3D, the chapter's screen lies on the still, flat ---- */
-  var flat = null;
+  var flat = null, flatName = '';
   function setFlat(ch) {
     if (viewer || !ch) return;
     if (!flat) {
@@ -131,8 +131,11 @@
       flat.onload = function () { flat.hidden = false; };
       box.appendChild(flat);
     }
-    var s = info(ch), v = box.getAttribute('data-v-screens');
-    flat.src = box.getAttribute('data-screens') + (s.pick || s.s.split(' ')[0]) + '.webp' + (v ? '?v=' + v : '');
+    var s = info(ch), all = s.s.split(' '), v = box.getAttribute('data-v-screens');
+    var name = s.pick || all[Math.min(all.length - 1, Math.floor(progress(ch) * all.length))];
+    if (name === flatName) return;
+    flatName = name;
+    flat.src = box.getAttribute('data-screens') + name + '.webp' + (v ? '?v=' + v : '');
   }
   function still() { noModel = true; setFlat(current); }
 
