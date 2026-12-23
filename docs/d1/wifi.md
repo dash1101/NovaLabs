@@ -16,7 +16,7 @@ the 2.4 GHz band.
 The network is saved. Up to **four** networks can be saved at once.
 
 - **A hidden network:** choose **+ Add network** at the top of the list and type its name.
-- **Forget a network:** hold the knob on it. Saved networks have a **\*** next to them.
+- **Forget a network:** hold the knob on it. Saved networks have a `*` next to them.
 - **See the saved ones without a scan:** **System**, **Network**, **Saved**.
 - **Join by itself at every start:** turn on **Join at boot** in **System**, **Network**.
 
