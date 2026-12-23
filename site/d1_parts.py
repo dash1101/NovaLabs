@@ -1,0 +1,289 @@
+"""The data behind the part picker (d1-parts.html).
+
+    python3 site/d1_parts.py            check that the copied table still matches the software; exit 1 if not
+    python3 site/d1_parts.py --write    copy it again
+
+Nothing about a part is written down twice. Where each piece comes from:
+
+    which parts exist, what they do, their signals     phylaxparts.cpp of the Phylax D1's package (--parts-ref)
+    which of them the released version can use         novamodtab.cpp and display.cpp of that version (--released-ref)
+    which version is released                          the package index of RPCortex-repo
+        these three are copied into site/data/d1-parts-table.json, because the site has to build without them
+    GPIO numbers                                       the generated tables in docs/d1/wiring.md
+    which wire goes where                              WIRES in site/docs_parts.py
+    prices, search words, the date of the prices       docs/d1/bom.md
+    has it run on a board?                             the {{status:...}} line of the part's guide
+    where a part without a pin of its own goes         the "d1 pins set" lines of the guides
+    the words on the page                              site/data/d1-parts.json, which has no pins in it
+
+site/build.py calls page_data() and puts the result in the page. A part in one place and not in another stops the
+build. site/test_d1_parts.py runs every combination through the picker's own rules.
+"""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import docs_parts  # noqa: E402
+
+TABLE = os.path.join(HERE, "data", "d1-parts-table.json")
+WORDS = os.path.join(HERE, "data", "d1-parts.json")
+APP = "os/apps/phylaxd1/"
+
+# The released version has one row for each kind of module. These parts go by another name there and are read by the
+# same code: any receiver that sends NMEA at 9600 baud, and the DHT11, which the old row calls "DHT11/22".
+SAME_DRIVER = {"neo-6m": "NEO-M8N", "nmea": "NEO-M8N", "dht11": "DHT11/22"}
+
+
+def stop(text):
+    raise SystemExit("d1_parts: " + text)
+
+
+# ---- reading the software ------------------------------------------------------
+
+def git(repo, *args):
+    r = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
+    if r.returncode:
+        stop("git %s: %s" % (" ".join(args), r.stderr.strip()))
+    return r.stdout
+
+
+def plain_c(text):
+    return re.sub(r"/\*.*?\*/", "", re.sub(r"(?m)//.*$", "", text), flags=re.S)
+
+
+def block(text, start):
+    m = re.search(re.escape(start) + r".*?=\s*\{(.*?)\n\s*\};", text, re.S)
+    if not m:
+        stop("no %s in the source" % start)
+    return m.group(1)
+
+
+def signals(board_cpp):
+    return re.findall(r'"(\w+)"', plain_c(block(board_cpp, "kNames[PIN_COUNT]")))
+
+
+def profile(board_cpp, var, names):
+    body = plain_c(block(board_cpp, "Profile " + var))
+    pins = [p.strip() for p in re.search(r"\{([^{}]*)\}", body).group(1).split(",") if p.strip()]
+    if len(pins) != len(names):
+        stop("%s has %d pins for %d signals" % (var, len(pins), len(names)))
+    return {n: int(p) for n, p in zip(names, pins) if p != "PIN_NONE"}
+
+
+def parts_table(cpp):
+    text = plain_c(cpp)
+    order = re.findall(r"JOB_\w+", block(cpp, "kJobs[JOB_COUNT]"))
+    jobs = [{"slug": s, "label": l, "required": r == "true"}
+            for s, l, r in re.findall(r'\{\s*"(\w+)",\s*"([^"]+)",\s*(true|false)\s*\}', block(text, "kJobs[JOB_COUNT]"))]
+    if len(order) != len(jobs) or not jobs:
+        stop("could not read kJobs")
+    slug = {j: jobs[i]["slug"] for i, j in enumerate(order)}
+    body = block(text, "kParts[]")
+    parts = []
+    for i, name, job, bus, addr, det, drv, pins in re.findall(
+            r'\{\s*"([\w-]+)",\s*"((?:[^"\\]|\\.)*)",\s*(JOB_\w+),\s*BUS_(\w+),\s*(\w+),\s*DET_(\w+),\s*(DRIVER|NO_DRIVER),\s*\{([^{}]*)\}\s*\}', body):
+        parts.append({"id": i, "name": name.replace('\\"', '"'), "job": slug[job], "bus": bus, "driver": drv == "DRIVER",
+                      "pins": [p[4:].lower() for p in re.findall(r"PIN_\w+", pins)]})
+    if len(parts) != body.count("JOB_"):
+        stop("read %d of the %d rows of kParts" % (len(parts), body.count("JOB_")))
+    return jobs, parts
+
+
+def released_modules(modtab, display):
+    """chip name -> its signals, for everything the released version has a row for, and its screens."""
+    text = plain_c(modtab)
+    arrays = {n: sorted(p[4:].lower() for p in re.findall(r"PIN_\w+", b))
+              for n, b in re.findall(r"PinId (\w+)\[\]\s*=\s*\{([^}]*)\}", text)}
+    mods = {}
+    for chip, pins in re.findall(r'\{\s*"\w+",\s*"[^"]*",\s*"([^"]*)",\s*BUS_\w+,\s*CAT_\w+,\s*(M\(\w+\)|nullptr, 0)', text):
+        mods[chip] = arrays[pins[2:-1]] if pins[0] == "M" else []
+    screens = re.findall(r'ieq\(s,\s*"(\w+)"\)\)\s*return PANEL_(?!AUTO)', display)
+    if len(mods) < 10 or not screens:
+        stop("could not read the released version's modules")
+    return mods, screens
+
+
+def read_software(a):
+    def at(ref, name):
+        return git(a.rpcortex, "show", "%s:%s%s" % (ref, APP, name))
+    with open(os.path.join(a.packages, "repo-v2", "index.json"), encoding="utf-8") as f:
+        pkg = [p for p in json.load(f)["packages"] if p["name"] == "phylaxd1"][0]
+    version = pkg["ver"]
+    src = re.search(r'#define PHYLAXD1_VER "([^"]+)"', at(a.released_ref, "phylaxd1.cpp")).group(1)
+    if src != version:
+        stop("the package index has version %s and %s has %s: name the released commit with --released-ref" % (version, a.released_ref, src))
+    jobs, parts = parts_table(at(a.parts_ref, "phylaxparts.cpp"))
+    mods, screens = released_modules(at(a.released_ref, "novamodtab.cpp"), at(a.released_ref, "display.cpp"))
+    board_cpp = at(a.released_ref, "phylaxboard.cpp")
+    names = signals(board_cpp)
+    pins = {"pico2w": profile(board_cpp, "kPico2W", names), "picoplus2w": profile(board_cpp, "kPicoPlus2W", names)}
+    new = at(a.parts_ref, "phylaxboard.cpp")
+    if signals(new) != names or profile(new, "kPico2W", names) != pins["pico2w"]:
+        stop("the pins of the released version and of %s differ: look at this before going on" % a.parts_ref)
+    encoder = at(a.released_ref, "novainput.cpp")
+    for p in parts:
+        chip = SAME_DRIVER.get(p["id"], p["name"])
+        if p["job"] == "screen":
+            has = p["id"] in screens
+        elif p["job"] == "input":
+            has = bool(p["pins"]) and all("PIN_" + s.upper() in encoder for s in p["pins"])
+        else:
+            has = mods.get(chip) == sorted(p["pins"])
+        p["released"] = p["driver"] and has
+    return {"made_by": "site/d1_parts.py --write. Do not edit.", "version": version, "arch": pkg["arch"],
+            "signals": names, "profiles": pins, "jobs": jobs, "parts": parts}
+
+
+# ---- reading the guides ---------------------------------------------------------
+
+def guide(name):
+    with open(os.path.join(ROOT, "docs", "d1", name + ".md"), encoding="utf-8") as f:
+        return f.read()
+
+
+def bom():
+    """name -> {what, low, high, find}, and the month the prices are from."""
+    text = guide("bom")
+    when = re.search(r"gathered in (\w+ \d{4})", text)
+    if not when:
+        stop("bom.md does not say when its prices were gathered")
+    out = {}
+    for what, price, where in re.findall(r"^\| ([^|]*\*\*[^|]*) \| [^|]* \| ([^|]*\$[^|]*|under[^|]*) \| ([^|]*) \|$", text, re.M):
+        name = re.search(r"\*\*(.+?)\*\*", what).group(1)
+        n = [int(x) for x in re.findall(r"\$(\d+)", price)]
+        if price.strip().startswith(("under", "up to")) and len(n) == 1:
+            n = [0] + n
+        if len(n) != 2:
+            stop("cannot read the price of %s in bom.md: %s" % (name, price))
+        find = re.search(r"[Ss]earch `([^`]+)`", where)
+        out[name] = {"what": re.sub(r"[*]", "", re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", what)).strip(), "price": price.strip(),
+                     "low": n[0], "high": n[1], "find": find.group(1) if find else name if "](http" in where else ""}
+    return out, when.group(1)
+
+
+def status_of(name):
+    m = re.search(r"^\{\{status:(\w+)(?:\|([^}]*))?\}\}$", guide(name), re.M)
+    if not m:
+        stop("docs/d1/%s.md has no status line" % name)
+    tone, head, text = docs_parts.STATUS[m.group(1)]
+    if m.group(1) == "desk":
+        text = ""                                    # the page says it once for all of them
+    return {"tone": tone, "head": head, "text": m.group(2) or text}
+
+
+def suggested_pins():
+    """Where the guides put the signals that the board profile gives no pin of their own, or that have to move."""
+    out = {}
+    for n in ("mod-battery", "mod-ibutton", "mod-buzzer"):
+        for sig, g in re.findall(r"^d1 pins set (\w+) (\d+)$", guide(n), re.M):
+            if out.setdefault(sig, int(g)) != int(g):
+                stop("the guides put %s on two different pins" % sig)
+    if len(set(out.values())) != len(out):
+        stop("the guides suggest one pin for two parts: %s" % out)
+    return out
+
+
+# ---- the page's data --------------------------------------------------------------
+
+def page_data():
+    with open(TABLE, encoding="utf-8") as f:
+        table = json.load(f)
+    with open(WORDS, encoding="utf-8") as f:
+        words = json.load(f)
+    prices, when = bom()
+
+    # The table in the wiring guide leaves out signals it has no row for (the switch on GPIO 8). Those come from the
+    # board profile; for every other one the two have to agree.
+    profiles = {}
+    for b, pins in table["profiles"].items():
+        shown = docs_parts.board_pins(b)
+        wrong = [s for s in shown if pins.get(s) != shown[s]] + [s for s in pins if s not in shown and s != "killsw"]
+        if wrong:
+            stop("docs/d1/wiring.md and the software do not agree about %s on %s" % (", ".join(wrong), b))
+        profiles[b] = pins
+
+    if words["version"] != table["version"]:
+        stop("site/data/d1-parts.json was written for version %s and %s is released: read it again" % (words["version"], table["version"]))
+    offered = [p for p in table["parts"] if p["released"] and p["bus"] != "NONE"]
+    hidden = [p for p in table["parts"] if not p["released"]]
+    for have, want, what in ((words["parts"], offered, "parts"), (words["left_out"], hidden, "left_out")):
+        if set(have) != {p["id"] for p in want}:
+            stop("site/data/d1-parts.json, %s: %s" % (what, ", ".join(sorted(set(have) ^ {p["id"] for p in want}))))
+
+    def buy(names):
+        out = []
+        for n in names:
+            if isinstance(n, dict):
+                out.append(n)                                       # its own source, or no price at all
+            elif n in prices:
+                out.append(dict(prices[n], name=n, **({"note": words["buy_notes"][n]} if n in words["buy_notes"] else {})))
+            else:
+                stop("bom.md has no price for %s" % n)
+        return out
+
+    parts = []
+    for p in offered:
+        w = words["parts"][p["id"]]
+        if not all(s in table["signals"] for s in p["pins"]):
+            stop("%s wants a signal that no board knows" % p["id"])
+        wires = [[a, s, n] for k in w["wires"] for a, s, n in docs_parts.WIRES[k]]
+        used = {s for _, s, _ in wires if s in table["signals"]}
+        if used != set(p["pins"]):
+            stop("the wires of %s and its signals differ: %s" % (p["id"], ", ".join(sorted(used ^ set(p["pins"])))))
+        st = w.get("status") or status_of(w["guide"])
+        parts.append({"id": p["id"], "job": p["job"], "pins": p["pins"], "wires": wires, "status": st, "buy": buy(w["buy"]),
+                      **{k: w[k] for k in ("title", "does", "volts", "guide", "tips", "pick") if k in w}})
+    boards = [dict(b, buy=buy(b.get("buy", []))) for b in words["boards"]]
+    for b in boards:
+        if b["runs"] and b["profile"] not in profiles:
+            stop("no pins for %s" % b["id"])
+    jobs = [dict(j, **words["jobs"][j["slug"]]) for j in table["jobs"] if any(p["job"] == j["slug"] for p in parts)]
+    profiles = {k: v for k, v in profiles.items() if k in {b["profile"] for b in boards if b["runs"]}}
+    return {"version": table["version"], "when": when, "signals": table["signals"], "profiles": profiles, "jobs": jobs, "parts": parts,
+            "boards": boards, "base": buy(words["base"]), "groups": words["groups"], "sets": words["sets"], "notes": words["notes"],
+            "left_out": [dict(words["left_out"][p["id"]], id=p["id"]) for p in hidden], "suggest": suggested_pins(), "set_aside": words["set_aside"],
+            "header": docs_parts.HEADER, "power": docs_parts.POWER, "color": docs_parts.COLOR, "kind": docs_parts.KIND, "role": docs_parts.ROLE}
+
+
+def page_json(data):
+    """The data as it goes into a <script> of the page."""
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/").replace("{{", "{ {")
+
+
+# ---- the command --------------------------------------------------------------------
+
+def arguments(argv=None):
+    ap = argparse.ArgumentParser(description="The part picker's copy of the Phylax D1's table of parts")
+    ap.add_argument("--write", action="store_true", help="write site/data/d1-parts-table.json")
+    ap.add_argument("--rpcortex", default=os.path.join(ROOT, "..", "RPCortex-v2"), help="the RPCortex v2 repository")
+    ap.add_argument("--packages", default=os.path.join(ROOT, "..", "RPCortex-repo"), help="the package repository")
+    ap.add_argument("--parts-ref", default="d1-next", help="the commit or branch with the table of parts")
+    ap.add_argument("--released-ref", default="main", help="the commit or branch the released package was built from")
+    return ap.parse_args(argv)
+
+
+def main():
+    a = arguments()
+    text = json.dumps(read_software(a), indent=1, ensure_ascii=False)
+    text = re.sub(r"\[\s+([^\[\]{}]*?)\s+\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", text) + "\n"
+    if a.write:
+        with open(TABLE, "w", encoding="utf-8") as f:
+            f.write(text)
+        print("wrote " + os.path.relpath(TABLE, ROOT))
+        return
+    with open(TABLE, encoding="utf-8") as f:
+        if f.read() != text:
+            stop("site/data/d1-parts-table.json is out of date. Look at what changed, then run this with --write")
+    page_data()
+    print("the picker's parts match the software")
+
+
+if __name__ == "__main__":
+    main()

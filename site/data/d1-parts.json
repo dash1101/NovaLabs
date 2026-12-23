@@ -1,0 +1,92 @@
+{
+  "about": "The words of the part picker, d1-parts.html. No pins and no prices in here: site/d1_parts.py says where those come from.",
+  "version": "1.9.0",
+  "boards": [
+    {"id": "pico2_w", "profile": "pico2w", "runs": true, "title": "Raspberry Pi Pico 2 W", "text": "The board these guides are for. It has Wi-Fi and Bluetooth.", "buy": ["Raspberry Pi Pico 2 W"]},
+    {"id": "pico2", "profile": "pico2w", "runs": true, "title": "Raspberry Pi Pico 2", "text": "The same pins, a little cheaper, and no Wi-Fi or Bluetooth.",
+     "buy": [{"name": "Raspberry Pi Pico 2", "what": "Raspberry Pi Pico 2", "price": "$5 to $6", "low": 5, "high": 6, "when": "December 2026", "find": "Raspberry Pi Pico 2"}]},
+    {"id": "pico_w", "runs": false, "title": "Raspberry Pi Pico W", "code": "memory", "why": "The Pico W does not have enough memory. Its older chip has about half the RAM of a Pico 2 W, and the Phylax D1 is not made for it. Take a Pico 2 W: it has the same shape and the same pins."},
+    {"id": "pico", "runs": false, "title": "Raspberry Pi Pico", "code": "memory", "why": "The first Pico does not have enough memory. Its older chip has about half the RAM of a Pico 2, and the Phylax D1 is not made for it. Take a Pico 2 W: it has the same shape and the same pins."},
+    {"id": "picoplus2w", "runs": false, "title": "Pimoroni Pico Plus 2 W", "code": "board", "why": "There is no RPCortex v2 download for the Pico Plus 2 W yet, so there is nothing to install on it. The Phylax D1 already knows its pins."},
+    {"id": "esp32s3", "runs": false, "title": "ESP32-S3", "code": "board", "why": "This version of the Phylax D1 does not run on an ESP32-S3. Only the older MicroPython build does, and it has a pin map of its own."}
+  ],
+  "groups": [
+    {"id": "see", "title": "Screen and controls"},
+    {"id": "radio", "title": "Radios and readers"},
+    {"id": "sense", "title": "Sensors"},
+    {"id": "extra", "title": "Storage, alerts and power"}
+  ],
+  "jobs": {
+    "screen": {"group": "see", "the": "the screen"}, "input": {"group": "see", "the": "the knob and the buttons"},
+    "nfc": {"group": "radio", "the": "the NFC reader"}, "subghz": {"group": "radio", "the": "the sub-GHz radio"},
+    "lora": {"group": "radio", "the": "the LoRa radio"}, "irrx": {"group": "radio", "the": "the infrared receiver"},
+    "ibutton": {"group": "radio", "the": "the iButton reader"}, "gps": {"group": "sense", "the": "the GPS"},
+    "climate": {"group": "sense", "the": "the DHT11"}, "sd": {"group": "extra", "the": "the card slot"},
+    "buzzer": {"group": "extra", "the": "the buzzer"}, "vibe": {"group": "extra", "the": "the vibration motor"},
+    "led": {"group": "extra", "the": "the alert light"}, "battery": {"group": "extra", "the": "the battery level"}
+  },
+  "set_aside": {"killsw": "a radio switch", "ir_tx": "an infrared LED"},
+  "buy_notes": {"2 antennas": "One for each radio. The price is for two."},
+  "sets": [
+    {"id": "starter", "title": "Starter", "text": "Screen, knob and two buttons", "parts": []},
+    {"id": "radios", "title": "Starter and radios", "text": "Adds NFC, sub-GHz and LoRa", "parts": ["pn532", "cc1101", "sx1276"]},
+    {"id": "all", "title": "One of everything", "text": "Leaves no pin free", "parts": ["pn532", "cc1101", "sx1276", "vs1838b", "ds1990", "neo-m8n", "dht11", "microsd", "piezo", "motor", "led", "divider"]}
+  ],
+  "base": ["Breadboard and jumper wires"],
+  "parts": {
+    "ssd1309": {"title": "2.42 inch OLED (SSD1309)", "pick": "2.42 inch", "does": "The big one. You can read it at arm's length.", "volts": "3.3 V", "wires": ["screen"], "guide": "mod-screen", "buy": ["2.42 inch OLED"],
+      "tips": ["Buy the I2C kind, with four pins. One with seven pins is for SPI and does not work here.", "Read the letters on the module before you connect it. On some, power and ground are the other way round.", "Still dark? Swapped SDA and SCL wires are the most common reason."]},
+    "sh1106": {"title": "1.3 inch OLED (SH1106)", "pick": "1.3 inch", "does": "Smaller, with the same number of dots.", "volts": "3.3 V", "wires": ["screen"], "guide": "mod-screen",
+      "status": {"tone": "wait", "head": "Not tried on a board yet", "text": "The software has a setting for this screen. Only the 2.42 inch one has been seen working with this software."},
+      "buy": [{"name": "1.3 inch OLED", "what": "1.3 inch OLED, 128 x 64, SH1106, I2C", "find": "1.3 inch OLED SH1106 I2C"}],
+      "tips": ["Buy the I2C kind, with four pins.", "Read the letters on the module before you connect it. On some, power and ground are the other way round.", "A picture that sits a little to one side means that the module has another chip. Try d1 display test."]},
+    "ssd1306": {"title": "0.96 inch OLED (SSD1306)", "pick": "0.96 inch", "does": "The smallest. The text gets tiny.", "volts": "3.3 V", "wires": ["screen"], "guide": "mod-screen",
+      "status": {"tone": "wait", "head": "Not tried on a board yet", "text": "The software has a setting for this screen. Only the 2.42 inch one has been seen working with this software."},
+      "buy": [{"name": "0.96 inch OLED", "what": "0.96 inch OLED, 128 x 64, SSD1306, I2C", "find": "0.96 inch OLED SSD1306 I2C 128x64"}],
+      "tips": ["Buy the I2C kind, with four pins, and 128 x 64 dots. There are flatter ones with 128 x 32.", "Read the letters on the module before you connect it. On some, power and ground are the other way round."]},
+    "ec11": {"title": "Knob and two buttons", "does": "Turn to move, press to choose, and one button each for Back and Home.", "volts": "3.3 V", "wires": ["knob", "buttons"], "guide": "mod-knob", "buy": ["EC11 rotary encoder", "2 push buttons"],
+      "tips": ["If the knob turns the wrong way, leave the wires alone. There is a setting for it.", "A small four-legged button has its legs joined in pairs. If it seems to be pressed all the time, turn it a quarter turn.", "You do not need resistors for these."]},
+    "pn532": {"title": "NFC reader (PN532)", "does": "Reads tap cards and tags.", "volts": "3.3 V", "wires": ["nfc"], "guide": "mod-nfc", "buy": ["PN532 NFC module"],
+      "tips": ["Set the two tiny switches on the module to I2C first. It only looks at them when it gets power.", "SDA and SCL go to the same two pins as the screen. That is right: they share them.", "Metal behind the module makes it read worse."]},
+    "cc1101": {"title": "Sub-GHz radio (CC1101)", "does": "Records your own simple remotes and sends them again.", "volts": "3.3 V, never 5 V", "wires": ["cc1101"], "guide": "mod-subghz", "buy": ["CC1101 module", "2 antennas"],
+      "tips": ["Connect the antenna before you send anything. Sending without one can damage the radio.", "Module and antenna are made for one band. Buy both for the same one.", "Remotes with a changing code, like most car keys, will not work. That is by design."]},
+    "sx1276": {"title": "LoRa radio (SX1276)", "does": "Sends short messages a long way, to a second device like it.", "volts": "3.3 V, never 5 V", "wires": ["lora"], "guide": "mod-lora", "buy": ["SX1276 LoRa module", "2 antennas"],
+      "tips": ["Connect the antenna before you send anything. Sending without one can damage the radio.", "You need two devices, both made for the same band.", "The software starts at 915 MHz, for North America. The guide shows how to set another band.", "The Ra-02 module only covers 410 to 525 MHz, so it does not work at 868 or 915 MHz."]},
+    "vs1838b": {"title": "Infrared receiver (VS1838B)", "does": "Notices that a TV remote was pressed, and nothing more yet.", "volts": "3.3 V", "wires": ["ir"], "guide": "mod-ir", "buy": ["IR receiver"],
+      "tips": ["The three pins are not in the same order on every receiver. Look yours up first.", "It is not worth buying for this version, unless you want to be ready."]},
+    "neo-m8n": {"title": "GPS (NEO-M8N)", "pick": "NEO-M8N", "does": "Knows where you are, and the exact time.", "volts": "3.3 V, or 5 V if your module asks for it", "wires": ["gps"], "guide": "mod-gps", "buy": ["NEO-M8N GPS module"],
+      "tips": ["RX and TX cross over. RX on the module goes to TX on the Pico, and the other way round.", "It needs a view of the sky. The first position can take a minute or more.", "In our tests on a computer, the software missed part of what a GPS sends. It may say No GPS although the module is fine."]},
+    "neo-6m": {"title": "GPS (NEO-6M)", "pick": "NEO-6M", "does": "The cheaper one. It knows where you are, and the exact time.", "volts": "3.3 V, or 5 V if your module asks for it", "wires": ["gps"], "guide": "mod-gps", "buy": ["NEO-M8N GPS module"],
+      "tips": ["RX and TX cross over. RX on the module goes to TX on the Pico, and the other way round.", "It needs a view of the sky. The first position can take a minute or more.", "In our tests on a computer, the software missed part of what a GPS sends. It may say No GPS although the module is fine."]},
+    "nmea": {"title": "GPS (another one)", "pick": "Another one", "does": "Any GPS that sends NMEA text at 9600 baud.", "volts": "What your module asks for", "wires": ["gps"], "guide": "mod-gps", "buy": [{"name": "GPS module", "what": "A GPS module that sends NMEA at 9600 baud", "find": "GPS module NMEA 9600 3.3V"}],
+      "tips": ["Look for \"NMEA\" and \"9600 baud\" in its description. The software does not listen at another speed.", "Its signal wires must work at 3.3 V.", "RX and TX cross over. RX on the module goes to TX on the Pico, and the other way round.", "In our tests on a computer, the software missed part of what a GPS sends. It may say No GPS although the module is fine."]},
+    "dht11": {"title": "Temperature and humidity (DHT11)", "does": "Measures how warm and how damp the air is.", "volts": "3.3 V", "wires": ["dht"], "guide": "mod-dht11", "buy": ["DHT11"],
+      "tips": ["Buy the blue DHT11. The white DHT22 looks alike and gives wrong numbers here.", "The order of the pins is not the same on every module."]},
+    "microsd": {"title": "microSD card slot", "does": "Opens files from a card. It cannot write to one.", "volts": "5 V from USB, or 3.3 V if yours is a 3.3 V module", "wires": ["sd"], "guide": "mod-sd", "buy": ["microSD module"],
+      "tips": ["Look at your module first. One with a small voltage regulator on it wants 5 V.", "Use a card of up to 32 GB, formatted as FAT32. The device cannot read exFAT."]},
+    "piezo": {"title": "Buzzer", "does": "Beeps when something happens.", "volts": "3.3 V, straight from its pin", "wires": ["buzzer"], "guide": "mod-buzzer", "buy": ["Buzzer"],
+      "tips": ["Take a small 3 V one.", "A passive buzzer plays two notes. An active one can only beep."]},
+    "motor": {"title": "Vibration motor", "does": "A buzz that you can feel in your pocket.", "volts": "3.3 V, switched by a transistor", "wires": ["vibe"], "guide": "mod-buzzer", "buy": ["Vibration motor", {"name": "1k resistor and 1N4148 diode", "what": "A 1k resistor and a 1N4148 diode", "find": ""}],
+      "tips": ["Never connect a motor straight to a GPIO pin. It can damage the Pico.", "Put the diode across the motor, with its stripe towards plus.", "A ready-made vibration module with three pins has the transistor on it already."]},
+    "led": {"title": "Alert light (LED)", "does": "Blinks when something happens.", "volts": "3.3 V, through a resistor", "wires": ["led"], "guide": "mod-buzzer", "buy": [{"name": "LED and 330 ohm resistor", "what": "An LED and a 330 ohm resistor", "find": ""}],
+      "tips": ["The longer leg goes towards the pin.", "The light on the Pico 2 W itself belongs to its Wi-Fi chip, so the Phylax D1 cannot use it."]},
+    "ds1990": {"title": "iButton reader", "does": "Reads the number of a round metal contact key (DS1990).", "volts": "3.3 V, through a resistor", "wires": ["ibutton"], "guide": "mod-ibutton", "buy": ["iButton probe"],
+      "tips": ["The 4.7k resistor is needed. The Pico's own is too weak for this.", "It shows the number. It cannot save it or copy it to another key."]},
+    "divider": {"title": "Battery, with its level", "does": "Runs without a cable, and shows how full the battery is.", "volts": "The battery has up to 4.2 V, so it only meets a pin through the two resistors", "wires": ["battery", "charger"], "guide": "mod-battery",
+      "buy": ["LiPo battery", "TP4056 charger", "2 resistors, 100k", {"name": "Schottky diode", "what": "A Schottky diode, for the wire to VSYS", "find": "1N5817 Schottky diode"}],
+      "tips": ["Never connect a battery straight to a GPIO pin or to 3V3.", "Check plus and minus with a meter before you connect the battery. A LiPo battery can catch fire if it is shorted or charged wrongly.", "Charge it through the USB port of the charger. The USB port of the Pico does not charge it."]}
+  },
+  "left_out": {
+    "dpad": {"title": "A D-pad", "why": "The software only knows a knob and buttons."},
+    "irled": {"title": "An infrared LED for sending", "why": "Nothing in the software sends infrared."},
+    "dht22": {"title": "A DHT22", "why": "The software would read its numbers wrong. Take a DHT11."},
+    "ds3231": {"title": "A clock chip (DS3231)", "why": "The software sees it but does not read the time from it. Wi-Fi or GPS sets the clock."}
+  },
+  "notes": [
+    {"if": ["board:pico2"], "text": "The Pico 2 has no Wi-Fi and no Bluetooth, so everything that needs them stays empty, and you install over the USB cable with a computer that is online. The Phylax D1 itself has only been tried on the Pico 2 W."},
+    {"if": ["sd", "battery"], "text": "On battery power there is no 5 V. For a card slot that also works without a cable, buy a 3.3 V module and connect its power to 3V3."},
+    {"if": ["gps", "battery"], "text": "On battery power there is no 5 V. Choose a GPS module that runs on 3.3 V."},
+    {"if": ["subghz", "lora"], "text": "Two radios need two antennas, each one for its own band."},
+    {"if": ["lora"], "text": "LoRa needs somebody to talk to: buy for two devices, or start without it."}
+  ]
+}

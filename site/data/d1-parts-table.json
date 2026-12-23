@@ -1,0 +1,354 @@
+{
+ "made_by": "site/d1_parts.py --write. Do not edit.",
+ "version": "1.9.0",
+ "arch": "armv8m",
+ "signals": ["sda", "scl", "enc_a", "enc_b", "enc_sw", "btn1", "btn2", "killsw", "spi_sck", "spi_mosi", "spi_miso", "cc_cs", "cc_gdo0", "sx_cs", "sx_rst", "sd_cs", "ir_tx", "ir_rx", "gps_tx", "gps_rx", "buzzer", "vibe", "led", "dht", "ibutton", "battery", "vbus"],
+ "profiles": {
+  "pico2w": {
+   "sda": 0,
+   "scl": 1,
+   "enc_a": 14,
+   "enc_b": 15,
+   "enc_sw": 13,
+   "btn1": 22,
+   "btn2": 26,
+   "killsw": 8,
+   "spi_sck": 18,
+   "spi_mosi": 19,
+   "spi_miso": 16,
+   "cc_cs": 17,
+   "cc_gdo0": 20,
+   "sx_cs": 21,
+   "sx_rst": 12,
+   "sd_cs": 9,
+   "ir_tx": 6,
+   "ir_rx": 7,
+   "gps_tx": 4,
+   "gps_rx": 5,
+   "buzzer": 27,
+   "vibe": 28,
+   "dht": 3
+  },
+  "picoplus2w": {
+   "sda": 0,
+   "scl": 1,
+   "enc_a": 14,
+   "enc_b": 15,
+   "enc_sw": 13,
+   "btn1": 22,
+   "btn2": 26,
+   "killsw": 8,
+   "spi_sck": 18,
+   "spi_mosi": 19,
+   "spi_miso": 16,
+   "cc_cs": 17,
+   "cc_gdo0": 20,
+   "sx_cs": 21,
+   "sx_rst": 12,
+   "sd_cs": 9,
+   "ir_tx": 6,
+   "ir_rx": 7,
+   "gps_tx": 4,
+   "gps_rx": 5,
+   "buzzer": 27,
+   "vibe": 28,
+   "dht": 3
+  }
+ },
+ "jobs": [
+  {
+   "slug": "screen",
+   "label": "Screen",
+   "required": true
+  },
+  {
+   "slug": "input",
+   "label": "Controls",
+   "required": true
+  },
+  {
+   "slug": "nfc",
+   "label": "NFC",
+   "required": false
+  },
+  {
+   "slug": "subghz",
+   "label": "Sub-GHz",
+   "required": false
+  },
+  {
+   "slug": "lora",
+   "label": "LoRa",
+   "required": false
+  },
+  {
+   "slug": "irrx",
+   "label": "IR receiver",
+   "required": false
+  },
+  {
+   "slug": "irtx",
+   "label": "IR sender",
+   "required": false
+  },
+  {
+   "slug": "gps",
+   "label": "GPS",
+   "required": false
+  },
+  {
+   "slug": "climate",
+   "label": "Climate",
+   "required": false
+  },
+  {
+   "slug": "clock",
+   "label": "Clock chip",
+   "required": false
+  },
+  {
+   "slug": "sd",
+   "label": "SD card",
+   "required": false
+  },
+  {
+   "slug": "buzzer",
+   "label": "Buzzer",
+   "required": false
+  },
+  {
+   "slug": "vibe",
+   "label": "Vibration",
+   "required": false
+  },
+  {
+   "slug": "led",
+   "label": "Alert LED",
+   "required": false
+  },
+  {
+   "slug": "ibutton",
+   "label": "iButton",
+   "required": false
+  },
+  {
+   "slug": "battery",
+   "label": "Battery",
+   "required": false
+  },
+  {
+   "slug": "ble",
+   "label": "Bluetooth",
+   "required": false
+  }
+ ],
+ "parts": [
+  {
+   "id": "ssd1309",
+   "name": "2.42\" SSD1309",
+   "job": "screen",
+   "bus": "I2C",
+   "driver": true,
+   "pins": ["sda", "scl"],
+   "released": true
+  },
+  {
+   "id": "sh1106",
+   "name": "1.3\" SH1106",
+   "job": "screen",
+   "bus": "I2C",
+   "driver": true,
+   "pins": ["sda", "scl"],
+   "released": true
+  },
+  {
+   "id": "ssd1306",
+   "name": "0.96\" SSD1306",
+   "job": "screen",
+   "bus": "I2C",
+   "driver": true,
+   "pins": ["sda", "scl"],
+   "released": true
+  },
+  {
+   "id": "ec11",
+   "name": "Rotary knob",
+   "job": "input",
+   "bus": "GPIO",
+   "driver": true,
+   "pins": ["enc_a", "enc_b", "enc_sw", "btn1", "btn2"],
+   "released": true
+  },
+  {
+   "id": "dpad",
+   "name": "D-pad",
+   "job": "input",
+   "bus": "GPIO",
+   "driver": false,
+   "pins": [],
+   "released": false
+  },
+  {
+   "id": "pn532",
+   "name": "PN532",
+   "job": "nfc",
+   "bus": "I2C",
+   "driver": true,
+   "pins": ["sda", "scl"],
+   "released": true
+  },
+  {
+   "id": "cc1101",
+   "name": "CC1101",
+   "job": "subghz",
+   "bus": "SPI",
+   "driver": true,
+   "pins": ["cc_cs", "cc_gdo0", "spi_sck", "spi_mosi", "spi_miso"],
+   "released": true
+  },
+  {
+   "id": "sx1276",
+   "name": "SX1276",
+   "job": "lora",
+   "bus": "SPI",
+   "driver": true,
+   "pins": ["sx_cs", "sx_rst", "spi_sck", "spi_mosi", "spi_miso"],
+   "released": true
+  },
+  {
+   "id": "vs1838b",
+   "name": "VS1838B",
+   "job": "irrx",
+   "bus": "GPIO",
+   "driver": true,
+   "pins": ["ir_rx"],
+   "released": true
+  },
+  {
+   "id": "irled",
+   "name": "940nm LED",
+   "job": "irtx",
+   "bus": "PWM",
+   "driver": false,
+   "pins": ["ir_tx"],
+   "released": false
+  },
+  {
+   "id": "neo-m8n",
+   "name": "NEO-M8N",
+   "job": "gps",
+   "bus": "UART",
+   "driver": true,
+   "pins": ["gps_tx", "gps_rx"],
+   "released": true
+  },
+  {
+   "id": "neo-6m",
+   "name": "NEO-6M",
+   "job": "gps",
+   "bus": "UART",
+   "driver": true,
+   "pins": ["gps_tx", "gps_rx"],
+   "released": true
+  },
+  {
+   "id": "nmea",
+   "name": "Other, 9600",
+   "job": "gps",
+   "bus": "UART",
+   "driver": true,
+   "pins": ["gps_tx", "gps_rx"],
+   "released": true
+  },
+  {
+   "id": "dht11",
+   "name": "DHT11",
+   "job": "climate",
+   "bus": "ONEWIRE",
+   "driver": true,
+   "pins": ["dht"],
+   "released": true
+  },
+  {
+   "id": "dht22",
+   "name": "DHT22",
+   "job": "climate",
+   "bus": "ONEWIRE",
+   "driver": false,
+   "pins": ["dht"],
+   "released": false
+  },
+  {
+   "id": "ds3231",
+   "name": "DS3231",
+   "job": "clock",
+   "bus": "I2C",
+   "driver": false,
+   "pins": ["sda", "scl"],
+   "released": false
+  },
+  {
+   "id": "microsd",
+   "name": "microSD",
+   "job": "sd",
+   "bus": "SPI",
+   "driver": true,
+   "pins": ["sd_cs", "spi_sck", "spi_mosi", "spi_miso"],
+   "released": true
+  },
+  {
+   "id": "piezo",
+   "name": "piezo",
+   "job": "buzzer",
+   "bus": "PWM",
+   "driver": true,
+   "pins": ["buzzer"],
+   "released": true
+  },
+  {
+   "id": "motor",
+   "name": "motor",
+   "job": "vibe",
+   "bus": "GPIO",
+   "driver": true,
+   "pins": ["vibe"],
+   "released": true
+  },
+  {
+   "id": "led",
+   "name": "LED",
+   "job": "led",
+   "bus": "GPIO",
+   "driver": true,
+   "pins": ["led"],
+   "released": true
+  },
+  {
+   "id": "ds1990",
+   "name": "DS1990",
+   "job": "ibutton",
+   "bus": "ONEWIRE",
+   "driver": true,
+   "pins": ["ibutton"],
+   "released": true
+  },
+  {
+   "id": "divider",
+   "name": "divider",
+   "job": "battery",
+   "bus": "ADC",
+   "driver": true,
+   "pins": ["battery"],
+   "released": true
+  },
+  {
+   "id": "cyw43439",
+   "name": "CYW43439",
+   "job": "ble",
+   "bus": "NONE",
+   "driver": true,
+   "pins": [],
+   "released": true
+  }
+ ]
+}

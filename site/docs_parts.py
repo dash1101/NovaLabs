@@ -26,7 +26,7 @@ STATUS = {
 }
 
 # The Pico's own pins that are not GPIO, by name: (pin number, what to call it).
-POWER = {"3V3": (36, "3V3"), "5V": (40, "VBUS (5 V from USB)"), "GND": (38, "GND")}
+POWER = {"3V3": (36, "3V3"), "5V": (40, "VBUS (5 V from USB)"), "GND": (38, "GND"), "VSYS": (39, "VSYS")}
 
 # A module's pins, in the order they are usually printed: (name on the module, signal or power, note).
 WIRES = {
@@ -45,6 +45,13 @@ WIRES = {
     "dht": [("VCC (+)", "3V3", ""), ("DATA (OUT)", "dht", "With a 10k resistor up to 3V3, if your module has none"), ("GND (-)", "GND", "")],
     "buzzer": [("+", "buzzer", ""), ("-", "GND", "")],
     "vibe": [("Transistor base", "vibe", "Through a resistor, about 1k"), ("Transistor emitter", "GND", ""), ("Motor +", "3V3", ""), ("Motor -", "@", "To the transistor's collector")],
+    # asked for by the part picker (site/d1_parts.py); their guides say the same in words
+    "led": [("Long leg", "led", "Through a 330 ohm resistor"), ("Short leg", "GND", "")],
+    "ibutton": [("Middle contact", "ibutton", "With a 4.7k resistor from here up to 3V3"), ("Outer ring", "GND", "")],
+    "battery": [("Resistor 1, one end", "@battery plus", "100k"), ("Resistor 1, other end", "battery", "Joined to resistor 2"),
+                ("Resistor 2, one end", "battery", "100k"), ("Resistor 2, other end", "GND", "")],
+    "charger": [("Charger B+", "@battery plus", ""), ("Charger B-", "@battery minus", ""), ("Charger OUT-", "GND", ""),
+                ("Charger OUT+", "VSYS", "Through a Schottky diode, its stripe towards the Pico")],
 }
 
 COLOR = {"3V3": "red", "5V": "orange", "GND": "gray", "scl": "yellow", "sda": "blue",
@@ -56,7 +63,7 @@ ROLE = {
     "ir_tx": "IR LED", "ir_rx": "IR receiver", "sd_cs": "SD card CS", "sx_rst": "LoRa RST", "enc_sw": "Knob press",
     "enc_a": "Knob A (CLK)", "enc_b": "Knob B (DT)", "spi_miso": "Shared MISO", "cc_cs": "CC1101 CS", "spi_sck": "Shared SCK",
     "spi_mosi": "Shared MOSI", "cc_gdo0": "CC1101 GDO0", "sx_cs": "LoRa CS", "btn1": "Back button", "btn2": "Home button",
-    "buzzer": "Buzzer", "vibe": "Vibration",
+    "buzzer": "Buzzer", "vibe": "Vibration", "led": "Alert light", "ibutton": "iButton", "battery": "Battery level",
 }
 KIND = {"sda": "bus", "scl": "bus", "spi_sck": "spi", "spi_mosi": "spi", "spi_miso": "spi", "cc_cs": "spi", "cc_gdo0": "spi",
         "sx_cs": "spi", "sx_rst": "spi", "sd_cs": "spi", "enc_a": "ctl", "enc_b": "ctl", "enc_sw": "ctl", "btn1": "ctl", "btn2": "ctl"}
@@ -106,8 +113,8 @@ def wires(key):
         color = COLOR.get(sig or "", "plain")
         if sig is None:
             to, cls = '<span class="w-none">nothing</span>', ' class="w-off"'
-        elif sig == "@":
-            to, cls = '<span class="w-none">transistor</span>', ""
+        elif sig.startswith("@"):                        # not on the Pico at all
+            to, cls = '<span class="w-none">%s</span>' % (sig[1:] or "transistor"), ""
         elif sig in POWER:
             n, label = POWER[sig]
             to, cls = '<b>%s</b> <span class="w-pin">%s</span>' % (label, "any GND pin" if sig == "GND" else "pin %d" % n), ""
