@@ -620,6 +620,8 @@ a.contact-card .more { margin-top: auto; padding-top: 12px; }
 .cmp-tick { min-width: 760px; } .cmp-tick th, .cmp-tick td { padding: 9px 14px; } .cmp-tick tr > :first-child { width: 25%; } .cmp-tick td .mk { float: none; margin: 0; width: 20px; height: 20px; }
 .cmp-tick .mk.yes::after { left: 7.4px; top: 4.4px; width: 4px; height: 8px; } .cmp-tick .mk.no::after { left: 6px; top: 9px; width: 8px; } .cmp-tick .mk.add::after { font-size: 15px; line-height: 19px; } .cmp-tick .mk.unk::after { line-height: 20px; }
 .cmp-tick .sum th, .cmp-tick .sum td { padding-block: 16px; font: 700 1.25rem/1.2 var(--display); color: var(--text); } .cmp-tick .sum th { font-size: .95rem; }
+.cmp-more { margin-top: 26px; } .cmp-more h3 { margin: 0 0 12px; font-size: 1.05rem; } .cmp-more ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cmp-more li { padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--cmp-us); color: var(--text); font-size: .9rem; }
 .cmp-foot { margin: 12px 0 0; font-size: .88rem; color: var(--faint); }
 .cmp-src h2 { font-size: 1.05rem; } .cmp-src ul { padding-left: 18px; } .cmp-src li { margin-block: 4px; }
 @media (max-width: 1100px) { .cmp-swipe { display: inline-flex !important; color: var(--accent); } }
