@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phylax D2: try the interface</title>
+<meta name="description" content="The Phylax D2's screens, running in your browser with sample data. The device is designed and has not been built yet.">
+<link rel="canonical" href="https://phylaxlabs.app/d2-sim/"><meta property="og:site_name" content="Phylax"><meta property="og:type" content="website"><meta property="og:title" content="Phylax D2: try the interface"><meta property="og:description" content="The Phylax D2's screens, running in your browser with sample data. The device is designed and has not been built yet."><meta property="og:url" content="https://phylaxlabs.app/d2-sim/"><meta property="og:image" content="https://phylaxlabs.app/img/d2/og.png?v=5"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="phylax.svg">
+<link rel="preload" href="d2-sim.wasm" as="fetch" type="application/wasm" crossorigin>
+<link rel="stylesheet" href="d2.css">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../d2.html" aria-label="Back to the Phylax D2 page"><img class="mark" src="phylax.svg" alt="Phylax" width="56" height="56"></a>
+  <div>
+    <h1>Phylax D2</h1>
+    <p class="preview"><strong>Preview with sample data.</strong> <span>The device has not been built yet. No radio is involved.</span></p>
+  </div>
+</header>
+
+<main>
+  <div class="stage">
+    <div class="device" id="device" data-ready="0">
+      <span class="ant a1" aria-hidden="true"><i></i></span>
+      <span class="ant a2" aria-hidden="true"><i></i></span>
+
+      <button class="radio" id="radio" type="button" role="switch" aria-checked="true" aria-label="Radio switch on the top edge">
+        <span class="slot"><i class="flag"></i><i class="slider"></i></span>
+        <span class="tag">Radios <b id="radioword">on</b></span>
+      </button>
+      <button class="power" id="power" type="button" data-key="7" aria-label="Power button on the side"><span></span></button>
+
+      <div class="case">
+        <i class="bump"></i>
+        <i class="irwin" aria-hidden="true"></i>
+        <img class="lockup" src="phylax.svg" alt="">
+        <span class="spk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <i class="mic" aria-hidden="true"></i>
+        <i class="led" id="led" aria-hidden="true"></i>
+
+        <div class="glass" id="glass">
+          <canvas id="lcd" width="960" height="720" role="img" aria-label="The Phylax D2's screen"></canvas>
+          <p class="wait" id="wait">Loading</p>
+        </div>
+
+        <div class="dpad" id="dpad">
+          <svg viewBox="-12.6 -12.6 25.2 25.2" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="red" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#f4493c"/><stop offset=".3" stop-color="#d01a14"/><stop offset=".72" stop-color="#9c0d0b"/><stop offset="1" stop-color="#6d0706"/></linearGradient>
+              <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a8d" stop-opacity=".95"/><stop offset=".35" stop-color="#ff5a4b" stop-opacity=".25"/><stop offset="1" stop-color="#2a0202" stop-opacity=".7"/></linearGradient>
+              <radialGradient id="dome" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#ff7a6b"/><stop offset=".28" stop-color="#e0261d"/><stop offset=".75" stop-color="#a30f0c"/><stop offset="1" stop-color="#6b0605"/></radialGradient>
+              <path id="cross" d="M-3.75-9.9a1.6 1.6 0 0 1 1.6-1.6h4.3a1.6 1.6 0 0 1 1.6 1.6v4.65a1.5 1.5 0 0 0 1.5 1.5h4.65a1.6 1.6 0 0 1 1.6 1.6v4.3a1.6 1.6 0 0 1-1.6 1.6h-4.65a1.5 1.5 0 0 0-1.5 1.5v4.65a1.6 1.6 0 0 1-1.6 1.6h-4.3a1.6 1.6 0 0 1-1.6-1.6v-4.65a1.5 1.5 0 0 0-1.5-1.5h-4.65a1.6 1.6 0 0 1-1.6-1.6v-4.3a1.6 1.6 0 0 1 1.6-1.6h4.65a1.5 1.5 0 0 0 1.5-1.5z"/>
+            </defs>
+            <use href="#cross" fill="#060607" transform="scale(1.045)"/>
+            <g class="plate">
+              <use href="#cross" fill="url(#red)"/>
+              <use href="#cross" fill="none" stroke="url(#edge)" stroke-width=".32" transform="scale(.985)"/>
+              <path d="M0-9.6l1.25 1.75h-2.5zM0 9.6l-1.25-1.75h2.5zM-9.6 0l1.75-1.25v2.5zM9.6 0l-1.75 1.25v-2.5z" fill="#5a0504" stroke="#ff7466" stroke-opacity=".35" stroke-width=".12"/>
+              <circle r="3.75" fill="#3d0303"/>
+              <g class="ok"><circle r="3.35" fill="url(#dome)"/><ellipse cx="-.8" cy="-1.5" rx="1.7" ry=".85" fill="#fff" opacity=".26" transform="rotate(-18)"/></g>
+            </g>
+          </svg>
+          <button type="button" data-key="0" class="b up" aria-label="Up"></button>
+          <button type="button" data-key="1" class="b down" aria-label="Down"></button>
+          <button type="button" data-key="2" class="b left" aria-label="Left"></button>
+          <button type="button" data-key="3" class="b right" aria-label="Right"></button>
+          <button type="button" data-key="4" class="b okb" aria-label="OK"></button>
+        </div>
+        <button type="button" class="round home" data-key="5" aria-label="Home"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11.5L12 5l7 6.500V19h-5v-4.500h-4V19H5z"/></svg></i></button>
+        <button type="button" class="round back" data-key="6" aria-label="Back"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-5 5 5 5M5.500 11H15a4 4 0 0 1 0 8h-3"/></svg></i></button>
+      </div>
+    </div>
+
+    <p class="fcc">This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained.</p>
+    <p class="nudge" id="nudge" role="status"></p>
+  </div>
+
+  <section class="try" aria-labelledby="tryh">
+    <h2 id="tryh">Things to try</h2>
+    <div class="chips" id="chips">
+      <button type="button" data-try="subghz">Listen on 433 MHz</button>
+      <button type="button" data-try="nfc">Read a card</button>
+      <button type="button" data-try="lora">Write over LoRa</button>
+      <button type="button" data-try="shell">Use the shell</button>
+      <button type="button" data-try="switch">Cut the radios</button>
+      <button type="button" data-try="gps">Find the satellites</button>
+    </div>
+  </section>
+
+  <p class="more"><a href="../d2.html">About the D2</a> <a href="../want.html">I want one!</a></p>
+
+  <section class="notes">
+    <div>
+      <h2>Keys</h2>
+      <dl class="keys">
+        <div><dt><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd></dt><dd>D-pad</dd></div>
+        <div><dt><kbd>Enter</kbd></dt><dd>OK</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Back</dd></div>
+        <div><dt><kbd>H</kbd></dt><dd>Home, hold it for help</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Radio switch</dd></div>
+        <div><dt><kbd>P</kbd></dt><dd>Power</dd></div>
+      </dl>
+      <p class="small">In messages and the shell, type.</p>
+    </div>
+    <div>
+      <h2>What is real here</h2>
+      <p>The interface is. It is the code written for the D2, built for a web page instead of a board. Every network, card, message and place on it is made up.</p>
+    </div>
+    <div>
+      <h2>How it is drawn</h2>
+      <div class="seg" role="group" aria-label="How the screen is drawn">
+        <button type="button" id="v3" aria-pressed="true">Smooth</button><button type="button" id="v1" aria-pressed="false">Panel pixels</button>
+      </div>
+      <p class="small">The panel is 2.4 inches and 320 x 240 pixels. Smooth draws the same screens three times finer, because here they are larger than life.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p id="stamp"></p>
+  <p class="sr" id="live" aria-live="polite"></p>
+</footer>
+<noscript><p class="nojs">This page needs JavaScript and WebAssembly.</p></noscript>
+<script src="d2.js" type="module"></script>
+</body>
+</html>

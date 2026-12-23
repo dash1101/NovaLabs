@@ -34,7 +34,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import md  # noqa: E402
 
-ASSETS = ("ds", "img", "js", "sim", "phylax.css", "logo.svg", "favicon.svg", "CNAME")
+ASSETS = ("ds", "img", "js", "sim", "d2-sim", "phylax.css", "logo.svg", "favicon.svg", "CNAME")
 
 
 def load(name):
@@ -402,7 +402,7 @@ def build(out_dir, status=None):
     write_moved(s.site, out_dir)
     # the files a crawler asks for
     base = s.site["url"]
-    urls = [base + page_url(r) for r in written if r not in s.noindex]
+    urls = [base + page_url(r) for r in written if r not in s.noindex] + [base + "d2-sim/"]  # the simulator is copied as it is, not built
     with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n'
                 % "".join("  <url><loc>%s</loc></url>\n" % u for u in sorted(urls)))
