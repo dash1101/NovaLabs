@@ -379,7 +379,7 @@
     app.querySelectorAll('details[id^=mvd-]').forEach(function (d) { open[d.id] = d.open; });
     syncChoices();
     var res = solve(state), board = BOARD[state.board], buy = board.runs ? shopping(state) : null;
-    var say = res.ok ? 'This works.' : 'This cannot work.';
+    var say = res.ok ? 'These parts fit together.' : 'This cannot work.';
     var short = res.ok ? many(res.used.length, 'pin', 'pins') + ' used, ' + (res.free.length || 'none') + ' free. About ' + money(buy.low, buy.high) + '.' : '';
     app.setAttribute('data-ok', res.ok ? 'yes' : 'no');
     put('d1p-say', [el('strong', {}, say), ' ', res.ok ? short : null]);
