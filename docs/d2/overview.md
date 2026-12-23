@@ -4,7 +4,7 @@
 independent review of it is finished with its fixes applied. The NFC chip is now the ST25R3916,
 the same one the Flipper Zero uses. The board is laid out and the case is drawn around it. No prototype has
 been built or ordered yet, and parts, size and dates can still change. The planned price is
-$159; it is an estimate and can change. [How it compares](https://phylaxlabs.app/compare) with similar devices.
+$165; it is an estimate and can change. [How it compares](https://phylaxlabs.app/compare) with similar devices.
 
 The Phylax D2 is a prototype and is not for sale yet.
 
