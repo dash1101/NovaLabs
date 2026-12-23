@@ -225,7 +225,7 @@ class Site:
             '<meta property="og:url" content="%s"><meta property="og:image" content="%s%s">'
             '<meta name="twitter:card" content="summary_large_image">'
             % (self.site.get("theme_color", "#090f1d"), url, self.site["name"], ttl, desc, url, self.site["url"],
-               meta.get("og_image", "img/og.png?v=5")))
+               meta.get("og_image", "img/og-2.jpg")))
         if meta.get("noindex"):
             social += '<meta name="robots" content="noindex">'
             self.noindex.add(path)

@@ -1,37 +1,27 @@
 <!doctype html>
-<!-- Source of img/og.png, the 1200 x 630 link-preview card (Discord, Slack, social sites).
-     Render: open this file in a headless browser at 1200 x 630 and screenshot the viewport.
-     The fonts and the wordmark come from the site itself, so the card matches the pages.
-     Serve the repository root over http and open /site/og.html, so ../img/brand/wordmark-v2.svg and ../ds/ resolve. -->
+<!-- Source of img/og-2.jpg, the site's link-preview card (home page and every page without its own), 1200 x 630 at two pixels per point.
+     Render: serve the repository root over http, open /site/og-d2.html in a headless browser at
+     1200 x 630, scale factor 2, and save the viewport as a JPEG. The picture is
+     img/d2/render/og-smoke-2400.jpg, a render of the prototype in a smoked case; the fonts and the lockup come from the site. -->
 <html lang="en"><head><meta charset="utf-8"><title>Phylax card</title>
 <style>
 @font-face { font-family: "Bricolage Grotesque"; src: url("../ds/fonts/BricolageGrotesque-latin.woff2") format("woff2"); font-weight: 200 800; }
-@font-face { font-family: "Instrument Sans"; src: url("../ds/fonts/InstrumentSans-latin.woff2") format("woff2"); font-weight: 400 700; }
 @font-face { font-family: "JetBrains Mono"; src: url("../ds/fonts/JetBrainsMono-latin.woff2") format("woff2"); font-weight: 400 700; }
-html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
-body {
-  position: relative; color: #e8eefc; font-family: "Instrument Sans", sans-serif;
-  background:
-    radial-gradient(900px 600px at 0% 0%, #10263a 0%, transparent 60%),
-    radial-gradient(700px 500px at 100% 100%, #2a0a10 0%, transparent 60%),
-    #0a0e16;
-}
-.star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #c9d6f2; opacity: .55; }
-.brand { position: absolute; left: 80px; top: 70px; }
-.brand img { display: block; height: 104px; width: auto; }
-h1 { position: absolute; left: 84px; top: 296px; margin: 0; font-family: "Bricolage Grotesque", sans-serif;
-     font-weight: 600; font-size: 66px; letter-spacing: -1.2px; }
-p { position: absolute; left: 86px; top: 392px; margin: 0; font-size: 30px; color: #9fb0cf; }
-.stripes { position: absolute; right: 82px; bottom: 64px; display: grid; gap: 6px; }
-.stripes i { display: block; width: 72px; height: 6px; border-radius: 2px; transform: skewX(-20deg); }
-.stripes i:nth-child(1) { background: #fca5a5; } .stripes i:nth-child(2) { background: #ef4444; } .stripes i:nth-child(3) { background: #b91c1c; }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #0b0b0d; }
+body { position: relative; color: #eef0f4; font-family: "Bricolage Grotesque", sans-serif; }
+.shot { position: absolute; inset: 0; background: url("../img/d2/render/og-smoke-2400.jpg") center / cover no-repeat; }
+.shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,8,10,.94) 0%, rgba(8,8,10,.72) 30%, rgba(8,8,10,0) 56%); }
+.lockup { position: absolute; left: 64px; top: 58px; height: 92px; }
+h1 { position: absolute; left: 66px; top: 268px; margin: 0; font-weight: 700; font-size: 60px; line-height: 1.04; letter-spacing: -1.5px; }
+.proto { position: absolute; left: 68px; top: 428px; margin: 0; font: 600 17px/1 "JetBrains Mono", monospace; letter-spacing: .04em; color: #fca5a5; }
+.proto i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,.7); margin-right: 12px; vertical-align: 1px; }
+@font-face { font-family: "Instrument Sans"; src: url("../ds/fonts/InstrumentSans-latin.woff2"); }
+.fcc { position: absolute; left: 68px; top: 464px; width: 370px; margin: 0; font: 400 15px/1.4 "Instrument Sans", sans-serif; color: #d6d8de; }
 </style></head>
 <body>
-  <i class="star" style="left:978px;top:58px"></i><i class="star" style="left:818px;top:248px"></i>
-  <i class="star" style="left:308px;top:298px"></i><i class="star" style="left:1088px;top:408px"></i>
-  <i class="star" style="left:638px;top:558px"></i>
-  <div class="brand"><img src="../img/brand/wordmark-v2.svg" alt="Phylax"></div>
-  <h1>An independent research lab</h1>
-  <p>Software and hardware for small boards and radios.</p>
-  <div class="stripes"><i></i><i></i><i></i></div>
+  <div class="shot"></div><div class="shade"></div>
+  <img class="lockup" src="../img/brand/lockup-v2.svg" alt="Phylax">
+  <h1>Independent<br>research lab</h1>
+  <p class="proto"><i></i>The Phylax D2 prototype design</p>
+  <p class="fcc">This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained.</p>
 </body></html>
