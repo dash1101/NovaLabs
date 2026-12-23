@@ -3,9 +3,11 @@
    body in d2.css stays underneath for phones held upright and for browsers without the pictures. */
 @media (min-width: 701px) {
   .device { --pic: url(face/face.webp); --picdown: url(face/face-down.webp); --picoff: url(face/face-off.webp); }
+  /* the light theme's body, once face.js has it loaded: the same view at the same scale, so nothing moves */
+  .device.light { --pic: url(face/face-light.webp); --picdown: url(face/face-down-light.webp); --picoff: url(face/face-off-light.webp); }
   .device.photo::before, .device.photo .press { content: ""; position: absolute; left: calc(var(--u) * -10.2); top: calc(var(--u) * -32.7); width: calc(var(--u) * 140); height: calc(var(--u) * 92); background: var(--pic) 0 0 / 100% 100% no-repeat; pointer-events: none; }
   .device.photo::before { -webkit-mask: linear-gradient(180deg, transparent 21%, #000 32%); mask: linear-gradient(180deg, transparent 21%, #000 32%); }
-  .device.photo::after { content: ""; position: absolute; z-index: -1; inset: 40% 2% -9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.85), transparent); }
+  .device.photo::after { content: ""; position: absolute; z-index: -1; inset: 40% 2% -9%; border-radius: 50%; background: radial-gradient(closest-side, var(--under), transparent); }
   .device.photo { isolation: isolate; }
   .device.photo .case { background: none; box-shadow: none; }
   .device.photo :is(.ant, .bump, .irwin, .lockup, .spk, .mic) { display: none; }
@@ -14,8 +16,8 @@
   .device.photo .dpad svg, .device.photo .round i, .device.photo .power span { opacity: 0; }
   .device.photo .slot { opacity: 0; }
   .device.photo .radio { gap: 0; }
-  .device.photo .tag { transform: translateY(calc(var(--u) * -2.1)); padding: 7px 13px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(20,21,25,.82); }
-  .device.photo .radio:hover .tag { border-color: rgba(255,255,255,.34); }
+  .device.photo .tag { transform: translateY(calc(var(--u) * -2.1)); padding: 7px 13px; border: 1px solid var(--tag-line); border-radius: 999px; background: var(--tag-bg); }
+  .device.photo .radio:hover .tag { border-color: var(--tag-line-hi); }
   /* a pressed key shows the picture with the keys down, cut to that key */
   .device.photo .press { background-image: var(--picdown); opacity: 0; transition: opacity .05s; }
   .device.photo .press.on { opacity: 1; filter: brightness(.74); }

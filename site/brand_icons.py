@@ -9,6 +9,7 @@ It writes:
 
   img/brand/lockup-v2.svg         the lockup on a transparent ground, cropped to its painted bounds
                                   (the nav)
+  img/brand/lockup-v2-dark.svg    the same with near-black letters, for light grounds (the nav in the light theme)
   logo.svg                        the lockup centred on a transparent square
   favicon.svg                     the lockup on the near-black charcoal tile
   img/brand/apple-touch-icon.png  180 px: the profile picture itself, the lockup on the charcoal ground
@@ -64,6 +65,8 @@ def main():
                   + body + "\n</svg>\n")
         with open(os.path.join(BRAND, "lockup-v2.svg"), "w", encoding="utf-8") as fh:
             fh.write(lockup)
+        with open(os.path.join(BRAND, "lockup-v2-dark.svg"), "w", encoding="utf-8") as fh:
+            fh.write(lockup.replace('fill="#ffffff"', 'fill="#0b0c0f"').replace("on a transparent ground", "on a transparent ground, for light grounds"))
 
         def placed(size, cx=128, cy=128):
             k = size / max(w, h)

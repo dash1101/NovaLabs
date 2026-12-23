@@ -21,7 +21,7 @@
   if (!tour || !('IntersectionObserver' in window)) return reveal();
   var stage = tour.querySelector('.stage');
   var box = stage.querySelector('.d3-box');
-  var still = box.querySelector('.d3-still');
+  var stills = [].slice.call(box.querySelectorAll('.d3-still'));    // one for each theme; the page shows the right one
   var load = box.querySelector('.d3-load'), bar = load && load.querySelector('.d3-bar i');
   var ctl = stage.querySelector('.d3-ctl');
   var apartBtn = stage.querySelector('.d3-apart'), resetBtn = stage.querySelector('.d3-reset');
@@ -43,20 +43,23 @@
 
   // the still: the same picture element, pointed at another render
   function setStill(name) {
-    if (!name || name === stillName || !still) return;
+    if (!name || name === stillName || !stills.length) return;
     stillName = name;
     var base = box.getAttribute('data-stills'), w = name === 'hero' ? [900, 1800] : [800, 1600];
     var v = box.getAttribute('data-v-stills') ? '?v=' + box.getAttribute('data-v-stills') : '';
-    var srcs = still.querySelectorAll('source'), img = still.querySelector('img');
-    still.classList.add('swap');
-    setTimeout(function () {
-      [].forEach.call(srcs, function (s) {
-        var ext = s.type.split('/')[1];
-        s.srcset = w.map(function (x) { return base + name + '-' + x + '.' + ext + v + ' ' + x + 'w'; }).join(', ');
-      });
-      img.src = base + name + '-' + w[1] + '.jpg' + v;
-      img.onload = function () { still.classList.remove('swap'); };
-    }, 180);
+    stills.forEach(function (still) {
+      var srcs = still.querySelectorAll('source'), img = still.querySelector('img');
+      var light = still.classList.contains('on-light-only') ? '-light' : '';
+      still.classList.add('swap');
+      setTimeout(function () {
+        [].forEach.call(srcs, function (s) {
+          var ext = s.type.split('/')[1];
+          s.srcset = w.map(function (x) { return base + name + '-' + x + light + '.' + ext + v + ' ' + x + 'w'; }).join(', ');
+        });
+        img.src = base + name + '-' + w[1] + light + '.jpg' + v;
+        img.onload = function () { still.classList.remove('swap'); };
+      }, 180);
+    });
   }
 
   function show(ch) {
@@ -127,6 +130,7 @@
     import(js).then(function (m) {
       var v = m.mount(box, {
         url: box.getAttribute('data-model'), screens: box.getAttribute('data-screens'), narrow: narrow,
+        theme: root.getAttribute('data-theme'), screensLight: (box.getAttribute('data-screens-light') || '').split(' ').filter(Boolean),
         screensV: box.getAttribute('data-v-screens') || '',
         onProgress: function (f) { if (bar) bar.style.transform = 'scaleX(' + f.toFixed(3) + ')'; },
         onApart: function (a) { apartBtn.setAttribute('aria-pressed', a ? 'true' : 'false'); }
@@ -135,6 +139,7 @@
       return v.ready;
     }).then(function (v) {
       viewer = v;
+      viewer.theme(root.getAttribute('data-theme'));
       box.d3 = v;
       if (current) { viewer.show(info(current)); viewer.progress(progress(current)); }
       box.classList.remove('loading');
@@ -148,6 +153,7 @@
       if (c) c.remove();
     });
   }
+  document.addEventListener('themechange', function () { if (viewer) viewer.theme(root.getAttribute('data-theme')); });
   if (apartBtn) apartBtn.addEventListener('click', function () { if (viewer) viewer.apart(!viewer.isApart()); });
   if (resetBtn) resetBtn.addEventListener('click', function () { if (viewer) viewer.reset(); });
 

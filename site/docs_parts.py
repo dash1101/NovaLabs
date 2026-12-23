@@ -47,8 +47,8 @@ WIRES = {
     "vibe": [("Transistor base", "vibe", "Through a resistor, about 1k"), ("Transistor emitter", "GND", ""), ("Motor +", "3V3", ""), ("Motor -", "@", "To the transistor's collector")],
 }
 
-COLOR = {"3V3": "#ef4444", "5V": "#f97316", "GND": "#6b7280", "scl": "#fbbf24", "sda": "#60a5fa",
-         "spi_sck": "#fbbf24", "spi_mosi": "#60a5fa", "spi_miso": "#4ade80"}
+COLOR = {"3V3": "red", "5V": "orange", "GND": "gray", "scl": "yellow", "sda": "blue",
+         "spi_sck": "yellow", "spi_mosi": "blue", "spi_miso": "green"}
 
 # What each signal is for, short enough to sit beside the Pico's pin.
 ROLE = {
@@ -103,7 +103,7 @@ def wires(key):
     pins = board_pins()
     rows = ""
     for name, sig, note in WIRES[key]:
-        color = COLOR.get(sig or "", "#a3a3a3")
+        color = COLOR.get(sig or "", "plain")
         if sig is None:
             to, cls = '<span class="w-none">nothing</span>', ' class="w-off"'
         elif sig == "@":
@@ -114,7 +114,7 @@ def wires(key):
         else:
             g = pins[sig]
             to, cls = '<b>GPIO %d</b> <span class="w-pin">pin %d</span>' % (g, header_pin(g)), ""
-        rows += ('<tr%s style="--w:%s"><td><span class="w-end">%s</span></td><td class="w-line" aria-hidden="true"><i></i></td><td>%s</td><td class="w-note">%s</td></tr>'
+        rows += ('<tr%s style="--w:var(--w-%s)"><td><span class="w-end">%s</span></td><td class="w-line" aria-hidden="true"><i></i></td><td>%s</td><td class="w-note">%s</td></tr>'
                  % (cls, color, html.escape(name), to, html.escape(note, quote=False)))
     return ('<div class="wires"><table><thead><tr><th scope="col">On the module</th><td></td><th scope="col">On the Pico 2 W</th><th scope="col"><span class="vh">Note</span></th></tr></thead>'
             '<tbody>%s</tbody></table></div>' % rows)

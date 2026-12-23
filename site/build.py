@@ -117,6 +117,42 @@ def versioned(text, page_rel):
     return re.sub(r"\{\{ver:([^}]+)\}\}", lambda m: file_hash(os.path.join(ROOT, m.group(1))), text)
 
 
+# The theme switch, shared with the other site: the script that picks the theme before the first paint, written into
+# every page's <head> ahead of the stylesheets, and the button in the nav (ds/theme-head.js, ds/theme.html).
+def theme_head():
+    with open(os.path.join(ROOT, "ds", "theme-head.js"), encoding="utf-8") as f:
+        code = re.sub(r"^/\*.*?\*/\s*", "", f.read(), flags=re.S)
+    return "<script>%s</script>" % re.sub(r"\n\s*", "\n", re.sub(r"\s+// .*", "", code)).strip()
+
+
+def theme_button():
+    with open(os.path.join(ROOT, "ds", "theme.html"), encoding="utf-8") as f:
+        return f.read().strip()
+
+
+THEMED = re.compile(r'<picture(?: class="([^"]*)")? data-light-alt="([^"]*)">(.*?)</picture>', re.S)
+
+
+def themed_pictures(text, page_rel):
+    """<picture data-light-alt="..."> is a picture with a light version: the same files with "-light" before the
+    extension (hero-900.avif, hero-900-light.avif). Both go into the page and the theme decides which one shows;
+    loading="lazy" keeps the hidden one from being fetched. While a light file is missing the page has the dark
+    picture alone, in both themes."""
+    base = os.path.dirname(page_rel)
+
+    def one(m):
+        cls, alt, dark = m.groups()
+        light = re.sub(r"\.(avif|webp|jpg|png)\b", r"-light.\1", dark)
+        named = re.findall(r"[^\s\",]+-light\.(?:avif|webp|jpg|png)", light)
+        if not all(os.path.isfile(os.path.normpath(os.path.join(ROOT, base, n))) for n in named):
+            return "<picture%s>%s</picture>" % (' class="%s"' % cls if cls else "", dark)
+        lazy = lambda t: t if 'loading="lazy"' in t else t.replace("<img ", '<img loading="lazy" ', 1)
+        cls = cls + " " if cls else ""
+        return ('<picture class="%son-dark-only">%s</picture><picture class="%son-light-only">%s</picture>'
+                % (cls, lazy(dark), cls, lazy(re.sub(r'\balt="[^"]*"', 'alt="%s"' % alt, light, count=1))))
+    return THEMED.sub(one, text)
+
+
 def resolve(href, root):
     """A site-relative href as it is written from a page at `root`."""
     if re.match(r"^(https?:|mailto:|#|/)", href):
@@ -178,10 +214,11 @@ class Site:
         links += '<a class="ext" href="%s" target="_blank" rel="noopener">%s</a>' % (e["href"], e["label"])
         formerly = '<small class="formerly">%s</small>' % self.site["formerly"] if self.site.get("formerly") else ""
         return ('<header class="nav"><div class="wrap nav-in">'
-                '<a class="brand" href="%s"><img class="lockup" src="%simg/brand/lockup-v2.svg" alt="%s" width="85" height="40">%s</a>'
+                '<a class="brand" href="%s"><img class="lockup on-dark-only" src="%simg/brand/lockup-v2.svg" alt="%s" width="85" height="40">'
+                '<img class="lockup on-light-only" src="%simg/brand/lockup-v2-dark.svg" alt="%s" width="85" height="40" loading="lazy">%s</a>'
                 '<button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>'
-                '<nav id="menu" class="menu" aria-label="Main">%s</nav></div></header>'
-                % (root, root, self.site["name"], formerly, links))
+                '<nav id="menu" class="menu" aria-label="Main">%s</nav>%s</div></header>'
+                % (root, root, self.site["name"], root, self.site["name"], formerly, links, theme_button()))
 
     def moved(self):
         """The notice for visitors the old domain redirected here (?from=novalabs); ds/ds.js shows it."""
@@ -203,9 +240,10 @@ class Site:
             ext = ' target="_blank" rel="noopener"' if n["href"].startswith("http") else ""
             links += '<a href="%s"%s>%s</a>' % (resolve(n["href"], root), ext, n["label"])
         return ('<footer class="foot"><div class="wrap foot-in">'
-                '<a class="brand" href="%s"><img class="wordmark" src="%simg/brand/wordmark-v2.svg" alt="%s" width="88" height="31"></a>'
+                '<a class="brand" href="%s"><img class="wordmark on-dark-only" src="%simg/brand/wordmark-v2.svg" alt="%s" width="88" height="31">'
+                '<img class="wordmark on-light-only" src="%simg/brand/wordmark-v2-dark.svg" alt="%s" width="88" height="31" loading="lazy"></a>'
                 '<div class="foot-links">%s</div><small>%s</small></div></footer>'
-                % (root, root, self.site["name"], links, self.site["copyright"]))
+                % (root, root, self.site["name"], root, self.site["name"], links, self.site["copyright"]))
 
     def page(self, meta, body, root):
         title = meta.get("window_title") or (meta["title"] if meta["title"] == self.site["name"]
@@ -239,13 +277,13 @@ class Site:
         self.social = social
         return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
-                '<title>%s</title><meta name="description" content="%s">%s'
+                '<title>%s</title><meta name="description" content="%s">%s%s'
                 '<link rel="icon" type="image/svg+xml" href="%sfavicon.svg"><link rel="apple-touch-icon" href="%simg/brand/apple-touch-icon.png">'
                 '<link rel="preload" as="font" type="font/woff2" crossorigin href="%sds/fonts/BricolageGrotesque-latin.woff2">'
                 '<link rel="preload" as="font" type="font/woff2" crossorigin href="%sds/fonts/InstrumentSans-latin.woff2">'
                 '<link rel="stylesheet" href="%sds/ds.css"><link rel="stylesheet" href="%sphylax.css">'
                 '</head><body><a class="skip" href="#main">Skip to content</a>%s%s%s%s%s%s</body></html>\n'
-                % (html.escape(title), html.escape(meta.get("description", ""), quote=True), self.social,
+                % (html.escape(title), html.escape(meta.get("description", ""), quote=True), self.social, theme_head(),
                    root, root, root, root, root, root,
                    self.statusbar(root), self.nav(meta.get("nav", ""), root), body,
                    self.footer(root), self.moved(), scripts))
@@ -388,7 +426,7 @@ def build(out_dir, status=None):
 
     def write(rel, text):
         if rel.endswith(".html"):
-            text = versioned(short_links(text), rel)
+            text = versioned(themed_pictures(short_links(text), rel), rel)
         path = os.path.join(out_dir, rel)
         os.makedirs(os.path.dirname(path) or out_dir, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:

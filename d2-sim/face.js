@@ -10,11 +10,22 @@ const cuts = {
   0: arm(-4.4, -12, 4.4, -3.7), 1: arm(-4.4, 3.7, 4.4, 12), 2: arm(-12, -4.4, -3.7, 4.4), 3: arm(3.7, -4.4, 12, 4.4),
   4: round(KX, KY, 3.9) };
 let started = false;
+const root = document.documentElement, load = (f) => { const i = new Image(); i.src = new URL(`face/${f}.webp`, import.meta.url); return i.decode(); };
+const NAMES = ['face', 'face-down', 'face-off'], sets = {};
+// a theme's three pictures, asked for once, and only when that theme shows
+const set = (light) => sets[light] ??= Promise.all(NAMES.map((n) => load(n + (light ? '-light' : ''))));
+// the body follows the page's theme when its pictures are in; without the light ones it stays dark
+async function dress() {
+  const light = root.dataset.theme === 'light';
+  let ok = light;
+  try { await set(light); } catch { sets[light] = undefined; ok = false; }
+  if (light === (root.dataset.theme === 'light')) device.classList.toggle('light', ok);
+  return ok || !light;
+}
 async function start() {
   if (started || !wide.matches) return;
   started = true;
-  const load = (f) => { const i = new Image(); i.src = new URL(`face/${f}.webp`, import.meta.url); return i.decode(); };
-  try { await Promise.all(['face', 'face-down', 'face-off'].map(load)); } catch { started = false; return; }
+  try { if (!await dress()) await set(false); } catch { started = false; return; }
   const layer = (cut, cls = '') => { const d = document.createElement('div'); d.className = 'press ' + cls; d.style.clipPath = cut; device.prepend(d); return d; };
   for (const k in cuts) { const l = layer(cuts[k]); new MutationObserver(() => l.classList.toggle('on', dpad.classList.contains('p' + k))).observe(dpad, { attributeFilter: ['class'] }); }
   for (const [q, cut] of [['.home', round(101.6, 52.8, 5.3)], ['.back', round(101.6, 74.2, 5.3)]]) {
@@ -23,6 +34,8 @@ async function start() {
   const sw = () => off.classList.toggle('on', radio.getAttribute('aria-checked') === 'false');
   new MutationObserver(sw).observe(radio, { attributeFilter: ['aria-checked'] }); sw();
   device.classList.add('photo');
+  document.addEventListener('themechange', dress);
+  dress();
 }
 wide.addEventListener('change', start);
 start();
