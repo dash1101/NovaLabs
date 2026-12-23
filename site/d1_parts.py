@@ -122,7 +122,10 @@ def read_software(a):
     if src != version:
         stop("the package index has version %s and %s has %s: name the released commit with --released-ref" % (version, a.released_ref, src))
     jobs, parts = parts_table(at(a.parts_ref, "phylaxparts.cpp"))
-    mods, screens = released_modules(at(a.released_ref, "novamodtab.cpp"), at(a.released_ref, "display.cpp"))
+    # A version with a table of parts of its own can be told what is missing. The ones before it are read off their modules.
+    says = "phylaxparts.cpp" in git(a.rpcortex, "ls-tree", "--name-only", a.released_ref + ":" + APP).split()
+    own = {p["id"]: p for p in parts_table(at(a.released_ref, "phylaxparts.cpp"))[1]} if says else {}
+    mods, screens = ({}, []) if says else released_modules(at(a.released_ref, "novamodtab.cpp"), at(a.released_ref, "display.cpp"))
     board_cpp = at(a.released_ref, "phylaxboard.cpp")
     names = signals(board_cpp)
     pins = {"pico2w": profile(board_cpp, "kPico2W", names), "picoplus2w": profile(board_cpp, "kPicoPlus2W", names)}
@@ -136,14 +139,16 @@ def read_software(a):
     encoder = at(a.released_ref, "novainput.cpp")
     for p in parts:
         chip = SAME_DRIVER.get(p["id"], p["name"])
-        if p["job"] == "screen":
+        if says:
+            has = p["id"] in own and own[p["id"]]["driver"] and own[p["id"]]["pins"] == p["pins"]
+        elif p["job"] == "screen":
             has = p["id"] in screens
         elif p["job"] == "input":
             has = bool(p["pins"]) and all("PIN_" + s.upper() in encoder for s in p["pins"])
         else:
             has = mods.get(chip) == sorted(p["pins"])
         p["released"] = p["driver"] and has
-    return {"made_by": "site/d1_parts.py --write. Do not edit.", "version": version, "arch": pkg["arch"],
+    return {"made_by": "site/d1_parts.py --write. Do not edit.", "version": version, "says_parts": says, "arch": pkg["arch"],
             "signals": names, "next_pins": more, "profiles": pins, "jobs": jobs, "parts": parts}
 
 
@@ -235,6 +240,7 @@ def page_data():
     profiles = {}
     for b, pins in table["profiles"].items():
         shown = docs_parts.board_pins(b)
+        shown = dict({s: g for s, g in dpad.items() if s in table["signals"]}, **shown)       # they have a table of their own
         wrong = [s for s in shown if pins.get(s) != shown[s]] + [s for s in pins if s not in shown]
         if wrong:
             stop("docs/d1/wiring.md and the software do not agree about %s on %s" % (", ".join(wrong), b))
@@ -288,7 +294,7 @@ def page_data():
             stop("no pins for %s" % b["id"])
     jobs = [dict(j, **words["jobs"][j["slug"]]) for j in table["jobs"] if any(p["job"] == j["slug"] for p in parts)]
     profiles = {k: v for k, v in profiles.items() if k in {b["profile"] for b in boards if b["runs"]}}
-    return {"version": table["version"], "when": when, "signals": order, "next": words["dpad_next"],
+    return {"version": table["version"], "when": when, "signals": order, "next": words["dpad_next"], "says": table["says_parts"],
             "next_pins": {s: g for s, g in dpad.items() if s not in table["signals"]}, "profiles": profiles, "jobs": jobs, "parts": parts,
             "boards": boards, "base": buy(words["base"]), "groups": words["groups"], "sets": words["sets"], "notes": words["notes"],
             "left_out": [dict(words["left_out"][p["id"]], id=p["id"]) for p in hidden], "suggest": suggested_pins(), "set_aside": words["set_aside"],
@@ -298,7 +304,7 @@ def page_data():
 def sim_data(data):
     """What the simulator needs to read a build from its address and to name the parts: the rules' part of the data."""
     keep = {"parts": ("id", "job", "pins", "short", "sim", "the", "next"), "boards": ("id", "profile", "runs", "short", "code", "why"), "jobs": ("slug", "required", "the")}
-    out = {k: data[k] for k in ("version", "signals", "next", "next_pins", "profiles", "suggest", "set_aside", "header")}
+    out = {k: data[k] for k in ("version", "signals", "next", "says", "next_pins", "profiles", "suggest", "set_aside", "header")}
     for k, fields in keep.items():
         out[k] = [{f: x[f] for f in fields if f in x} for x in data[k]]
     return out

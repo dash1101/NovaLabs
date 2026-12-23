@@ -42,7 +42,8 @@ d1 pins check
 d1 service restart
 ```
 
-If you have a vibration motor, move its wire to GPIO 10 (pin 14) too.
+If you have a vibration motor, move its wire to GPIO 10 (pin 14) too. With a [D-pad](wiring.md#a-d-pad-instead-of-the-knob), GPIO 10
+is Left: use GPIO 2 (pin 4) for the motor instead, in the line above as well.
 
 ### Use it
 

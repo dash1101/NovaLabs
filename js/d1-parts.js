@@ -289,7 +289,7 @@
 
   function wiringText() {
     var res = solve(state);
-    return [BOARD[state.board].title + ', Phylax D1 ' + (res.next ? 'with a D-pad. ' + D.next : D.version), ''].concat(state.parts.map(function (id) {
+    return [BOARD[state.board].title + ', Phylax D1 ' + (res.next && D.next ? 'with a D-pad. ' + D.next : D.version), ''].concat(state.parts.map(function (id) {
       var p = PART[id];
       return p.title + '\n' + p.wires.map(function (w) {
         var to = where(w[1], res);

@@ -1,6 +1,7 @@
 {
  "made_by": "site/d1_parts.py --write. Do not edit.",
  "version": "1.9.0",
+ "says_parts": false,
  "arch": "armv8m",
  "signals": ["sda", "scl", "enc_a", "enc_b", "enc_sw", "btn1", "btn2", "killsw", "spi_sck", "spi_mosi", "spi_miso", "cc_cs", "cc_gdo0", "sx_cs", "sx_rst", "sd_cs", "ir_tx", "ir_rx", "gps_tx", "gps_rx", "buzzer", "vibe", "led", "dht", "ibutton", "battery", "vbus"],
  "next_pins": {

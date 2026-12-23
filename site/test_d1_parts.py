@@ -74,8 +74,12 @@ class Picker(unittest.TestCase):
             ways.append(ids if j["required"] else [None] + ids)
         return [[i for i in c if i] for c in itertools.product(*ways)]
 
+    def frees(self, choice):
+        """Can the software of this build be told that a part is missing? From the version with the D-pad on."""
+        return self.data["says"] or "dpad" in choice["parts"]
+
     def takes(self, choice):
-        """The wires a build with a D-pad takes. Its software can be told that a part is missing, which frees that
+        """The wires a build takes then. Its software can be told that a part is missing, which frees that
         part's pins; the two that belong to no part stay taken."""
         return {s for i in choice["parts"] for s in self.part[i]["pins"]} | {"killsw", "ir_tx"}
 
@@ -86,12 +90,12 @@ class Picker(unittest.TestCase):
         self.assertEqual(len(set(pins.values())), len(pins), "a pin used twice: %s" % pins)
         self.assertTrue(set(pins.values()) <= HEADER, "a pin the board does not have: %s" % pins)
         self.assertEqual(set(free), HEADER - set(pins.values()))
-        pad = "dpad" in choice["parts"]
+        pad = self.frees(choice)
         usual = {s: g for s, g in self.pad.items() if s in self.takes(choice)} if pad else self.usual
         d1 = "phylaxd1" if pad else "d1"
         if pad:
             self.assertEqual(set(pins), self.takes(choice))
-            self.assertEqual(cmds[1], "phylaxd1 input dpad")
+            self.assertEqual(cmds[1], "phylaxd1 input " + ("dpad" if "dpad" in choice["parts"] else "knob"))
             # whose usual pin is somebody else's now has to be said to be missing, and nobody who was picked
             jobs = {self.part[i]["job"] for i in choice["parts"]}
             taken = set(pins.values())
@@ -101,7 +105,7 @@ class Picker(unittest.TestCase):
             self.assertIn(s, pins)
             if s not in dict(moves):
                 self.assertEqual(pins[s], g, s)
-        self.assertEqual((pins["sda"] % 4, pins["scl"] - pins["sda"]), (0, 1))
+        self.assertEqual((pins["sda"] % 2, pins["scl"] % 2, pins["sda"] // 2 % 2), (0, 1, pins["scl"] // 2 % 2))      # the same I2C
         if "battery" in pins:
             self.assertIn(pins["battery"], (26, 27, 28))
         # typing the commands on a new device gives exactly these pins
@@ -124,7 +128,7 @@ class Picker(unittest.TestCase):
                 cs = [{"board": b["id"], "parts": c, "pins": {}} for c in combos[at:at + 4000]]
                 for c, (ok, pins, problems, moves, cmds, free) in zip(cs, self.solve(cs)):
                     n += 1
-                    fits = "dpad" not in c["parts"] or len(self.takes(c)) <= len(HEADER)
+                    fits = not self.frees(c) or len(self.takes(c)) <= len(HEADER)
                     full += b["runs"] and not fits
                     self.assertEqual(ok, b["runs"] and fits, "%s: %s" % (c, problems))
                     if ok:
@@ -150,13 +154,12 @@ class Picker(unittest.TestCase):
     def test_the_dpad_waits_for_its_package(self):
         """One sentence, in one place: it is on the page, in the guides and in the simulator, and gone when it is empty."""
         pg, say = self.page, self.data["next"]
-        self.assertIn("cannot install yet", say)
         for f in ("docs/d1/wiring.html", "docs/d1/mod-knob.html", "docs/d1/bom.html", "d1-sim.html"):
             with open(os.path.join(d1_parts.ROOT, f), encoding="utf-8") as h:
-                self.assertIn(say, h.read(), f)
+                (self.assertIn if say else self.assertNotIn)(say or "you cannot install yet", h.read(), f)
         pg.goto(self.url + "#parts=ssd1309,dpad")
         pg.reload()
-        self.assertEqual(pg.inner_text("#d1p-next-pick"), say)
+        self.assertEqual(pg.locator("#d1p-next-pick").all_inner_texts(), [say] if say else [])
         self.assertEqual(pg.inner_text("#d1p-next"), say)
         self.assertIn("GPIO 10", pg.inner_text("#w-dpad .wires"))
         self.assertIn("D-pad OK", pg.inner_text("#d1p-svg"))
@@ -171,7 +174,7 @@ class Picker(unittest.TestCase):
         self.assertIn("ec11", pg.evaluate("location.hash"))
         self.assertTrue(pg.is_visible("#d1p-rest"))
         self.assertFalse(pg.is_visible("#d1p-next"))
-        self.assertIn("Recommended", pg.inner_text("[data-job=input] label:has([value=ec11])"))
+        self.assertEqual("Recommended" in pg.inner_text("[data-job=input] label:has([value=ec11])"), bool(say))
         self.assertNotIn("Recommended", pg.inner_text("[data-job=input] label:has([value=dpad])"))
 
     def test_moved_by_hand(self):
@@ -222,6 +225,10 @@ class Picker(unittest.TestCase):
         """The software drives the motor's pin even when there is no motor, so it has to leave the battery's."""
         (ok, pins, _, moves, cmds, _), = self.solve([{"board": "pico2_w", "parts": ["ssd1309", "ec11", "divider"], "pins": {}}])
         self.assertTrue(ok)
+        if self.data["says"]:                                # or it is told that there is none
+            self.assertNotIn("vibe", pins)
+            self.assertIn("phylaxd1 parts vibe none", cmds)
+            return
         self.assertNotEqual(pins["vibe"], pins["battery"])
         self.assertIn("d1 pins set vibe %d" % pins["vibe"], cmds)
 
@@ -251,9 +258,11 @@ class Picker(unittest.TestCase):
         pg.focus("input[value=led]")
         pg.keyboard.press("Space")                           # by keyboard alone
         self.assertIn("led", pg.evaluate("location.hash"))
+        if self.data["says"]:
+            pg.check("input[type=checkbox][value=gps]")
         pg.click("#mvd-led summary")
         pg.focus("#mv-led")
-        pg.select_option("#mv-led", "4")                     # the GPS's pin, and there is no GPS
+        pg.select_option("#mv-led", "4")                     # the GPS's pin, and in 1.9.0 also without a GPS
         self.assertIn("GPS", pg.inner_text("#d1p-why"))
         self.assertFalse(pg.is_visible("#d1p-rest"))
         self.assertEqual(pg.evaluate("document.activeElement.id"), "mv-led")

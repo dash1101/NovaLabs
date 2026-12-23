@@ -131,8 +131,10 @@ the module (`sim_fit` in `os/host/sim_wasm.cpp` of RPCortex-v2) which parts ther
 rules. An address that names something unknown, or a build that cannot work, gives the full build and says so.
 
 The D-pad is offered before its package is out. `dpad_next` in `site/data/d1-parts.json` is the one sentence that says so: the picker,
-the guides (`{{dpad_next}}`) and the simulator all take it from there. When the package is released, set it to `""`, take `"next": true`
-out of the D-pad's entry, and run `d1_parts.py --write`. Its pins are in `docs/d1/wiring.md`.
+the guides (`{{dpad_next}}`) and the simulator all take it from there. When the package is released: run `d1_parts.py --write` with `--released-ref`
+and `--parts-ref` naming the released commit, set `dpad_next` to `""`, take `"next": true` out of the D-pad's entry, put the new number in
+`"version"` there, and build. The rules change by themselves then: from that version on the software can be told which parts are
+missing, so their pins are free in every build. The D-pad's pins are in `docs/d1/wiring.md`, in a table of their own.
 
 `--rpcortex`, `--packages`, `--parts-ref` and `--released-ref` name other places and branches. A new part also needs its words in
 `site/data/d1-parts.json` and its wires in `WIRES`; the build stops until it has them. A page of its own style names it with

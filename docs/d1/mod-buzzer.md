@@ -35,7 +35,8 @@ d1 pins set led 11
 d1 service restart
 ```
 
-The longer leg of the LED goes towards the pin.
+The longer leg of the LED goes towards the pin. With a [D-pad](wiring.md#a-d-pad-instead-of-the-knob), GPIO 11 is Right: use GPIO 2 (pin 4)
+for the light instead.
 
 ## Test them
 

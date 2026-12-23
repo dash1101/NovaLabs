@@ -185,7 +185,10 @@ phylaxd1 input             shows which one is set
 
 The D-pad takes the place of the knob and two of the three spare pins. Only GPIO 2 is left after it, so two of these three do not
 fit beside a D-pad and every other part: an iButton reader, an alert light, and a battery level together with a vibration motor.
-The [battery guide](mod-battery.md) moves the motor to GPIO 10. With a D-pad that pin is Left: use GPIO 2 there.
+
+Two guides use pins that a D-pad needs. The [battery guide](mod-battery.md) moves the motor to GPIO 10, which is Left, and the
+[alert light](mod-buzzer.md#a-light) goes on GPIO 11, which is Right. With a D-pad, use GPIO 2 instead. The
+[part picker](https://phylaxlabs.app/d1-parts) finds a free pin for your parts.
 
 Nobody has wired up a D-pad with this software yet.
 

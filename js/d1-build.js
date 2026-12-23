@@ -56,13 +56,13 @@
     });
     D.jobs.forEach(function (j) { if (j.required && !jobs[j.slug]) no('job', 'A Phylax D1 needs ' + j.the + '.'); });
 
-    // Every pin the software counts as taken, whether its part is there or not: this version cannot be told that a
-    // part is missing. The next one can, and a build that needs the next one may use the pins of a missing part.
-    // What was moved by hand comes on top.
-    var next = parts.some(function (p) { return p.next; });
+    // Every pin the software counts as taken, whether its part is there or not: up to 1.9.0 it cannot be told that a
+    // part is missing (D.says). The next version can, and a build that needs it may use the pins of a missing part.
+    // Of the two kinds of controls only the chosen one ever has pins. What was moved by hand comes on top.
+    var next = D.says || parts.some(function (p) { return p.next; });
     var base = {}, pins = {}, hand = {};
     [D.profiles[board.profile], next ? D.next_pins : {}].forEach(function (from) { Object.keys(from).forEach(function (s) { base[s] = from[s]; }); });
-    Object.keys(base).forEach(function (s) { if (!next || needs[s] || !OWNER[s]) pins[s] = base[s]; });
+    Object.keys(base).forEach(function (s) { if (needs[s] || !OWNER[s] || (!next && !OWNER[s].input)) pins[s] = base[s]; });
     function name(s) { return the(s, jobs); }
     Object.keys(choice.pins || {}).forEach(function (s) {
       if (needs[s]) { pins[s] = choice.pins[s]; hand[s] = 1; }
@@ -171,7 +171,7 @@
     var d1 = res.next ? 'phylaxd1 ' : 'd1 ';
     function id(job) { return choice.parts.filter(function (id) { return PART[id].job === job; })[0]; }
     return [d1 + 'display ' + id('screen')]
-      .concat(res.next ? [d1 + 'input ' + id('input')] : [])
+      .concat(res.next ? [d1 + 'input ' + PART[id('input')].art] : [])
       .concat(res.none.map(function (j) { return d1 + 'parts ' + j + ' none'; }))
       .concat(res.moves.map(function (m) { return d1 + 'pins set ' + m[0] + ' ' + m[1]; }))
       .concat([d1 + 'pins check', d1 + 'service restart']);

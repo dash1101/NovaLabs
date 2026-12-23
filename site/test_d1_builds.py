@@ -94,7 +94,7 @@ class Builds(sim.Run):
         data = d1_parts.page_data()
         self.part = {p["id"]: p for p in data["parts"]}
         self.board = {b["id"]: b for b in data["boards"]}
-        self.next = data["next"]
+        self.next, self.says = data["next"], data["says"]
         sim.BREAKS.update(BREAKS)
         self.open(w, h, path="d1-parts.html")
         self.asked = []
@@ -166,7 +166,7 @@ class Builds(sim.Run):
         p.click("#mvd-led summary"); p.select_option("#mv-led", "3")
         want = self.link(["sh1106", "dpad", "pn532", "cc1101", "led", "divider"], pins="led:3")
         self.ok(p.evaluate("location.hash") == want, "the picker's address: " + p.evaluate("location.hash"))
-        self.ok(p.locator("#d1p-next-pick").inner_text() == self.next, "the picker says nothing about the next package")
+        self.ok(p.locator("#d1p-next-pick").all_inner_texts() == ([self.next] if self.next else []), "the picker says nothing about the next package")
         p.click(".d1p-panel [data-try]"); p.wait_for_url("**/d1-sim*")
         self.awake()
         self.has(["sh1106", "dpad", "pn532", "cc1101", "led", "divider"], what="from the picker")
@@ -180,8 +180,9 @@ class Builds(sim.Run):
         self.ok(p.evaluate("location.hash") == want and p.is_checked("input[value=dpad]") and p.is_checked("input[value=led]") and not p.is_checked("input[value=lora]"), "the choice is lost on the way back")
         p.check("input[value=ec11]"); p.uncheck("input[type=checkbox][value=nfc]")
         # Pin 3 was free for the light only because the D-pad's package knows that the DHT11 is missing.
-        self.ok(not p.locator("[data-try]").first.is_visible(), "a build that cannot work can be tried")
-        p.click("#d1p-why button")
+        if not self.says:
+            self.ok(not p.locator("[data-try]").first.is_visible(), "a build that cannot work can be tried")
+            p.click("#d1p-why button")
         p.click(".d1p-end [data-try]"); p.wait_for_url("**/d1-sim*")
         self.awake()
         self.has(["sh1106", "ec11", "cc1101", "led", "divider"], what="the second time")
@@ -257,6 +258,7 @@ def main():
     a = ap.parse_args()
     from playwright.sync_api import sync_playwright
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(sim.Quiet, directory=sim.ROOT))
+    srv.handle_error = lambda *a: None              # a page that is left while it still loads
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = "http://127.0.0.1:%d/" % srv.server_port
     fail = 0
