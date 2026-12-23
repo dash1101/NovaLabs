@@ -1,0 +1,76 @@
+---
+title: Phylax D1 Part Picker
+description: Choose the parts for your Phylax D1 and see at once which wire goes where, what to buy and what to type on the device.
+nav: d1
+path: d1-parts.html
+styles: css/d1-parts.css
+scripts: js/d1-parts.js
+---
+<main>
+<section class="wrap page-head">
+  <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Part picker</div>
+  <h1>Pick your parts, get your wiring.</h1>
+  <p class="lede">Choose what your Phylax D1 should have. You get the pin for every wire, a shopping list and the commands to type. If something cannot work together, you see why.</p>
+</section>
+<noscript><section class="wrap"><p class="warn">The picker needs JavaScript. The guides have the same pins and parts: <a href="{{root}}docs/d1/wiring.html">Pin maps</a> and <a href="{{root}}docs/d1/bom.html">Parts and prices</a>.</p></section></noscript>
+<div class="wrap d1p" id="d1p" data-docs="{{root}}docs/d1/" hidden>
+  <p class="warn" id="d1p-odd" hidden>Part of the link could not be used, so it was left out. Please check your parts below.</p>
+  <div class="d1p-top">
+    <section class="d1p-choose" aria-labelledby="d1p-h1">
+      <h2 id="d1p-h1">Your parts</h2>
+      <fieldset class="d1p-group"><legend>Board</legend>
+        <div id="d1p-boards"></div>
+        <details id="d1p-more"><summary>Do you have another board?</summary><div id="d1p-others"></div></details>
+      </fieldset>
+      <div class="d1p-quick" role="group" aria-label="Start from a set"><p>Start from a set, then change what you like:</p><div id="d1p-sets"></div></div>
+      <div id="d1p-groups"></div>
+      <details class="d1p-out"><summary>Not on the list, and why</summary><ul id="d1p-left"></ul></details>
+    </section>
+    <section class="d1p-view" id="d1p-view" aria-labelledby="d1p-h2">
+      <div class="glass d1p-panel">
+        <h2 class="vh" id="d1p-h2">Result</h2>
+        <p id="d1p-say" role="status" tabindex="-1"></p>
+        <div id="d1p-why" hidden></div>
+        <ul id="d1p-notes" hidden></ul>
+        <figure class="pico" id="d1p-pic"><div id="d1p-svg"></div>
+          <figcaption>Lit pins are in use. &ldquo;Free&rdquo; ones are for parts of your own. The dark ones belong to the board or are kept for a part you did not pick.</figcaption></figure>
+        <div class="d1p-acts"><button type="button" class="btn btn-ghost" data-copy="link">Copy the link to this build</button><button type="button" class="btn btn-ghost" id="d1p-print">Print</button></div>
+        <p class="vh" id="d1p-copied" role="status"></p>
+      </div>
+    </section>
+  </div>
+  <div class="d1p-bar"><p id="d1p-bar-t"></p><button type="button" class="btn btn-primary" id="d1p-look">See the result</button></div>
+
+  <div id="d1p-result">
+    <section class="sec" aria-labelledby="d1p-h3">
+      <div class="sec-head"><h2 id="d1p-h3">Wire it up</h2>
+        <p>Unplug the USB cable first, and add one part at a time. The screen and the knob have run on a real board with this software. The software for the other parts is tested on a computer, and they have not been tried on a real board yet. <a href="{{root}}docs/d1/build.html">The wiring guide</a> starts from the first wire.</p></div>
+      <div class="d1p-cards" id="d1p-cards"></div>
+    </section>
+    <div id="d1p-rest">
+      <section class="sec" aria-labelledby="d1p-h4">
+        <div class="sec-head"><h2 id="d1p-h4">Tell the software</h2>
+          <p>There is no settings file to copy. Type these lines in the terminal, after you have <a href="{{root}}docs/d1/install.html">installed the software</a>. They are for a new device: pins that you changed before stay changed.</p></div>
+        <pre class="d1p-pre" tabindex="0" aria-label="Commands to type"><code id="d1p-cmds"></code></pre>
+        <p class="note" id="d1p-cmds-note"></p>
+        <p class="note"><b>These lines have not been tried on a board yet</b> as a set. <code>d1 pins check</code> tells you if two parts share a pin.</p>
+        <div class="d1p-acts"><button type="button" class="btn btn-ghost" data-copy="cmds">Copy the commands</button><button type="button" class="btn btn-ghost" data-copy="wiring">Copy the wiring list</button></div>
+      </section>
+      <section class="sec" aria-labelledby="d1p-h5">
+        <div class="sec-head"><h2 id="d1p-h5">What to buy</h2>
+          <p>Typical prices in US dollars, before shipping and tax. They are estimates from {{d1_parts_when}}, not offers, and shops differ a lot. We earn nothing from what you buy. <a href="{{root}}docs/d1/bom.html">Parts and prices</a> has more, such as which radio band to choose.</p></div>
+        <div class="tbl-wrap"><table class="tbl d1p-buy"><thead><tr><th scope="col">Part</th><th scope="col">Search for</th><th scope="col">Price</th></tr></thead><tbody id="d1p-buy"></tbody>
+          <tfoot><tr><th scope="row" colspan="2">Together</th><td id="d1p-total"></td></tr></tfoot></table></div>
+        <div class="d1p-acts"><button type="button" class="btn btn-ghost" data-copy="buy">Copy the shopping list</button></div>
+      </section>
+      <section class="sec d1p-end" aria-labelledby="d1p-h6">
+        <div class="sec-head"><h2 id="d1p-h6">See it before you build it</h2>
+          <p>The simulator runs the same software in your browser. It shows every part as fitted, whatever you picked here.</p></div>
+        <div class="d1p-acts"><a class="btn btn-primary" href="{{root}}d1-sim.html">Open the simulator</a></div>
+      </section>
+    </div>
+  </div>
+  <p class="progress-note">For Phylax D1 {{d1_parts_version}}, the version you can install today. Your choice stays in this page&rsquo;s address and is not sent to us.</p>
+</div>
+<script type="application/json" id="d1p-data">{{d1_parts_data}}</script>
+</main>

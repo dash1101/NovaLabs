@@ -12,6 +12,7 @@ SOURCES
   site/data/site.json   the name, the nav, the footer and the status bar
   site/data/donate.json the ways to give on the donate page; a card's button appears once it has a url
   site/data/d1.json     the Phylax D1 progress list and resource links
+  site/data/d1-parts.json, d1-parts-table.json   the part picker; site/d1_parts.py says what comes from where
   site/data/docs.json   the guides: which group each page is in, their order, names and descriptions
   docs/<section>/*.md   the guides, rendered beside themselves, and docs/search.json for the search box
   site/shared/          the RPCortex guides, copied from rpc.phylaxlabs.app by site/shared_guides.py
@@ -34,12 +35,13 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import d1_parts  # noqa: E402
 import docs_parts  # noqa: E402
 import md  # noqa: E402
 import shared_guides  # noqa: E402
 
 SIBLING = os.path.join("..", "RPCortex-site")       # where the other site's repository usually is, from this one
-ASSETS = ("ds", "img", "js", "sim", "d2-sim", "phylax.css", "logo.svg", "favicon.svg", "CNAME")
+ASSETS = ("ds", "img", "js", "css", "sim", "d2-sim", "phylax.css", "logo.svg", "favicon.svg", "CNAME")
 
 
 def load(name):
@@ -254,6 +256,7 @@ class Site:
         scripts += '<script src="%sds/ds.js"></script><script src="%sjs/count.js" defer></script>' % (root, root)
         for s in filter(None, [meta.get("scripts")]):
             scripts += '<script src="%s%s"></script>' % (root, s)
+        styles = '<link rel="stylesheet" href="%s%s">' % (root, meta["styles"]) if meta.get("styles") else ""     # a page's own
         body = body.replace("<main>", '<main id="main">', 1)
         path = meta.get("path", "")
         url = meta.get("canonical") or self.site["url"] + page_url(path)
@@ -281,10 +284,10 @@ class Site:
                 '<link rel="icon" type="image/svg+xml" href="%sfavicon.svg"><link rel="apple-touch-icon" href="%simg/brand/apple-touch-icon.png">'
                 '<link rel="preload" as="font" type="font/woff2" crossorigin href="%sds/fonts/BricolageGrotesque-latin.woff2">'
                 '<link rel="preload" as="font" type="font/woff2" crossorigin href="%sds/fonts/InstrumentSans-latin.woff2">'
-                '<link rel="stylesheet" href="%sds/ds.css"><link rel="stylesheet" href="%sphylax.css">'
+                '<link rel="stylesheet" href="%sds/ds.css"><link rel="stylesheet" href="%sphylax.css">%s'
                 '</head><body><a class="skip" href="#main">Skip to content</a>%s%s%s%s%s%s</body></html>\n'
                 % (html.escape(title), html.escape(meta.get("description", ""), quote=True), self.social, theme_head(),
-                   root, root, root, root, root, root,
+                   root, root, root, root, root, root, styles,
                    self.statusbar(root), self.nav(meta.get("nav", ""), root), body,
                    self.footer(root), self.moved(), scripts))
 
@@ -352,6 +355,10 @@ class Site:
             body = body.replace("{{%s}}" % k, v)
         if "{{donate_ways}}" in body:
             body = body.replace("{{donate_ways}}", self.donate_ways())
+        if "{{d1_parts_data}}" in body:
+            data = d1_parts.page_data()
+            body = body.replace("{{d1_parts_version}}", data["version"]).replace("{{d1_parts_when}}", data["when"])
+            body = body.replace("{{d1_parts_data}}", d1_parts.page_json(data))
         body = re.sub(r"\{\{d1\.(\w+)\}\}", lambda m: self.d1[m.group(1)], body)
         return body
 
