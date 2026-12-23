@@ -1,5 +1,6 @@
 // The guides: the search box, and the side menu that folds away on a phone.
 //
+// This file is the same on phylaxlabs.app and rpc.phylaxlabs.app.
 // The search reads docs/search.json (made by site/build.py) when the box is first used and looks through it
 // in the page. What is typed stays in the browser.
 (function () {
@@ -80,6 +81,7 @@
   function match(ws, spare) {
     var out = [];
     if (!ws.length) return out;
+    var here = box.getAttribute('data-in');
     pages.forEach(function (p) {
       var head = flat(p.t + ' ' + p.n), about = flat(p.d + ' ' + p.k + ' ' + p.g), best = null;
       p.s.forEach(function (s, si) {
@@ -90,6 +92,7 @@
           score += one;
           if (!si) score += 1;                      // the top of a page, when nothing else decides
         }
+        if (p.in === here) score += 8;              // the section being read comes first when the rest is about equal
         if (!best || score > best.score) best = { score: score, p: p, s: s };
       });
       if (best) out.push(best);
@@ -154,14 +157,15 @@
       a.tabIndex = -1;
       var t = document.createElement('strong');
       t.textContent = f.p.n + (f.s[1] ? ': ' + f.s[1] : '');
-      var x = document.createElement('span');
+      var x = document.createElement('span'), g = document.createElement('small');
+      g.textContent = f.p.g;                        // the section and the group: "Phylax D1: Use it"
       snippet(x, f.s[2] || f.p.d, ws);
-      a.appendChild(t); a.appendChild(x);
+      a.appendChild(g); a.appendChild(t); a.appendChild(x);
       hits.appendChild(a);
     });
     if (!found.length) {
       var none = document.createElement('p');
-      none.textContent = 'Nothing found for "' + q + '". Try one word, like "screen" or "GPS".';
+      none.textContent = 'Nothing found for "' + q + '". Try one word, like ' + (box.getAttribute('data-try') || 'install') + '.';
       hits.appendChild(none);
     }
     say.textContent = found.length === 1 ? '1 result' : found.length + ' results';

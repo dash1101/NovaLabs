@@ -1,0 +1,21 @@
+<h1 id="when-it-will-not-start">When it will not start</h1>
+<p>First unplug the board, wait a few seconds, and plug it in again. That alone helps more often than you would think.</p>
+<h2 id="what-the-board-does-by-itself">What the board does by itself</h2>
+<p>A start counts as failed if the board never gets to the prompt. Then it tries to help itself:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Failed starts in a row</th><th>What it tries next</th></tr></thead><tbody><tr><td>2</td><td>It starts with nothing extra: no packages, no services, no startup commands</td></tr><tr><td>3 or more</td><td>It goes back to the older version, if one is kept</td></tr></tbody></table></div>
+<p>It does not delete files that it can still read. Only if the storage itself is broken and can't be opened at all, it makes a new, empty one.</p>
+<p>If you get a prompt after the first step, something you added is the reason. Take away the last thing you put in:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>startup list
+service list
+pkg list</code></pre>
+<p><code>sudo startup remove 1</code>, <code>sudo service remove 1</code> and <code>pkgdisable</code> with a name take one away. Then type <code>reboot</code>.</p>
+<h2 id="start-with-nothing-extra-by-hand">Start with nothing extra, by hand</h2>
+<p>If you do have a prompt, but the board misbehaves:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>safeboot</code></pre>
+<p>This restarts it once without packages, services and startup commands. The next restart is a normal one.</p>
+<h2 id="steps-from-mild-to-strong">Steps from mild to strong</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Type</th><th>What it does</th><th>What you lose</th></tr></thead><tbody><tr><td><code>safeboot</code></td><td>Starts with nothing extra, once</td><td>Nothing</td></tr><tr><td><code>fscheck</code></td><td>Checks the system's files</td><td>Nothing</td></tr><tr><td><code>fscheck --fix</code></td><td>Puts back what is missing</td><td>Nothing</td></tr><tr><td><code>sudo update rollback --now</code></td><td>Goes back to the older version</td><td>Nothing</td></tr><tr><td><code>sudo regreset --yes</code></td><td>Puts every setting back</td><td>Settings and saved Wi-Fi</td></tr><tr><td><code>sudo factoryreset</code></td><td>Starts over</td><td>Files, accounts, settings and packages</td></tr></tbody></table></div>
+<p>Before the last two, <a href="guide:rpcortex/backup">make a backup</a> if you still can.</p>
+<h2 id="no-prompt-at-all">No prompt at all</h2>
+<p>Install RPCortex again. Hold <strong>BOOTSEL</strong>, plug the board in, and <a href="guide:rpcortex/install">drag the file onto the drive</a>. This always works, because that part of the chip can't break. Your files stay.</p>
+<p>If it still does not start, the problem may be in the files on the board. <a href="guide:rpcortex/forgot-password#erase-everything">Forgot the password</a> shows how to erase everything.</p>

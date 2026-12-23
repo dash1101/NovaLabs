@@ -21,7 +21,7 @@ The board talks to you as text, over the USB cable. Any of these works:
 - **PuTTY** on Windows. Choose Serial, your board's COM port, and a speed of 115200.
 - `screen` or `picocom` on Linux or a Mac.
 
-[Open a terminal](https://rpc.phylaxlabs.app/docs/terminal) shows each one step by step, and how to find your port.
+[Open a terminal](../rpcortex/terminal.md) shows each one step by step, and how to find your port.
 
 Press Enter if you see nothing.
 

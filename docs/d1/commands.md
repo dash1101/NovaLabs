@@ -95,7 +95,7 @@ These belong to RPCortex, and the apps use them too.
 | `reboot` | Restarts the board |
 | `help` | All of them. `help wifi` explains one. |
 
-The [RPCortex documentation](https://rpc.phylaxlabs.app/docs/) has the rest.
+The [RPCortex documentation](../rpcortex/commands.md) has the rest.
 
 ## Settings without a menu
 

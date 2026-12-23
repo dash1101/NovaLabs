@@ -1,0 +1,40 @@
+<h1 id="log-in-over-the-network">Log in over the network</h1>
+<p><strong>SSH</strong> lets you use the board from another computer, without a cable. It is protected by a password or a key, and nobody can read along.</p>
+<p>The <strong>Pico 2 W</strong>, <strong>Pico W</strong> and <strong>ESP32-S3</strong> can do this by themselves. For the other two there is <a href="#a-board-without-wi-fi">a way through a computer</a>.</p>
+<h2 id="turn-it-on">Turn it on</h2>
+<p>It is off until you say so:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo ssh server on
+wifi status</code></pre>
+<p>The first command also prints a <strong>fingerprint</strong>, a long line that starts with <code>SHA256:</code>. Keep it on your screen. The second shows the board's address.</p>
+<h2 id="log-in">Log in</h2>
+<p>On a computer on the same network, with your board's address:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>ssh root@192.168.1.40</code></pre>
+<p>The first time, your computer shows a fingerprint and asks if you trust it. It should be the same one. Then type your password.</p>
+<p>Now you have the board's prompt. <code>logout</code> ends it. You can also run one command and come straight back:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>ssh root@192.168.1.40 &#x27;df&#x27;</code></pre>
+<p>Two people can be logged in at once. An account without a password, like <code>guest</code>, can't log in this way.</p>
+<h2 id="sudo-over-the-network">sudo over the network</h2>
+<p><code>sudo</code> asks for the password again in every login. If you send a single command, add <code>-t</code>, so it can ask:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>ssh -t root@192.168.1.40 &#x27;sudo pkg install greet&#x27;</code></pre>
+<h2 id="log-in-without-a-password">Log in without a password</h2>
+<p>A <strong>key</strong> is a file on your computer that takes the place of the password. If you don't have one yet, <code>ssh-keygen</code> makes it. Then put the public half on the board, for example with <a href="guide:rpcortex/rpc-command">the rpc command</a>:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc put ~/.ssh/id_ed25519.pub /tmp/key.pub</code></pre>
+<pre data-l="board"><span class="g-l">On the board</span><code>mkdir /home/root/.ssh
+cat /tmp/key.pub &gt;&gt; /home/root/.ssh/authorized_keys</code></pre>
+<p>Use the name of your own account instead of <code>root</code>, if you have another. Ed25519, ECDSA and RSA keys all work.</p>
+<h2 id="more-about-the-server">More about the server</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Type</th><th>What it does</th></tr></thead><tbody><tr><td><code>ssh server status</code></td><td>Is it on, and who is logged in</td></tr><tr><td><code>ssh server fingerprint</code></td><td>Show the fingerprint again</td></tr><tr><td><code>sudo ssh server port 2222</code></td><td>Use another port, from the next time it starts</td></tr><tr><td><code>sudo ssh server off</code></td><td>Turn it off</td></tr></tbody></table></div>
+<p>It turns on again at every start, until you turn it off.</p>
+<h2 id="from-the-board-to-another-computer">From the board to another computer</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>ssh sam@192.168.1.10</code></pre>
+<p>Ctrl and <code>]</code> ends the connection. <code>ssh keygen</code> makes a key for the board, and prints the line to put on the other computer.</p>
+<p>This direction is tested on a computer, not on a board yet.</p>
+<h2 id="a-board-without-wi-fi">A board without Wi-Fi</h2>
+<p>A Pico or a Pico 2 can use the network of the computer it is plugged into. That computer needs an SSH server and <a href="guide:rpcortex/rpc-command">RPC Studio</a>. Add one line to <code>~/.ssh/authorized_keys</code> on it, with your board's serial number and your own key in the right places:</p>
+<pre data-l="file"><span class="g-l">In a file</span><code>command=&quot;rpc gateway your-board-serial&quot;,restrict,pty ssh-ed25519 AAAA... sam@laptop</code></pre>
+<p><code>rpc ports</code> shows the serial number. Now anyone who logs in with that key gets the board, and nothing else on that computer:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>ssh -t sam@that-computer</code></pre>
+<p>The board still asks for its own name and password.</p>
+<h2 id="what-it-cant-do">What it can't do</h2>
+<ul><li>Copy files with <code>scp</code> or <code>sftp</code>. Use <a href="guide:rpcortex/studio-wireless">RPC Studio</a> for that.</li><li>Forward ports, or pass your keys on.</li></ul>
+<p>The technical side is in <a href="https://github.com/dash1101/RPCortex/blob/main/SSH.md" target="_blank" rel="noopener">SSH.md on GitHub</a>. Nobody outside the project has reviewed the code, so use it on networks you trust.</p>

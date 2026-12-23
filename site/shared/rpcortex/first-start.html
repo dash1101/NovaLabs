@@ -1,0 +1,24 @@
+<h1 id="the-first-start">The first start</h1>
+<p>The first time it starts, RPCortex asks five things. You can change all of them later.</p>
+<ol><li><strong>A password for <code>root</code>.</strong> This is the main account. Don't lose it: you need it to install and change things.</li><li><strong>Your name.</strong> You can skip this.</li><li><strong>A name for the board.</strong> It is <code>vela</code> if you leave it blank.</li><li><strong>Wi-Fi.</strong> Say yes, pick your network and type its password. Also say yes when it asks to reconnect at every start. A board without Wi-Fi skips this step.</li><li><strong>Your time zone</strong>, in whole hours from UTC. New York in winter is <code>-5</code>.</li></ol>
+<p>Then log in as <code>root</code>, with your new password. You can't see the password while you type it. That is normal.</p>
+<h2 id="you-are-in">You are in</h2>
+<p>This is the <strong>prompt</strong>. It shows your account, the board's name, and the folder you are in:</p>
+<pre data-l="output"><span class="g-l">What you see</span><code>root@vela:/&gt;</code></pre>
+<p>Type these one at a time, and press Enter after each:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>help
+sysinfo
+ls</code></pre>
+<p><code>help</code> lists what you can do. <code>sysinfo</code> describes the board. <code>ls</code> shows the files in this folder.</p>
+<h2 id="install-something">Install something</h2>
+<p>A <strong>Pico</strong> or a <strong>Pico 2</strong> has no Wi-Fi, so it <a href="guide:rpcortex/no-wifi">uses your computer's internet</a> for this. Set that up first.</p>
+<p>This installs a small example and runs it:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>pkg update
+sudo pkg install greet
+greet</code></pre>
+<p><code>pkg update</code> fetches the list of packages. <code>sudo</code> means "I am allowed to change this board", so it asks for your password.</p>
+<h2 id="see-if-there-is-a-newer-version">See if there is a newer version</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>update check</code></pre>
+<p><a href="guide:rpcortex/update">Update, and go back</a> explains the rest.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul><li><a href="guide:rpcortex/shell">Type commands</a> shows the keys that save you time.</li><li><a href="guide:rpcortex/files">Files and folders</a> shows how to look around.</li><li><a href="guide:rpcortex/wifi">Join Wi-Fi</a>, if you skipped it.</li></ul>

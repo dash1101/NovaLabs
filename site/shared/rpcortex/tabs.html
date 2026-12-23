@@ -1,0 +1,14 @@
+<h1 id="several-shells-at-once">Several shells at once</h1>
+<p><code>tabs</code> puts several shells into one terminal, like tabs in a browser.</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>tabs</code></pre>
+<p>A bar at the bottom shows your tabs, the time, and how busy the board is.</p>
+<p>This works on the <strong>Pico 2</strong>, <strong>Pico 2 W</strong> and <strong>ESP32-S3</strong>. The standard version for the Pico and Pico W does not have it.</p>
+<h2 id="the-keys">The keys</h2>
+<p>Press <strong>Ctrl+B</strong> first, let go, and then press the next key.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody><tr><td>Ctrl+B, then <code>c</code></td><td>Open a new tab</td></tr><tr><td>Ctrl+B, then <code>n</code> or <code>p</code></td><td>Next or previous tab</td></tr><tr><td>Ctrl+B, then <code>x</code></td><td>Close this tab</td></tr><tr><td>Ctrl+B, then <code>,</code></td><td>Give this tab a name</td></tr><tr><td>Ctrl+B, then <code>[</code></td><td>Scroll back. <code>q</code> returns</td></tr><tr><td>Ctrl+B, then <code>d</code></td><td>Close every tab and leave</td></tr><tr><td>Ctrl+B, then <code>?</code></td><td>Show every key</td></tr></tbody></table></div>
+<p>These work without Ctrl+B:</p>
+<ul><li><strong>Alt</strong> and a number goes to that tab.</li><li>The <strong>mouse wheel</strong> scrolls back. A <strong>click</strong> on the bar picks a tab.</li><li>To select text with the mouse, hold <strong>Shift</strong>.</li></ul>
+<h2 id="if-ctrlb-is-taken">If Ctrl+B is taken</h2>
+<p>Some programs on your computer use Ctrl+B themselves. You can choose another letter:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>reg set Tabs.Prefix a</code></pre>
+<p>Then it is Ctrl+A. <code>settings</code> has this too, with the other choices for the bar.</p>

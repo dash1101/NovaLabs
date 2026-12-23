@@ -1,0 +1,18 @@
+<h1 id="share-your-package">Share your package</h1>
+<p>There are two ways. You can hand somebody the file, or put it in the list that every board reads.</p>
+<h2 id="hand-over-the-file">Hand over the file</h2>
+<p>The file <code>build/yourpackage.app</code> works on every Pico. The other person installs it like this:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc install yourpackage.app</code></pre>
+<p>Or on the board, from a file that is already there:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo pkg install /usb/yourpackage.app</code></pre>
+<h2 id="put-it-in-the-list">Put it in the list</h2>
+<p>The list is the <a href="https://github.com/dash1101/RPCortex-repo" target="_blank" rel="noopener">RPCortex-repo</a> repository on GitHub. Its folder <code>repo-v2</code> is for version 2.</p>
+<ol><li>Build your package.</li><li>Copy <code>build/armv6m/yourpackage.app</code> to <code>repo-v2/packages/</code>.</li><li>Copy <code>build/armv8m/yourpackage.app</code> to <code>repo-v2/packages/armv8m/</code>.</li><li>Add a description and your name to <code>repo-v2/meta.json</code>.</li><li>Make the list again:<pre data-l="computer"><span class="g-l">On your computer</span><code>cd RPCortex-repo/repo-v2
+./make_index.py</code></pre></li><li>Open a pull request with the files you added and the new <code>index.json</code>.</li></ol>
+<p><code>make_index.py</code> checks your package the same way the build does. It looks for a folder called <code>RPCortex-v2</code> beside <code>RPCortex-repo</code>. If yours has another name, add <code>--pkgcheck</code> and the path to <code>tools/pkgcheck.py</code>.</p>
+<p>Read <a href="https://github.com/dash1101/RPCortex-repo/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a> before you start. It says what the license means for what you send in.</p>
+<h2 id="a-list-of-your-own">A list of your own</h2>
+<p>A board can read more than one list:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>pkg repo
+sudo pkg repo add https://example.com/index.json</code></pre>
+<p><a href="https://github.com/dash1101/RPCortex-repo/blob/main/repo-v2/README.md" target="_blank" rel="noopener">The repository's README</a> describes the file.</p>

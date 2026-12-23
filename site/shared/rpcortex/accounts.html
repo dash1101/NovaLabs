@@ -1,0 +1,31 @@
+<h1 id="accounts-and-sudo">Accounts and sudo</h1>
+<p>After the first start there are two accounts:</p>
+<ul><li><strong><code>root</code></strong> can do everything. It has the password you chose.</li><li><strong><code>guest</code></strong> has no password. It can look around, but it can't change the system.</li></ul>
+<h2 id="what-sudo-is-for">What sudo is for</h2>
+<p>Some commands change the board itself: installing a package, updating, or choosing what runs at start. Put <code>sudo</code> in front of them. It asks for <strong>your</strong> password, even if you are <code>root</code>.</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo pkg install greet</code></pre>
+<p>Why ask, when you are logged in already? A board that is left on a desk stays logged in. The password shows that it is really you.</p>
+<ul><li>The password counts for <strong>5 minutes</strong>. Each use starts the time again.</li><li><code>sudo -k</code> forgets it right away.</li><li><code>sudo -l</code> lists everything that needs it.</li></ul>
+<p>If you forget <code>sudo</code>, the board tells you what to type:</p>
+<pre data-l="output"><span class="g-l">What you see</span><code>[!] &#x27;pkg install&#x27; changes the system. Run it with sudo: sudo pkg install greet</code></pre>
+<p><a href="guide:rpcortex/needs-sudo">What needs sudo</a> has the whole list.</p>
+<h2 id="add-an-account">Add an account</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>mkacct sam
+users</code></pre>
+<p>That makes an ordinary account. This makes one that can use <code>sudo</code>:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo mkacct alex --admin</code></pre>
+<h2 id="change-a-password">Change a password</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>passwd
+sudo passwd sam</code></pre>
+<p>The first changes your own. The second changes somebody else's.</p>
+<h2 id="give-or-take-away-rights">Give or take away rights</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo usermod sam admin on
+sudo usermod sam admin off
+sudo rmuser sam</code></pre>
+<p><code>rmuser</code> removes the account.</p>
+<h2 id="start-without-a-login">Start without a login</h2>
+<p>A board in a box may not have anyone to log in. This makes it start straight into an account:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo autonomy on root
+sudo autonomy off</code></pre>
+<blockquote><p>Anyone who can touch the board can then use that account. They still need the password for <code>sudo</code>.</p></blockquote>
+<p>Forgot your password? There is <a href="guide:rpcortex/forgot-password">a way back in</a>.</p>

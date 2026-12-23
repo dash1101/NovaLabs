@@ -165,7 +165,7 @@ def screens(arg):
     for name, cap in items:
         if not os.path.exists(os.path.join(ROOT, "img", "d1", "sim", name + ".png")):
             raise SystemExit("no simulator screen called %s (site/d1_screens.py makes them)" % name)
-        figs += ('<figure><img src="../../img/d1/sim/%s.png" width="512" height="256" alt="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>'
+        figs += ('<figure><img src="pic:img/d1/sim/%s.png" width="512" height="256" alt="%s" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>'
                  % (name, html.escape(re.sub(r"[*`]", "", cap), quote=True), html.escape(cap, quote=False)))
     return '<div class="shots%s">%s</div>' % (" one" if len(items) == 1 else "", figs)
 

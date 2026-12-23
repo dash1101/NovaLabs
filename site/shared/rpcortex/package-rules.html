@@ -1,0 +1,19 @@
+<h1 id="the-rules-for-packages">The rules for packages</h1>
+<p>Most of these are things that people trip over.</p>
+<h2 id="memory">Memory</h2>
+<ul><li><strong>Keep big things out of functions.</strong> The stack is small. Put a buffer of a few hundred bytes or more outside, as <code>static</code>.</li><li><code>fw_malloc</code> gives you 12 KB in all, and only until your command ends. Need more? Add <code>RPC_APP_HEAP_KB(40)</code> to the flags, and check what you get.</li><li><strong>Your package is unloaded when nobody uses it.</strong> What you keep in a <code>static</code> variable is gone then. Save it in a setting or a file.</li></ul>
+<h2 id="no-standard-library">No standard library</h2>
+<ul><li>Use <code>fw_printf</code> instead of <code>printf</code>, and <code>fw_malloc</code> instead of <code>malloc</code> or <code>new</code>.</li><li><code>snprintf</code>, <code>memcpy</code>, <code>strlen</code> and other common string functions are there. <code>atoi</code> and <code>sprintf</code> are not.</li></ul>
+<h2 id="loops">Loops</h2>
+<ul><li>Ask <code>fw_task_should_stop()</code> in every loop. Otherwise nobody can stop your program.</li><li>Sleep with <code>fw_task_sleep_ms</code> when you wait. Other programs need the time.</li><li>A program that calls nothing for 3 seconds is asked to stop. After 6 it is ended.</li></ul>
+<h2 id="hardware">Hardware</h2>
+<ul><li>Use only the <code>fw_</code> calls. The build refuses a package that writes to the chip directly.</li><li>Ask <code>fw_gpio_usable</code> before you take a pin. Some belong to the board.</li></ul>
+<h2 id="sudo">sudo</h2>
+<ul><li>A package never asks for a password. If it runs a command that needs <code>sudo</code>, start the package with <code>sudo</code>.</li><li>The same goes for writing to <code>/os</code> and <code>/etc</code>.</li></ul>
+<h2 id="what-happens-when-a-package-goes-wrong">What happens when a package goes wrong</h2>
+<p>On a <strong>Pico 2</strong> and <strong>Pico 2 W</strong>, each package runs in its own fenced area. The chip stops it when it reaches outside. You get a message with the name of the package, and the board carries on.</p>
+<p>On a <strong>Pico</strong> and <strong>Pico W</strong> there is no fence. A bad pointer can stop the whole board. Test on a Pico 2 first, if you can.</p>
+<h2 id="which-version-of-rpcortex-does-it-need">Which version of RPCortex does it need?</h2>
+<p>The build writes that into the package. The current package API is <strong>1.38</strong>. An older board refuses a package that was built for a newer one, and says why. Packages built for an older 1.x keep working.</p>
+<h2 id="more">More</h2>
+<p><a href="https://github.com/dash1101/RPCortex/blob/main/PACKAGES.md" target="_blank" rel="noopener">PACKAGES.md on GitHub</a> has the full reference: how loading works, what the build checks, and why.</p>

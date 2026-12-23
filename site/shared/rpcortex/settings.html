@@ -1,0 +1,25 @@
+<h1 id="settings">Settings</h1>
+<h2 id="the-settings-screen">The settings screen</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>settings</code></pre>
+<p>Use the arrows to move and Enter to change something. <code>q</code> saves and leaves.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Setting</th><th>What it does</th></tr></thead><tbody><tr><td>Device name</td><td>The name in the prompt</td></tr><tr><td>Owner</td><td>Your name, shown by <code>sysinfo</code></td></tr><tr><td>UTC offset</td><td>Your time zone in whole hours</td></tr><tr><td>WiFi autoconnect</td><td>Join a saved network at every start</td></tr><tr><td>Keep rollback</td><td>Keep the old version when you update, on a Pico</td></tr><tr><td>Auto paging</td><td>Let the board move unused memory to storage</td></tr><tr><td>Colour</td><td>Colors in the terminal</td></tr><tr><td>Idle logout</td><td>Log out after this many minutes. 0 is off</td></tr></tbody></table></div>
+<p><code>settings</code> is a small package that comes with the system. If the board says that it is missing, this brings it back:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo update system install settings</code></pre>
+<h2 id="the-clock">The clock</h2>
+<p>The board forgets the time when it loses power. With Wi-Fi it sets the clock by itself after it starts.</p>
+<p>By hand:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>date
+date set 2026-12-24 18:30:00
+ntp sync</code></pre>
+<p><code>ntp sync</code> gets the time from the internet. If only the hour is wrong, change <strong>UTC offset</strong> in <code>settings</code>.</p>
+<h2 id="one-setting-at-a-time">One setting at a time</h2>
+<p>Every setting has a name, such as <code>System.Device_ID</code>. You can read or change one directly:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>env System
+reg get System.Device_ID
+reg set System.Device_ID kitchen</code></pre>
+<p><code>env</code> lists them all. Add a word like <code>System</code> to see one part.</p>
+<h2 id="put-every-setting-back">Put every setting back</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo regreset --yes</code></pre>
+<p>This also forgets your saved Wi-Fi networks. Your files, accounts and packages stay.</p>
+<h2 id="suggestions">Suggestions</h2>
+<p><code>tips</code> looks at the board and tells you what it would change. <code>tips dismiss</code> and the name in brackets hides one.</p>

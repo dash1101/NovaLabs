@@ -9,6 +9,7 @@ python3 site/build.py            # rebuild the site into the repository root
 python3 site/build.py --check    # build to a scratch folder and only check links
 python3 site/build.py --out DIR --status "Draft preview"   # a complete copy for a preview
 python3 site/test_md.py          # the markdown converter's tests
+python3 site/shared_guides.py --check   # are the guides copied between the two sites up to date?
 ```
 
 A build fails on a broken link, a missing anchor, or a `{{placeholder}}` left unfilled.
@@ -21,7 +22,8 @@ A build fails on a broken link, a missing anchor, or a `{{placeholder}}` left un
 | The Phylax D1 build progress, and the guides shown on its page | `site/data/d1.json` |
 | The nav, the footer, the one-line status bar | `site/data/site.json` |
 | The ways to give on the donate page | `site/data/donate.json`: put the page's address in `url` and its button appears; without one the card says "Opening soon" |
-| A guide | `docs/<name>.md`, rendered to `docs/<name>.html` |
+| A Phylax D1 or D2 guide | `docs/<section>/<name>.md`, rendered beside it |
+| An RPCortex guide | not here: `site/docs/` in RPCortex-site, see "Guides on both sites" |
 | The order, the groups, the names and the descriptions of the guides, and the words people search for | `site/data/docs.json` |
 | Wires, the Pico 2 W picture, status lines in a guide | `site/docs_parts.py`. The GPIO numbers come from the generated table in `docs/d1/wiring.md` |
 | The small screens in the guides | `python3 site/d1_screens.py` (a Python with playwright) takes them from the simulator into `img/d1/sim/` |
@@ -32,6 +34,35 @@ A build fails on a broken link, a missing anchor, or a `{{placeholder}}` left un
 | The Phylax D2 3D model | `img/d2/model/phylax-d2.glb`, the model the tour turns and takes apart (`js/d2-3d.js`). One command rebuilds it from the case generator's output: `python3 site/d2_model.py --case ../hardware/phylax-d2/case` (`--blender PATH` if Blender is not on the path). The model on the site is the chosen layout's exterior (concept A0C from the layout study) over the case's internals, built with `--concept` and `--concept-gen` as the top of the script shows; once the re-laid-out case generator writes its own output, drop those two options. To drop in a new design, point `--case` at its folder; the files it needs, and how the model is laid out for the page, are listed at the top of the script. Each chapter's parts are found by part number (`FEATURES` in the script), and the build stops if a chapter finds none. three.js is vendored at a pinned version in `js/vendor/three-<version>/` (with the glTF and Draco loaders) by `python3 site/vendor_three.py`; nothing comes from a CDN |
 | The Phylax D2 renders | `img/d2/render/`: still renders of the same model in AVIF, WebP and JPEG at two widths, on the page's near-black ground (Cycles, AgX with the Punchy look), in the intro film's look (`--look`, see the script's docstring: matte black case, metallic red controls, two folding antennas): `antennas` opens the home page (a still from the intro film's scene), `hero` opens the D2 page, and `hero`, `exploded`, `inside` and `underside` stand in for the 3D tour where it cannot run (no WebGL, reduced motion). `python3 site/d2_model.py --stills` renders them (`--gpu "CMD"` and `--gpu-setup FILE` to render on a GPU). `img/d2/og.png` is the D2 page's link-preview card, `site/og-d2.html` rendered at 1200 by 630. `img/d2/film/` holds the first intro film, not on the page until the new one is finished. Anything that shows the D2 carries the FCC notice, word for word, until the device is authorized (47 CFR 2.803(d)(2)(iii)(A)); "Prototype. Not for sale." alone is not enough |
 | The Phylax D2 screens and icons | `python3 site/d2_art.py`, then rebuild. It writes the app icons on the summary tiles into `site/pages/d2.html`; with `--screens` (a Python with playwright) it also draws every screen the tour shows (`data-s` on each chapter) into `img/d2/screens/`, which the 3D model's screen shows chapter by chapter. Both come from `nd_art.py`, the concept-art source the promo set and rpc.phylaxlabs.app use (`--art` points at its folder; the default is `../hardware/phylax-d2/promo`) |
+
+## Guides on both sites
+
+phylaxlabs.app and rpc.phylaxlabs.app show the same guides, each in its own look. Every guide has one home, where it is edited:
+Phylax D1 and D2 in phylax-site, RPCortex in RPCortex-site. The other site has a copy in `site/shared/` and `img/shared/`.
+**Never edit those two folders**: the next copy replaces them.
+
+After changing a guide here, or its place in the menu, with the other repository beside this one:
+
+```
+python3 site/build.py                    # this site
+python3 site/shared_guides.py            # copy these guides to the other site, and rebuild it
+python3 site/shared_guides.py --check    # is anything out of date, in either direction? (exit 1 if so)
+```
+
+Another place for the other repository goes at the end: `python3 site/shared_guides.py ../some/RPCortex-site`. Commit both
+repositories, and publish this one first: the copies name the pages here as their originals. `build.py` prints a line when it
+finds the other site's copy out of date.
+
+The copy is finished HTML, one file per guide, with the menu as JSON beside it. That way a site builds from its own repository
+alone and does not need the other one's building blocks (command cards, wiring tables), and a change is easy to read in a
+diff. Addresses in it are written `guide:d1/wifi`, `site:` or `pic:`, and `site/shared_guides.py` turns them into links that stay
+on the site being read. That file also makes the menu, the pages, the front page and the search index of all sections.
+It and `js/docs.js` are the same in both repositories, and the check says when they differ. The styles of the pieces are in
+`phylax.css` and in `css/docs.css` there: a new kind of piece needs its style in both.
+
+A copied page has the original as its canonical address and is not in this site's sitemap. The front page of the guides
+(`docs/`) is `front` in `site/data/docs.json`. The FCC notice of the D2 section is copied with it, and the build stops
+if a D2 guide or the front page lacks it.
 
 ## Links
 
@@ -60,7 +91,8 @@ the percentages and the legend follow.
 **Add a guide.** Write `docs/<section>/<name>.md` (`d1` or `d2`), starting with a `# Title`, and add it to a group of that
 section in `site/data/docs.json` (the build stops if the two do not match). The side menu, the front page, previous and next, the
 list of headings and the search follow from that. A link to another guide is written
-`[text](other-guide.md)`, `[text](other-guide.md#heading)`, or `[text](../d2/other-guide.md)` for another section.
+`[text](other-guide.md)`, `[text](other-guide.md#heading)`, or `[text](../d2/other-guide.md)` for another section, also the RPCortex one:
+`[text](../rpcortex/terminal.md)`. The first page of a section is `[text](../rpcortex/)`.
 
 A line of its own such as `{{wires:cc1101}}`, `{{status:desk}}` or `{{screens:ble|A caption}}` puts in a piece from
 `site/docs_parts.py`; the top of that file lists them. When a part has run on a real board, change its status line,

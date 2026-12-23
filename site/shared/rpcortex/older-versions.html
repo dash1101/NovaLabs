@@ -1,0 +1,12 @@
+<h1 id="version-1-and-older">Version 1 and older</h1>
+<p>Version 1, called <strong>Vela</strong>, is the older RPCortex, written in MicroPython. It still works, and it is still here. New features go into version 2.</p>
+<h2 id="guides-for-the-older-versions">Guides for the older versions</h2>
+<ul><li><a href="site:docs/v1.html">Version 1.0, Vela</a>. The last MicroPython version.</li><li><a href="site:docs/v0.9.1.html">Version 0.9.1, Pulsar</a></li><li><a href="site:docs/v0.8.1.html">Version 0.8.1, Nebula</a></li></ul>
+<h2 id="tools-for-version-1">Tools for version 1</h2>
+<ul><li><a href="https://rpc.phylaxlabs.app/install" target="_blank" rel="noopener">Install it</a> from your browser</li><li><a href="https://rpc.phylaxlabs.app/update" target="_blank" rel="noopener">Update it</a></li><li><a href="https://rpc.phylaxlabs.app/packages" target="_blank" rel="noopener">Packages</a></li><li><a href="https://rpc.phylaxlabs.app/PackageDev-v1" target="_blank" rel="noopener">Write a package for version 1</a>, in Python</li></ul>
+<h2 id="moving-to-version-2">Moving to version 2</h2>
+<p>Version 2 looks almost the same when you use it. Underneath, everything is new.</p>
+<div class="tbl-wrap"><table><thead><tr><th></th><th>Version 1</th><th>Version 2</th></tr></thead><tbody><tr><td>Written in</td><td>MicroPython</td><td>C++</td></tr><tr><td>You install</td><td>MicroPython, then many files</td><td>One file</td></tr><tr><td>Packages</td><td>Python, <code>.pkg</code></td><td><code>.app</code> and <code>.wasm</code></td></tr><tr><td>Boards</td><td>Pico 2, Pico 2 W and ESP32-S3</td><td>Four Picos and the ESP32-S3</td></tr></tbody></table></div>
+<p><strong>Your files don't come along.</strong> Installing version 2 erases the board. Copy what you want to keep to your computer first.</p>
+<ul><li><strong>Scripts</strong> (<code>.rps</code>) work the same.</li><li><strong>Packages</strong> from version 1 don't run. Most of them have a version 2 in <a href="guide:rpcortex/packages">the list</a>.</li><li>A package that you wrote yourself has to be <a href="guide:rpcortex/write-a-package">written again</a> in C++, C or Rust.</li></ul>
+<p><a href="https://rpc.phylaxlabs.app/switch" target="_blank" rel="noopener">Why RPCortex changed</a> tells the story.</p>

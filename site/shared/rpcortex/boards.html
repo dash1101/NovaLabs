@@ -1,0 +1,16 @@
+<h1 id="pick-a-board">Pick a board</h1>
+<p>Five boards run RPCortex. If you are buying one, get the <strong>Pico 2 W</strong>.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Board</th><th>Wi-Fi</th><th>Memory</th><th>Room for files</th><th>Good for</th></tr></thead><tbody><tr><td><strong>Pico 2 W</strong></td><td>yes</td><td>520 KB</td><td>1792 KB</td><td>Everything. Tested the most.</td></tr><tr><td>Pico 2</td><td>no</td><td>520 KB</td><td>2816 KB</td><td>The same, through a cable</td></tr><tr><td>Pico W</td><td>yes</td><td>264 KB</td><td>384 KB</td><td>Small jobs on Wi-Fi</td></tr><tr><td>Pico</td><td>no</td><td>264 KB</td><td>1280 KB</td><td>Small jobs through a cable</td></tr><tr><td>ESP32-S3</td><td>yes</td><td>512 KB and 8 MB more</td><td>8 MB</td><td>Lots of files and WebAssembly apps</td></tr></tbody></table></div>
+<h2 id="raspberry-pi-pico-2-w">Raspberry Pi Pico 2 W</h2>
+<p>It has the radio, the most memory of the four Picos, and a chip that keeps packages apart. If a package crashes, you lose that command and not the board.</p>
+<h2 id="raspberry-pi-pico-2">Raspberry Pi Pico 2</h2>
+<p>The same chip without a radio. It can still download packages and updates, by <a href="guide:rpcortex/no-wifi">using your computer's internet</a>.</p>
+<h2 id="raspberry-pi-pico-and-pico-w">Raspberry Pi Pico and Pico W</h2>
+<p>These are the first Picos, with half the memory. They work, with some limits:</p>
+<ul><li>Packages are not kept apart from the system. A bad one can stop the whole board.</li><li>Tabs and the add-on radio commands are not in the standard version.</li><li>The Pico W has the least room. WebAssembly apps don't run on it, and it is <a href="guide:rpcortex/update#pico-w">updated from a computer</a>, not over Wi-Fi.</li></ul>
+<h2 id="esp32-s3">ESP32-S3</h2>
+<p>It must be the kind with <strong>16 MB of flash and 8 MB of PSRAM</strong>, often sold as <strong>N16R8</strong>. This is the newest port, and some things are missing:</p>
+<ul><li>It only runs <a href="guide:rpcortex/packages#the-esp32-s3">WebAssembly packages</a>. There are fewer of those.</li><li>There is no Bluetooth, memory card, USB drive or USB keyboard yet.</li><li>It can't use your computer's internet.</li></ul>
+<h2 id="the-full-list">The full list</h2>
+<p><a href="guide:rpcortex/board-features">What each board has</a> compares them line by line.</p>
+<p>Next: <a href="guide:rpcortex/install">install it on a Pico</a>, or <a href="guide:rpcortex/install-esp32">on an ESP32-S3</a>.</p>

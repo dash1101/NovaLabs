@@ -1,0 +1,13 @@
+<h1 id="join-a-tailscale-network">Join a Tailscale network</h1>
+<p><strong>Tailscale</strong> connects your own devices to each other, wherever they are. The <code>tailnet</code> package puts a <strong>Pico 2 W</strong> on that network. Then you can log in to it from anywhere, without opening your home network to the world.</p>
+<p>It also works with Headscale. It does not run on the other boards.</p>
+<h2 id="set-it-up">Set it up</h2>
+<ol><li>Install it:<pre data-l="board"><span class="g-l">On the board</span><code>sudo pkg install tailnet</code></pre></li><li>Make an <strong>auth key</strong> in Tailscale's admin page, under <strong>Settings</strong>, <strong>Keys</strong>. Copy it.</li><li>Join, with your key:<pre data-l="board"><span class="g-l">On the board</span><code>sudo tailnet up --authkey tskey-auth-...</code></pre></li><li>Look at your new address. It starts with <code>100.</code>:<pre data-l="board"><span class="g-l">On the board</span><code>tailnet status</code></pre></li></ol>
+<p>Turn on <a href="guide:rpcortex/ssh">the SSH server</a>, and log in to that address from any of your devices.</p>
+<h2 id="join-at-every-start">Join at every start</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo service add tailnet run</code></pre>
+<h2 id="other-commands">Other commands</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Type</th><th>What it does</th></tr></thead><tbody><tr><td><code>tailnet status</code></td><td>Is it connected, and to whom</td></tr><tr><td><code>tailnet ip</code></td><td>Only the address</td></tr><tr><td><code>tailnet ping laptop</code></td><td>Can it reach that device</td></tr><tr><td><code>sudo tailnet down</code></td><td>Leave, until you start it again</td></tr><tr><td><code>sudo tailnet logout</code></td><td>Leave and forget the keys</td></tr></tbody></table></div>
+<p>For your own server, add <code>--login-server</code> and its address to <code>tailnet up</code>. <code>--hostname</code> sets the name that others see.</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul><li>It needs a lot of memory. Next to the <a href="guide:d1/">Phylax D1</a> software, there is little room for anything else.</li><li>With MagicDNS on, you can use names instead of addresses. <code>ping laptop</code> works from the board.</li><li>The board can't be an exit node, and it can't share your home network with the others.</li></ul>

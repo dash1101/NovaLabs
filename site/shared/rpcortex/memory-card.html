@@ -1,0 +1,26 @@
+<h1 id="use-a-memory-card">Use a memory card</h1>
+<p>A microSD card gives the board a lot of room for files. The board can <strong>read</strong> the card. It can't write to it.</p>
+<div class="g-status" data-tone="wait"><i aria-hidden="true"></i><div><strong>Not tried with a real part yet</strong><span>The software is tested on a computer with card images. No real card has been read on a board yet.</span></div></div>
+<p>This works on the four Picos, not on the ESP32-S3.</p>
+<h2 id="wire-it-up">Wire it up</h2>
+<p>You need a microSD module with an SPI connection.</p>
+<div class="tbl-wrap"><table><thead><tr><th>On the module</th><th>On the Pico</th></tr></thead><tbody><tr><td>GND</td><td>GND</td></tr><tr><td>VCC</td><td>3V3, or VBUS (5 V) if the module asks for 5 V</td></tr><tr><td>CS</td><td>GPIO 9</td></tr><tr><td>SCK</td><td>GPIO 18</td></tr><tr><td>MOSI</td><td>GPIO 19</td></tr><tr><td>MISO</td><td>GPIO 16</td></tr></tbody></table></div>
+<p>Other pins? Tell the board, in the order CS, SCK, MOSI, MISO:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sd pins 17 18 19 16</code></pre>
+<p>It refuses pins that can't work.</p>
+<h2 id="use-it">Use it</h2>
+<p>The card has to be <strong>FAT32</strong>. Cards over 64 GB often come as exFAT, and need to be formatted again.</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sd mount
+sd status
+ls /sd
+cp /sd/list.txt /home/root/list.txt</code></pre>
+<p>Before you pull the card out:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sd unmount</code></pre>
+<h2 id="use-it-for-swap">Use it for swap</h2>
+<p><a href="guide:rpcortex/memory">Swap</a> is memory on the storage, and a card is a good place for it. The board can't make the file itself, so make it on your computer. This makes one of 4 MB on Linux or a Mac, in the folder of the card:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>dd if=/dev/zero of=swap.bin bs=1024 count=4096</code></pre>
+<p>Then, on the board:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo swap on /sd/swap.bin</code></pre>
+<p>This one file is the only thing the board writes to on a card.</p>
+<h2 id="it-does-not-work">It does not work?</h2>
+<ul><li><code>sd info</code> shows the pins and what went wrong. <strong>Bad CRC</strong> means the wires, not the card.</li><li>Use short wires.</li></ul>

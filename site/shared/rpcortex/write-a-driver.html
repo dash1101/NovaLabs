@@ -1,0 +1,19 @@
+<h1 id="write-a-driver">Write a driver</h1>
+<p>A driver is a package that serves one kind of part, so other programs don't have to know which part it is. Start with <a href="guide:rpcortex/write-a-package">your first package</a> if you have not made one.</p>
+<p>So far, only <strong>displays</strong> have a place in the system where drivers plug in. The other kinds (sensor, input, radio, storage) have a name, but nothing uses them yet.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol><li>A program draws a picture in memory and calls <code>fw_display_show</code>.</li><li>The system hands the picture to the driver.</li><li>The driver sends it to the screen.</li></ol>
+<p>The driver runs in the background and waits for the next picture.</p>
+<h2 id="say-that-it-is-a-driver">Say that it is a driver</h2>
+<pre><code>RPC_APP_VER_FLAGS(&quot;myscreen&quot;, &quot;1.0&quot;, RPC_APP_F_DRIVER | RPC_APP_DRIVER_CLASS(RPC_DRIVER_DISPLAY));</code></pre>
+<h2 id="the-command">The command</h2>
+<p>A driver has one command with its own name. It takes <code>start</code> and <code>stop</code>. After <code>start</code> there can be options, written as <code>name=value</code>. This is what the system runs when somebody types:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo driver use display myscreen sda=4 scl=5</code></pre>
+<h2 id="the-loop">The loop</h2>
+<p><code>start</code> sets up the screen and starts a task. That task does this:</p>
+<ul><li><code>fw_display_attach</code> tells the system that a display is here, and how big it is.</li><li><code>fw_display_wait</code> waits for something to do. It returns 1 when there is a picture, or a change such as the contrast.</li><li><code>fw_display_detach</code> says goodbye.</li></ul>
+<p>If the task ends, the system notices by itself.</p>
+<p>A picture can be up to 128 by 64 dots, in one color. Each byte is a column of 8 dots.</p>
+<h2 id="a-real-one">A real one</h2>
+<p>Read <code>oled</code> in the RPCortex repository, in <code>os/apps/oled</code>. It is a complete driver for three kinds of screen. <a href="https://github.com/dash1101/RPCortex/blob/main/docs/DRIVERS.md" target="_blank" rel="noopener">DRIVERS.md</a> explains the design.</p>
+<p>To share it, add <code>&quot;kind&quot;: &quot;driver&quot;</code> and <code>&quot;class&quot;: &quot;display&quot;</code> to its entry in <code>meta.json</code>. See <a href="guide:rpcortex/publish-a-package">Share your package</a>.</p>

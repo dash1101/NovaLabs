@@ -1,0 +1,20 @@
+<h1 id="copy-files-to-and-from-a-computer">Copy files to and from a computer</h1>
+<p>There are three ways. The first needs nothing extra on your computer.</p>
+<h2 id="as-a-usb-drive">As a USB drive</h2>
+<p>This works on all four Picos.</p>
+<ol><li>On the board, type:<pre data-l="board"><span class="g-l">On the board</span><code>download</code></pre></li><li>A drive called <code>RPCORTEX</code> appears on your computer.</li><li>Drag files onto it, or copy files off it.</li><li>When you are done, press any key in the terminal.</li></ol>
+<p>The files you added are now in the folder <code>/usb</code> on the board. The other way round, what is in <code>/usb</code> shows up on the drive. If you delete a file on the drive, it goes from <code>/usb</code> too.</p>
+<p>You can also name the files you want on the drive:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>download /home/root/list.txt</code></pre>
+<p>On a <strong>Pico 2</strong> or <strong>Pico 2 W</strong> it may ask first. The drive uses the same space as the older version that is kept to <a href="guide:rpcortex/update#go-back">go back to</a>. Say yes if you don't need that copy.</p>
+<h2 id="in-rpc-studio">In RPC Studio</h2>
+<p><a href="https://rpc.phylaxlabs.app/tool" target="_blank" rel="noopener">RPC Studio</a> has a <strong>Files</strong> screen in your browser. It shows the board's folders and copies both ways. Every file is checked after the copy.</p>
+<h2 id="with-the-rpc-command">With the rpc command</h2>
+<p>If you have <a href="guide:rpcortex/rpc-command">the rpc command</a> on your computer:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc put list.txt /home/root/
+rpc get /home/root/list.txt</code></pre>
+<p>Add <code>-r</code> for a whole folder:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc put -r website /home/root/website</code></pre>
+<p>This is also the way for an ESP32-S3, which has no USB drive.</p>
+<h2 id="from-the-internet">From the internet</h2>
+<p><code>wget</code> downloads a file straight to the board. See <a href="guide:rpcortex/web">Download things</a>.</p>

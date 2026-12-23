@@ -1,0 +1,20 @@
+<h1 id="without-a-cable">Without a cable</h1>
+<p>Once your computer or browser knows the board, you can use RPC Studio without the cable. This is for a <strong>Pico 2 W</strong> and a <strong>Pico W</strong>.</p>
+<div class="tbl-wrap"><table><thead><tr><th></th><th>Over Wi-Fi</th><th>Over Bluetooth</th></tr></thead><tbody><tr><td>Works in</td><td>The desktop app and the Android app</td><td>The browser</td></tr><tr><td>How far</td><td>Anywhere on your home network</td><td>In the same room</td></tr></tbody></table></div>
+<p>The terminal needs the cable, or <a href="guide:rpcortex/ssh">a login over the network</a>. Everything else works.</p>
+<h2 id="over-wi-fi">Over Wi-Fi</h2>
+<p>The board has to be on Wi-Fi.</p>
+<p><strong>With the cable, once:</strong></p>
+<ol><li>Connect the board in the desktop app, and open <strong>Device</strong>.</li><li>Choose <strong>Pair this computer for Wi-Fi</strong>. It turns on the board's login over the network, so it asks for your password.</li><li>From now on, choose <strong>Connect over Wi-Fi</strong> on the <strong>Connect</strong> screen.</li></ol>
+<p><strong>Without any cable:</strong></p>
+<ol><li>On the board, type <code>sudo ssh server on</code>. It prints a fingerprint.</li><li>In the desktop app, open <strong>Connect</strong> and choose <strong>Find boards on this network</strong>.</li><li>Choose <strong>Pair</strong> beside your board. Check that the fingerprint is the same. Then type your account and password.</li></ol>
+<p>The Android app pairs over the cable, on its device screen.</p>
+<h2 id="over-bluetooth">Over Bluetooth</h2>
+<p>This works in Chrome, Edge and Opera, on Windows, a Mac, ChromeOS and Android. Firefox and Safari can't do it. On Linux you may have to turn on <code>chrome://flags/#enable-web-bluetooth</code> first.</p>
+<ol><li>Connect with the cable, and open <strong>Device</strong>.</li><li>Choose <strong>Pair this browser</strong>. It asks for your password.</li><li>Choose <strong>Turn the Bluetooth link on</strong>. You only do this once.</li><li>Unplug the cable. On <strong>Connect</strong>, choose <strong>Connect over Bluetooth</strong>.</li></ol>
+<h2 id="forget-a-computer-or-a-browser">Forget a computer or a browser</h2>
+<p>If you lose a laptop, take away its key. For Bluetooth:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>bt link list
+bt link revoke &lt;id&gt;</code></pre>
+<p><code>bt link list</code> shows the names and the ids. For Wi-Fi, take its line out of the file <code>authorized_keys</code> in the folder <code>.ssh</code> of your home:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>edit /home/root/.ssh/authorized_keys</code></pre>

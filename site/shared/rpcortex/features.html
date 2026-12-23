@@ -1,0 +1,21 @@
+<h1 id="add-or-remove-features">Add or remove features</h1>
+<p>A <strong>feature</strong> is a part of the system, such as Bluetooth or tabs. Small boards don't have room for all of them. So there are a few versions for each board, and you can switch.</p>
+<h2 id="see-what-you-have">See what you have</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>features
+features available</code></pre>
+<p><code>features</code> lists each one, whether it is in, and how much room it takes. <code>features available</code> shows which other versions there are for your board.</p>
+<h2 id="switch-on-a-pico-2-or-pico-2-w">Switch, on a Pico 2 or Pico 2 W</h2>
+<p>This gives a Pico 2 W the <a href="guide:rpcortex/drivers">screen support</a>:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo features add drivers
+reboot</code></pre>
+<p>The board finds the version that has it, downloads it and checks it. It installs at the restart. Your files and settings stay. Changed your mind before the restart? Type <code>sudo features cancel</code>.</p>
+<p>Something else may have to go to make room. <code>features available</code> shows what each version adds (<code>+</code>) and leaves out (<code>-</code>).</p>
+<h2 id="switch-on-a-pico-or-pico-w">Switch, on a Pico or Pico W</h2>
+<p>These boards can't switch by themselves. Download another file from the <a href="https://github.com/dash1101/RPCortex/releases" target="_blank" rel="noopener">releases page</a> and <a href="guide:rpcortex/install">install it</a> over the old one. Your files stay.</p>
+<div class="tbl-wrap"><table><thead><tr><th>File name has</th><th>What is different</th></tr></thead><tbody><tr><td><code>pico_w-nobt</code></td><td>No Bluetooth. More free memory</td></tr><tr><td><code>pico_w-btc-nosd</code></td><td>Can find Bluetooth speakers, but not play to them. No memory card</td></tr><tr><td><code>pico-nosd-drv</code></td><td>Screen support. No memory card</td></tr><tr><td><code>pico2_w-nobt</code></td><td>No Bluetooth. More free memory</td></tr><tr><td><code>pico2_w-nobtc</code></td><td>Bluetooth for RPC Studio, but not for speakers</td></tr><tr><td><code>pico2_w-nobta-drv</code></td><td>Screen support. No Bluetooth audio</td></tr><tr><td><code>pico2-noperiph-drv</code></td><td>Screen support. No NFC, iButton or add-on radio commands</td></tr></tbody></table></div>
+<p>A file without any of these is the standard version.</p>
+<h2 id="go-back-to-the-standard-version">Go back to the standard version</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo update install --variant standard</code></pre>
+<p>On a Pico W, install the standard file instead.</p>
+<h2 id="build-your-own">Build your own</h2>
+<p>You can leave out or add exactly what you like, on a Linux computer. The <a href="https://github.com/dash1101/RPCortex#building-from-source" target="_blank" rel="noopener">build guide on GitHub</a> shows how.</p>

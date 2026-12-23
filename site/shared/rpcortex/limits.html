@@ -1,0 +1,13 @@
+<h1 id="known-limits">Known limits</h1>
+<p>What does not work yet, or not as you might expect. This is the list for <code>v2.0.1217-rc2.1</code>.</p>
+<h2 id="on-some-boards">On some boards</h2>
+<ul><li><strong>Pico W</strong>: it has the least memory. WebAssembly apps don't run on it. With somebody logged in over the network, a larger package may not start. <code>comet</code> can't open secure pages over Wi-Fi.</li><li><strong>Pico and Pico W</strong>: packages are not fenced off from the system. The help is shorter. Tabs are not in the standard version.</li><li><strong>ESP32-S3</strong>: only WebAssembly packages. No Bluetooth, memory card, USB drive, USB keyboard, clock speed or sleep commands yet. It can't use your computer's internet.</li></ul>
+<h2 id="on-every-board">On every board</h2>
+<ul><li>Text from one command to the next (<code>|</code>) is limited: 16 KB on a Pico 2 and Pico 2 W, and between 2 and 7 KB on a Pico and Pico W. The board tells you when it cut something off.</li><li>A line you type can be 255 characters.</li><li>A script can be 8 KB.</li><li>A program that never pauses is asked to stop after 3 seconds, and is ended after 6.</li><li>The memory card can only be read.</li><li>The board forgets the time without power.</li></ul>
+<h2 id="when-it-is-full">When it is full</h2>
+<ul><li>The <strong>Phylax D1</strong> software and <code>tailnet</code> together fill a Pico 2 W. There is not always room for a third package.</li><li>With <code>tailnet</code> running, <code>comet</code> has no room to open a page. <code>comet search</code> and <code>comet wiki</code> still work.</li><li><code>sudo features add</code> needs room for the whole download, about 1 MB on a Pico 2 W. If there is none, install that version <a href="guide:rpcortex/features">from the computer</a>.</li></ul>
+<h2 id="not-tried-with-real-parts-yet">Not tried with real parts yet</h2>
+<p>Bluetooth speakers, the memory card, and the add-on readers and radios. The software for them is written and tested on a computer.</p>
+<h2 id="logins-over-the-network">Logins over the network</h2>
+<p>If you log in every few minutes for hours, a few logins fail. Try again. The board itself keeps running.</p>
+<p>The full list is in <a href="https://rpc.phylaxlabs.app/releases/" target="_blank" rel="noopener">the release notes</a>.</p>

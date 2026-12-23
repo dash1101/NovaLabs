@@ -1,0 +1,29 @@
+<h1 id="install-packages">Install packages</h1>
+<p>A <strong>package</strong> is a program that adds commands to the board. They come from the RPCortex repository, a list on the internet.</p>
+<h2 id="find-one-and-install-it">Find one and install it</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>pkg update
+pkg search
+sudo pkg install calc
+calc 3 * (4 + 2)</code></pre>
+<p><code>pkg update</code> fetches the newest list. <code>pkg search</code> shows it. Add a word to look for something. The new command works right away, with no restart.</p>
+<p>You can also browse them on <a href="https://rpc.phylaxlabs.app/packages" target="_blank" rel="noopener">the packages page</a>.</p>
+<h2 id="look-after-them">Look after them</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Type</th><th>What it does</th></tr></thead><tbody><tr><td><code>pkg list</code></td><td>What is installed</td></tr><tr><td><code>pkg info calc</code></td><td>More about one, and what it needs</td></tr><tr><td><code>sudo pkg upgrade</code></td><td>Newer versions of everything</td></tr><tr><td><code>sudo pkg remove calc</code></td><td>Take one off</td></tr></tbody></table></div>
+<h2 id="what-to-try-first">What to try first</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Package</th><th>What you get</th></tr></thead><tbody><tr><td><code>calc</code></td><td>A calculator that also converts numbers</td></tr><tr><td><code>htop</code></td><td>A full screen view of what is running</td></tr><tr><td><code>fileexp</code></td><td>A file browser. Type <code>files</code></td></tr><tr><td><code>comet</code></td><td><a href="guide:rpcortex/web#read-web-pages">The web as text</a></td></tr><tr><td><code>httpd</code></td><td><a href="guide:rpcortex/web#make-a-small-website">A small web server</a></td></tr><tr><td><code>gzip</code></td><td><code>gzip</code>, <code>gunzip</code> and <code>tar</code>, to pack files</td></tr><tr><td><code>backup</code></td><td>Keeps copies of the board's settings</td></tr><tr><td><code>hwkit</code></td><td><a href="guide:rpcortex/connect-a-part">Tools for parts</a>: pins, sensors, LEDs</td></tr><tr><td><code>speedtest</code></td><td>How fast your connection is</td></tr></tbody></table></div>
+<h2 id="which-boards-run-what">Which boards run what</h2>
+<p>The board checks this for you, before it downloads anything. <code>pkg search</code> marks a package that does not fit.</p>
+<ul><li>The four Picos run nearly all of them.</li><li><code>tailnet</code> needs a Pico 2 W. <code>phylaxd1</code> is made for the Pico 2 W too.</li><li>Some need a newer version of RPCortex. <code>pkg info</code> says so.</li></ul>
+<h3 id="the-esp32-s3">The ESP32-S3</h3>
+<p>It runs <strong>WebAssembly</strong> packages. Nine or so of the packages in the list come in that form, such as <code>greet</code>, <code>calc</code>, <code>gzip</code>, <code>backup</code> and <code>tuidemo</code>. <code>pkg search</code> marks the others <code>[not for this board]</code>.</p>
+<p>A package with more than one command works a little differently there. You type the name of the package first: <code>gzip tar tzf files.tar.gz</code>.</p>
+<h2 id="no-room-in-memory">No room in memory?</h2>
+<p>If a package is too big for the memory that is free right now, the board keeps it and installs it at the next restart. <code>pkg list</code> shows that it is waiting.</p>
+<h2 id="install-a-file">Install a file</h2>
+<p>You can install a package from a file as well, if somebody gives you one:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo pkg install /usb/hello.app</code></pre>
+<blockquote><p>Only install packages from people you trust. On a Pico and a Pico W, a package can do anything the system can.</p></blockquote>
+<h2 id="one-of-them-stops-the-board">One of them stops the board</h2>
+<p><code>pkgdisable calc</code> keeps it from loading at the next start. <code>pkgenable calc</code> allows it again. If you can't reach the prompt, see <a href="guide:rpcortex/recovery">When it will not start</a>.</p>
+<h2 id="write-your-own">Write your own</h2>
+<p><a href="guide:rpcortex/write-a-package">Your first package</a> starts from a dozen lines.</p>

@@ -1,0 +1,33 @@
+<h1 id="update-and-go-back">Update, and go back</h1>
+<h2 id="is-there-a-newer-version">Is there a newer version?</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>update check</code></pre>
+<p>This only looks. It changes nothing.</p>
+<h2 id="install-it">Install it</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo update install</code></pre>
+<p>It downloads the new version, checks it, and asks before it writes. Then the board restarts. Your files, settings, accounts and packages stay.</p>
+<blockquote><p>Leave the power on until the board is back.</p></blockquote>
+<p>This works over Wi-Fi on a <strong>Pico 2 W</strong> and an <strong>ESP32-S3</strong>. A <strong>Pico</strong> and a <strong>Pico 2</strong> have no Wi-Fi, so they <a href="guide:rpcortex/no-wifi">use your computer's internet</a>.</p>
+<h2 id="pico-w">Pico W</h2>
+<p>The storage of a Pico W is too small to hold a new version. Update it from a computer. Your files stay.</p>
+<p>The old way always works: <a href="guide:rpcortex/install">hold BOOTSEL and drag the new file</a> onto the board. Or use <a href="guide:rpcortex/rpc-command">the rpc command</a>:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc flash rpcortex-&lt;version&gt;-pico_w.uf2</code></pre>
+<h2 id="go-back">Go back</h2>
+<p>If the new version gives you trouble, you can return to the one before it.</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>update rollback
+sudo update rollback --now</code></pre>
+<p>The first shows what is kept. The second goes back to it and restarts.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Board</th><th>What is kept</th></tr></thead><tbody><tr><td>Pico 2, Pico 2 W, ESP32-S3</td><td>The old version, by itself</td></tr><tr><td>Pico</td><td>Only if you turn on <strong>Keep rollback</strong> in <code>settings</code>, and there is room</td></tr><tr><td>Pico W</td><td>Nothing. Flash the older file instead</td></tr></tbody></table></div>
+<p>If the new version keeps failing to start, a board that kept the old one <a href="guide:rpcortex/recovery#what-the-board-does-by-itself">goes back to it by itself</a>. On a Pico, that only works if the new version gets far enough to notice. If not, <a href="guide:rpcortex/install">install it again</a> from the computer.</p>
+<h2 id="which-versions-you-are-offered">Which versions you are offered</h2>
+<p>There are two lists, called <strong>channels</strong>:</p>
+<ul><li><strong>stable</strong> has finished versions only. The first one will be 2.0.</li><li><strong>rolling</strong> has every version, test versions too.</li></ul>
+<pre data-l="board"><span class="g-l">On the board</span><code>update channel
+sudo update channel stable
+sudo update channel rolling</code></pre>
+<p>Until 2.0 is out, the stable list is empty. Stay on rolling if you want the fixes now.</p>
+<h2 id="what-a-version-number-means">What a version number means</h2>
+<p>In <code>v2.0.1217-rc2.1</code> the last number, before the word, counts up with every version. A word like <code>rc2.1</code> means that it is not final yet. <code>ver</code> shows what your board runs.</p>
+<h2 id="commands-that-come-with-an-update">Commands that come with an update</h2>
+<p><code>top</code>, <code>fetch</code> and <code>settings</code> are small packages that belong to the system. They update along with it. If one is missing:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>update system
+sudo update system install</code></pre>

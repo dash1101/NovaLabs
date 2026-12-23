@@ -1,0 +1,21 @@
+<h1 id="memory">Memory</h1>
+<p>These boards have very little memory. RPCortex is careful with it, but you can still run out.</p>
+<h2 id="how-much-is-left">How much is left</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>meminfo</code></pre>
+<p>Look at the line <strong>Largest block</strong>. It matters more than the total. A program needs one free piece that is big enough. Many small pieces don't help.</p>
+<h2 id="get-some-back">Get some back</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>freeup
+apps</code></pre>
+<p><code>freeup</code> lets go of packages that nobody uses. They load again when you need them. <code>apps</code> shows which packages are in memory now.</p>
+<p>If that is not enough, stop a <a href="guide:rpcortex/background">service</a> you don't need, or restart the board.</p>
+<h2 id="swap-memory-on-the-storage">Swap: memory on the storage</h2>
+<p>The board can put memory that it does not need right now on its storage. This is called <strong>swap</strong>. The automatic kind is on already. It moves tabs you are not looking at, for example.</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>swap
+swap auto</code></pre>
+<p><code>swap</code> shows how much is in use. <code>swap auto</code> shows what was moved, and why not more.</p>
+<p>A few packages ask for more memory than the board has. You can give them a bigger swap file:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo swap on
+sudo swap off</code></pre>
+<p>Without a size it takes 256 KB in <code>/swap</code>. It comes back at every start until you turn it off.</p>
+<blockquote><p>Swap does not make every program fit. Most of what a program needs must stay in real memory.</p></blockquote>
+<p>Storage wears out a little with each write. If you use swap a lot, a <a href="guide:rpcortex/memory-card#use-it-for-swap">memory card</a> is a better place.</p>

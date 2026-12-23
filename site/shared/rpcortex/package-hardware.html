@@ -1,0 +1,43 @@
+<h1 id="pins-files-and-the-web">Pins, files and the web</h1>
+<p>These are the calls you will use most. They all start with <code>fw_</code>. The full list, with a note on each, is in <a href="https://github.com/dash1101/RPCortex/blob/main/os/include/rpc_app.h" target="_blank" rel="noopener"><code>rpc_app.h</code></a>.</p>
+<h2 id="blink-an-led">Blink an LED</h2>
+<p>Connect an LED to GPIO 15, with a resistor of about 330 ohm, and to GND.</p>
+<pre><code>#include &quot;rpc_app.h&quot;
+
+RPC_APP_VER_FLAGS(&quot;blink&quot;, &quot;1.0&quot;, RPC_APP_F_ON_DEMAND);
+
+static int blink(int argc, char **argv) {
+    (void)argc; (void)argv;
+    const unsigned pin = 15;
+    if (!fw_gpio_usable(pin)) { fw_printf(&quot;GPIO 15 is not free on this board.\n&quot;); return 1; }
+    fw_gpio_init(pin, FW_PIN_OUT);
+    while (!fw_task_should_stop()) {
+        fw_gpio_put(pin, 1);
+        fw_task_sleep_ms(500);
+        fw_gpio_put(pin, 0);
+        fw_task_sleep_ms(500);
+    }
+    return 0;
+}
+
+extern &quot;C&quot; int app_main(int arg) {
+    (void)arg;
+    rpc_register_command(&quot;blink&quot;, &quot;blink an LED on GPIO 15 until Ctrl+C&quot;, blink);
+    return 0;
+}</code></pre>
+<p><code>fw_task_should_stop</code> is how Ctrl+C reaches your program. Ask it in every loop.</p>
+<h2 id="the-calls-by-subject">The calls by subject</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Subject</th><th>Calls</th></tr></thead><tbody><tr><td>Print and ask</td><td><code>fw_printf</code>, <code>fw_line_read</code>, <code>fw_progress</code></td></tr><tr><td>Time</td><td><code>fw_millis</code>, <code>fw_task_sleep_ms</code>, <code>fw_time_get</code></td></tr><tr><td>Memory</td><td><code>fw_malloc</code>, <code>fw_free</code></td></tr><tr><td>Files</td><td><code>fw_file_read</code>, <code>fw_file_write</code>, <code>fw_file_append</code>, <code>fw_file_size</code>, <code>fw_dir_entry</code></td></tr><tr><td>Settings</td><td><code>fw_reg_get</code>, <code>fw_reg_set</code></td></tr><tr><td>Pins</td><td><code>fw_gpio_init</code>, <code>fw_gpio_put</code>, <code>fw_gpio_get</code>, <code>fw_gpio_pull</code>, <code>fw_adc_read</code>, <code>fw_pwm_*</code></td></tr><tr><td>Parts on a bus</td><td><code>fw_i2c_*</code>, <code>fw_spi_*</code>, <code>fw_uart_*</code>, <code>fw_pio_*</code></td></tr><tr><td>The web</td><td><code>fw_http_get</code>, <code>fw_http_request</code>, <code>fw_http_download</code></td></tr><tr><td>Connections</td><td><code>fw_tcp_*</code>, <code>fw_udp_*</code>, <code>fw_net_connected</code></td></tr><tr><td>In the background</td><td><code>fw_task_spawn</code>, <code>fw_task_kill</code></td></tr><tr><td>Other commands</td><td><code>fw_shell_run</code></td></tr><tr><td>Messages between packages</td><td><code>fw_bus_pub</code>, <code>fw_bus_sub</code>, <code>fw_bus_recv</code></td></tr><tr><td>A full screen</td><td><code>fw_tui_*</code>. See <a href="guide:rpcortex/package-screens">Full screen programs</a></td></tr></tbody></table></div>
+<p>A call that fails returns a negative number or zero. Check it. A program that doesn't check behaves strangely, and that is hard to find.</p>
+<h2 id="keep-a-setting">Keep a setting</h2>
+<p>A setting stays after a restart. Its name should start with <code>Apps.</code> and the name of your package:</p>
+<pre><code>fw_reg_set(&quot;Apps.Hi.Name&quot;, &quot;Sam&quot;);
+
+char name[32];
+if (fw_reg_get(&quot;Apps.Hi.Name&quot;, name, sizeof(name))) fw_printf(&quot;Hi, %s!\n&quot;, name);</code></pre>
+<h2 id="run-another-command">Run another command</h2>
+<pre><code>static char out[512];
+if (fw_shell_run(&quot;df&quot;, out, sizeof(out)) == 0) fw_printf(&quot;%s&quot;, out);</code></pre>
+<p>It runs with the rights of the person who started your package. It can run the system's own commands, but not one from another package.</p>
+<h2 id="good-examples-to-read">Good examples to read</h2>
+<p>Every package in the list has its source in the RPCortex repository, in <code>os/apps</code>. Start with <code>greet</code>, then <code>calc</code>, then <code>httpd</code>.</p>

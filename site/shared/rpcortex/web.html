@@ -1,0 +1,34 @@
+<h1 id="download-things-and-use-the-web">Download things and use the web</h1>
+<p>These work over Wi-Fi. On a board without Wi-Fi they <a href="guide:rpcortex/no-wifi">go through your computer</a>.</p>
+<h2 id="save-a-file">Save a file</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>wget https://example.com/list.txt
+wget https://example.com/list.txt /home/root/list.txt</code></pre>
+<h2 id="show-a-page-or-talk-to-a-service">Show a page or talk to a service</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>curl https://example.com
+curl -I https://example.com
+curl https://example.com/api -X POST -d hello</code></pre>
+<p><code>-I</code> shows only the headers. <code>-X</code> and <code>-d</code> send something. <code>-o</code> and a name saves the answer to a file.</p>
+<p>The board checks that a secure (<code>https</code>) address is really who it says it is.</p>
+<h2 id="run-a-script-from-the-internet">Run a script from the internet</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>runurl https://example.com/setup.rps</code></pre>
+<p>It asks first. Say yes only if you know who wrote the script.</p>
+<h2 id="read-web-pages">Read web pages</h2>
+<p><code>comet</code> is a small web reader. It shows pages as text.</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo pkg install comet
+comet example.com
+comet search raspberry pi pico
+comet wiki Raspberry Pi</code></pre>
+<p>On the page, the up and down arrows go from link to link, Enter opens one, the left arrow goes back, and <code>q</code> leaves.</p>
+<ul><li>On a <strong>Pico W</strong>, secure pages do not open over Wi-Fi, because the memory runs out. They do open through your computer.</li><li><code>comet ask</code> talks to Claude, an AI. It needs your own key from Anthropic. <code>comet ask key</code> saves it.</li></ul>
+<h2 id="make-a-small-website">Make a small website</h2>
+<p><code>httpd</code> turns the board into a web server. Put your pages in a folder, with one called <code>index.html</code>:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo pkg install httpd
+mkdir /home/root/web
+edit /home/root/web/index.html
+httpd site /home/root/web</code></pre>
+<p>It prints an address. Open that in a browser on the same network. Ctrl+C stops it.</p>
+<p>To keep it running while you do something else:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>httpd bg site /home/root/web
+httpd status
+httpd stop</code></pre>
+<blockquote><p><code>httpd</code> without <code>site</code> shows <strong>every file on the board</strong> to anyone on your network, without a password. Only do that on a network you trust.</p></blockquote>

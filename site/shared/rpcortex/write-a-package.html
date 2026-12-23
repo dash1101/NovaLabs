@@ -1,0 +1,38 @@
+<h1 id="your-first-package">Your first package</h1>
+<p>A package is a small C++ program that adds a command to the board. You write it on a computer, build it there, and send it over.</p>
+<p>This page makes a command called <code>hi</code>. You need a little C or C++, and a Linux computer. On Windows, use <a href="https://learn.microsoft.com/windows/wsl/install" target="_blank" rel="noopener">WSL</a>.</p>
+<h2 id="1-get-the-tools">1. Get the tools</h2>
+<p>You need the ARM compiler and a copy of the RPCortex repository. On Debian or Ubuntu:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi python3 git
+git clone https://github.com/dash1101/RPCortex</code></pre>
+<p>You also need <a href="guide:rpcortex/rpc-command">the rpc command</a>, to send the package to the board.</p>
+<h2 id="2-write-it">2. Write it</h2>
+<p>Make a folder called <code>hi</code>, next to the <code>RPCortex</code> folder. Put this in <code>hi/hi.cpp</code>:</p>
+<pre><code>#include &quot;rpc_app.h&quot;
+
+RPC_APP_VER_FLAGS(&quot;hi&quot;, &quot;1.0&quot;, RPC_APP_F_ON_DEMAND);
+
+static int hi(int argc, char **argv) {
+    fw_printf(&quot;Hi, %s!\n&quot;, argc &gt; 1 ? argv[1] : &quot;you&quot;);
+    return 0;
+}
+
+extern &quot;C&quot; int app_main(int arg) {
+    (void)arg;
+    rpc_register_command(&quot;hi&quot;, &quot;say hi&quot;, hi);
+    return 0;
+}</code></pre>
+<ul><li><code>RPC_APP_VER_FLAGS</code> gives the package its name and version. <code>RPC_APP_F_ON_DEMAND</code> means that it takes memory only while it runs.</li><li><code>app_main</code> runs when the package loads. It adds the command.</li><li><code>hi</code> is the command itself. It gets the words you typed, like <code>main</code> in any C program. Returning 0 means that it worked.</li></ul>
+<h2 id="3-build-it">3. Build it</h2>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>python3 RPCortex/tools/pkgbuild.py hi</code></pre>
+<p>It builds the package for every Pico at once, and checks it. The file to use is <code>hi/build/hi.app</code>.</p>
+<h2 id="4-put-it-on-the-board">4. Put it on the board</h2>
+<p>With the board plugged in:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc install hi/build/hi.app
+rpc exec &quot;hi Sam&quot;</code></pre>
+<p><code>rpc install</code> asks for the password you chose on the board, because it changes the system. The second line runs the new command:</p>
+<pre data-l="output"><span class="g-l">What you see</span><code>Hi, Sam!</code></pre>
+<p>That is a finished package. Type <code>hi</code> at the board's own prompt, too.</p>
+<h2 id="change-it">Change it</h2>
+<p>Edit the file, then build and install again. The new one takes the place of the old one.</p>
+<p>Next: <a href="guide:rpcortex/package-hardware">make it do more</a>, or read <a href="guide:rpcortex/package-rules">the rules</a> first.</p>

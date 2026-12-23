@@ -1,0 +1,22 @@
+<h1 id="connect-a-small-screen">Connect a small screen</h1>
+<p>RPCortex can show things on a small OLED screen. A <strong>driver</strong> does the work. It is a package that knows one kind of part.</p>
+<div class="g-status" data-tone="ok"><i aria-hidden="true"></i><div><strong>Works on a real board</strong><span>A 128 by 64 OLED screen has worked with this driver on a Pico W. The three kinds of chip have not all been tried.</span></div></div>
+<h2 id="what-you-need">What you need</h2>
+<ul><li>An OLED screen with 128 by 64 dots and four pins (I2C). The chip on it should be an <strong>SSD1306</strong>, <strong>SSD1309</strong> or <strong>SH1106</strong>.</li><li>A version of RPCortex with screen support. The standard one does not have it. <a href="guide:rpcortex/features">Add the feature</a> called <code>drivers</code> first.</li></ul>
+<h2 id="wire-it-up">Wire it up</h2>
+<div class="tbl-wrap"><table><thead><tr><th>On the screen</th><th>On the Pico</th></tr></thead><tbody><tr><td>GND</td><td>GND</td></tr><tr><td>VCC</td><td>3V3</td></tr><tr><td>SDA</td><td>GPIO 4</td></tr><tr><td>SCL</td><td>GPIO 5</td></tr></tbody></table></div>
+<blockquote><p>Building a <strong>Phylax D1</strong>? It has its own screen software, and other pins. On a Pico 2 W its screen is on GPIO 0 and 1. Use the <a href="guide:d1/">Phylax guides</a>.</p></blockquote>
+<h2 id="turn-it-on">Turn it on</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo driver install oled
+oled test</code></pre>
+<p><code>oled test</code> shows a picture three times, once for each kind of chip. Remember which one looks right. If that was the SSD1306:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo driver use display oled kind=ssd1306 sda=4 scl=5
+display test</code></pre>
+<p>It starts by itself from now on. <code>sudo driver use display none</code> stops that.</p>
+<h2 id="show-something">Show something</h2>
+<p>This shows what the board prints, when no program uses the screen:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>display console on</code></pre>
+<p><code>display contrast 80</code> changes the brightness, from 0 to 255. <code>display off</code> and <code>display on</code> do what they say.</p>
+<h2 id="what-can-drive-a-screen">What can drive a screen</h2>
+<p>Only screens have a driver so far. <code>driver list</code> shows what you have and what the list offers. More kinds of parts are planned: sensors, knobs, radios.</p>
+<p><a href="guide:rpcortex/connect-a-part">Connect other parts</a> shows what works without a driver.</p>

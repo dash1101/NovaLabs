@@ -1,0 +1,34 @@
+<h1 id="webassembly-apps">WebAssembly apps</h1>
+<p>This is the other way to write a program. You build <strong>one file</strong>, and it runs on a Pico, a Pico 2, a Pico 2 W and an ESP32-S3. You can use C or Rust.</p>
+<div class="tbl-wrap"><table><thead><tr><th></th><th>A package</th><th>A WebAssembly app</th></tr></thead><tbody><tr><td>Runs on</td><td>The four Picos</td><td>Every board except the Pico W</td></tr><tr><td>Speed</td><td>Full speed</td><td>About 50 times slower for plain counting</td></tr><tr><td>Size</td><td>Up to the free memory</td><td>32 KB</td></tr><tr><td>If it goes wrong</td><td>It depends on the chip</td><td>It can't touch the system, on any board</td></tr></tbody></table></div>
+<p>Choose it for small tools, for the ESP32-S3, or for code you don't fully trust.</p>
+<h2 id="in-c">In C</h2>
+<p>Unpack <a href="https://github.com/WebAssembly/wasi-sdk/releases" target="_blank" rel="noopener">wasi-sdk</a> somewhere, and get a copy of the RPCortex repository. This is a whole app:</p>
+<pre><code>#include &quot;rpc.h&quot;
+
+RPC_APP(&quot;hey&quot;, &quot;1.0&quot;, &quot;say hey from WebAssembly&quot;);
+
+RPC_MAIN {
+    rpc_print(&quot;hey\n&quot;);
+    return 0;
+}</code></pre>
+<p>Build it, with the path to your wasi-sdk:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>export WASI_SDK_PATH=~/wasi-sdk
+RPCortex/wasm-sdk/c/build.sh hey.c -o hey.wasm</code></pre>
+<h2 id="in-rust">In Rust</h2>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rustup target add wasm32-unknown-unknown
+RPCortex/wasm-sdk/rust/build.sh RPCortex/wasm-sdk/rust/examples/hello -o hello-rs.wasm</code></pre>
+<p>Copy <code>examples/hello</code> and start from there.</p>
+<h2 id="put-it-on-the-board">Put it on the board</h2>
+<p>The Picos need the runtime first. The ESP32-S3 has it built in.</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo pkg install wasm</code></pre>
+<p>Send the file to the board:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc put hey.wasm /tmp/</code></pre>
+<p>Install it at the board's own prompt. After that it is a command like any other:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo pkg install /tmp/hey.wasm
+hey</code></pre>
+<p>On an ESP32-S3, <code>rpc install hey.wasm</code> does both steps at once. A Pico has too little free memory for that.</p>
+<p>To run a file without installing it, and see how much memory it takes:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>wasm run -v /home/root/hey.wasm</code></pre>
+<h2 id="what-an-app-can-do">What an app can do</h2>
+<p>It can print, ask, read and write files, draw a full screen, fetch a web page, keep its own settings, and use the pins. There is no <code>printf</code> and no <code>malloc</code>. <a href="https://github.com/dash1101/RPCortex/blob/main/wasm-sdk/README.md" target="_blank" rel="noopener">The WebAssembly guide on GitHub</a> lists what comes with it, and <a href="https://github.com/dash1101/RPCortex/blob/main/wasm-sdk/c/rpc.h" target="_blank" rel="noopener"><code>rpc.h</code></a> has every call.</p>

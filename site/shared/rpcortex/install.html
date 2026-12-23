@@ -1,0 +1,14 @@
+<h1 id="install-it-on-a-pico">Install it on a Pico</h1>
+<p>This takes about five minutes. It works the same for all four Picos.</p>
+<blockquote><p>If the board already has RPCortex version 1 or another program, copy your files off first. Version 2 replaces everything.</p></blockquote>
+<h2 id="the-easy-way">The easy way</h2>
+<ol><li>Open <a href="https://rpc.phylaxlabs.app/get" target="_blank" rel="noopener">Get RPCortex</a>. Choose version 2 and your board, and download the file. Its name ends in <code>.uf2</code>.</li><li>Hold down the <strong>BOOTSEL</strong> button on the board while you plug it into your computer. Then let go.</li><li>A small drive appears on your computer. It is called <code>RP2350</code> on a Pico 2, or <code>RPI-RP2</code> on a Pico.</li><li>Drag the <code>.uf2</code> file onto that drive.</li><li>The drive goes away and the board restarts. That is normal.</li></ol>
+<p>Next: <a href="guide:rpcortex/terminal">open a terminal</a>.</p>
+<h2 id="choose-the-right-file">Choose the right file</h2>
+<p>The page picks the standard file for you. If you download from the <a href="https://github.com/dash1101/RPCortex/releases" target="_blank" rel="noopener">releases page</a> yourself, take the plain one for your board:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Board</th><th>File</th></tr></thead><tbody><tr><td>Pico 2 W</td><td><code>rpcortex-&lt;version&gt;-pico2_w.uf2</code></td></tr><tr><td>Pico 2</td><td><code>rpcortex-&lt;version&gt;-pico2.uf2</code></td></tr><tr><td>Pico W</td><td><code>rpcortex-&lt;version&gt;-pico_w.uf2</code></td></tr><tr><td>Pico</td><td><code>rpcortex-&lt;version&gt;-pico.uf2</code></td></tr></tbody></table></div>
+<p>The other files leave something out or add something. <a href="guide:rpcortex/features">Add or remove features</a> explains their names.</p>
+<h2 id="from-the-browser">From the browser</h2>
+<p>The <a href="https://rpc.phylaxlabs.app/flash" target="_blank" rel="noopener">browser flasher</a> can write the file for you, in Chrome, Edge or Opera on a computer. If it does not work for you, dragging the file always does.</p>
+<h2 id="if-it-did-not-work">If it did not work</h2>
+<ul><li><strong>No drive appears.</strong> Try another cable first. Then unplug the board, hold BOOTSEL, plug it in, and count to two before you let go.</li><li><strong>The drive comes back.</strong> The file was for another board. Check its name.</li><li><strong>More help</strong> is in <a href="guide:rpcortex/fix">Something is wrong</a>.</li></ul>

@@ -1,0 +1,20 @@
+<h1 id="back-up-and-restore">Back up and restore</h1>
+<h2 id="everything-onto-your-computer">Everything, onto your computer</h2>
+<p>You need <a href="guide:rpcortex/rpc-command">the rpc command</a>.</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc backup board.zip</code></pre>
+<p>This saves your files and the lists of what runs by itself. It leaves out the system. To save more:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Add</th><th>You also get</th></tr></thead><tbody><tr><td><code>--with-packages</code></td><td>The packages that are installed</td></tr><tr><td><code>--with-system</code></td><td>Settings, saved Wi-Fi networks, accounts and keys. It asks for your password</td></tr></tbody></table></div>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc backup board.zip --with-packages --with-system</code></pre>
+<blockquote><p>A backup with <code>--with-system</code> can be used to get into your board. Keep it as safe as the board itself.</p></blockquote>
+<h2 id="put-it-back">Put it back</h2>
+<p>See what would happen first. Then do it:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc restore board.zip --dry-run
+rpc restore board.zip</code></pre>
+<p>It asks before it replaces settings and accounts. After that the board restarts.</p>
+<h2 id="only-the-settings-on-the-board">Only the settings, on the board</h2>
+<p>The <code>backup</code> package keeps copies of your settings and accounts on the board itself. That is handy before you try something:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo pkg install backup
+sudo backup create before
+backup list
+sudo backup restore before -y</code></pre>
+<p><code>restore</code> ends with a restart. This does not save your files.</p>

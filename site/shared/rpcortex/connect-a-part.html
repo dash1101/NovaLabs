@@ -1,0 +1,28 @@
+<h1 id="connect-other-parts">Connect other parts</h1>
+<blockquote><p>Unplug the board before you change a wire. Most parts want <strong>3.3 V</strong>. Five volts can break the board.</p></blockquote>
+<h2 id="try-a-pin">Try a pin</h2>
+<p>The <code>hwkit</code> package has small tools for pins and parts:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo pkg install hwkit
+gpio list
+gpio write 15 1
+gpio read 14
+gpio temp</code></pre>
+<p><code>gpio list</code> shows which pins belong to the board itself. Leave those alone. <code>gpio write 15 1</code> turns GPIO 15 on, and <code>0</code> turns it off. <code>gpio temp</code> reads the temperature of the chip.</p>
+<h2 id="find-out-what-is-connected">Find out what is connected</h2>
+<p>Many parts use two wires, called SDA and SCL. This looks for them on GPIO 4 and 5:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>driver scan i2c 4 5</code></pre>
+<p>It names what it finds. It only looks, and installs nothing. On a standard version without <code>driver</code>, use <code>i2cscan 0 4 5</code>.</p>
+<div class="g-status" data-tone="wait"><i aria-hidden="true"></i><div><strong>Not tried with a real part yet</strong><span>An empty pair of wires has been scanned on a real board. No part has been on them yet.</span></div></div>
+<h2 id="a-temperature-sensor">A temperature sensor</h2>
+<p>For a DHT11 on GPIO 15. For a DHT22, type 22 instead of 11:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>dht 15 11</code></pre>
+<h2 id="colored-leds">Colored LEDs</h2>
+<p>A strip of 8 WS2812 LEDs on GPIO 15. The last three numbers are red, green and blue:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>ws2812 set 15 8 40 0 0
+ws2812 off 15 8</code></pre>
+<h2 id="card-readers-and-radios">Card readers and radios</h2>
+<p>The standard versions for the <strong>Pico 2</strong> and <strong>Pico 2 W</strong> have commands for these:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Part</th><th>Command</th><th>Pins it uses</th></tr></thead><tbody><tr><td>PN532 card reader</td><td><code>nfc read 10 0 1</code></td><td>You type them: seconds, SDA, SCL</td></tr><tr><td>iButton key reader</td><td><code>ibutton read 15</code></td><td>You type it. Needs a 4.7k resistor to 3V3</td></tr><tr><td>CC1101 radio</td><td><code>subghz status</code></td><td>SCK 18, MOSI 19, MISO 16, CS 17, GDO0 20</td></tr><tr><td>SX1276 LoRa radio</td><td><code>lora status</code></td><td>SCK 18, MOSI 19, MISO 16, CS 21, RST 12</td></tr></tbody></table></div>
+<div class="g-status" data-tone="wait"><i aria-hidden="true"></i><div><strong>Not tried with a real part yet</strong><span>The software is written and tested on a computer. It has not been tried with the real part wired up yet.</span></div></div>
+<ul><li>Set the little switches on a PN532 to <strong>I2C</strong>.</li><li>Never turn on a radio without its antenna.</li><li>Which frequencies you may send on depends on your country.</li><li><code>subghz</code> only repeats simple remotes with a fixed code. Use it on your own.</li></ul>
+<p>For a handheld device with all of these and a screen, see the <a href="guide:d1/intro">Phylax D1</a>.</p>

@@ -1,0 +1,33 @@
+<h1 id="something-is-wrong">Something is wrong</h1>
+<p>Find what you see, and try the steps in order.</p>
+<h2 id="the-computer-does-not-see-the-board">The computer does not see the board</h2>
+<ol><li><strong>Try another cable.</strong> Many cables only charge. This is the most common reason.</li><li>Plug it straight into the computer, not into a hub.</li><li>Hold <strong>BOOTSEL</strong> while you plug it in. If a drive appears, the board is fine, and you can <a href="guide:rpcortex/install">install RPCortex again</a>. Your files stay.</li></ol>
+<h2 id="the-terminal-is-empty">The terminal is empty</h2>
+<ul><li>Press Enter.</li><li>Close PuTTY, <code>screen</code>, RPC Studio, and anything else that may use the board. Only one program can.</li><li>Check the port and the speed, 115200.</li><li>On Linux, <strong>permission denied</strong> means you are <a href="guide:rpcortex/terminal#on-linux">not in the right group</a>.</li></ul>
+<h2 id="a-command-is-refused">A command is refused</h2>
+<div class="tbl-wrap"><table><thead><tr><th>The board says</th><th>What to do</th></tr></thead><tbody><tr><td><code>changes the system. Run it with sudo</code></td><td>Put <code>sudo</code> in front</td></tr><tr><td><code>sudo needs a terminal to ask for the password</code></td><td>Use <code>ssh -t</code> instead of <code>ssh</code></td></tr><tr><td><code>sudo needs a password and this job has no terminal</code></td><td>Type <code>sudo -v</code> first, then try again</td></tr><tr><td><code>is not a command or executable file</code></td><td>Check the spelling, or <a href="guide:rpcortex/packages">install the package</a> it belongs to</td></tr></tbody></table></div>
+<p>If your account may not use <code>sudo</code> at all, log in as <code>root</code>.</p>
+<h2 id="wi-fi-does-not-connect">Wi-Fi does not connect</h2>
+<ul><li>Your network has to be on <strong>2.4 GHz</strong>. The board can't see 5 GHz.</li><li>Type the password again: <code>wifi forget</code> and the name, then <code>wifi connect</code>.</li><li><code>radio status</code> and <code>network status</code> tell you if somebody turned the networks off.</li></ul>
+<h2 id="the-board-has-wi-fi-but-cant-download">The board has Wi-Fi, but can't download</h2>
+<ol><li><code>ping example.com</code> shows if names and the internet work.</li><li><strong>Set the clock</strong>: <code>ntp sync</code>. Secure addresses fail if the date is wrong.</li><li><strong>Free some memory</strong>: <code>freeup</code>, then try again. A secure connection needs a good piece of it.</li></ol>
+<p>On a Pico and a Pico 2, the board <a href="guide:rpcortex/no-wifi">uses your computer</a>. RPC Studio or <code>rpc term</code> has to be connected.</p>
+<h2 id="a-package-does-not-install">A package does not install</h2>
+<ul><li><strong>Checksum mismatch</strong>: your list is old. Type <code>pkg update</code>, and try again.</li><li><strong>Not enough memory</strong>: restart the board, and install it before you start anything else.</li><li><strong>It is running right now</strong>: stop it first, with <code>kill</code> or <code>sudo service remove</code>.</li><li><strong>It needs a newer version</strong>: <a href="guide:rpcortex/update">update the board</a> first.</li></ul>
+<h2 id="an-update-does-not-install">An update does not install</h2>
+<ul><li><strong>No room</strong>: <code>df</code> shows how full the board is. Delete something, or <a href="guide:rpcortex/install">install it from the computer</a>.</li><li><strong>It has no list yet</strong>: you are on the stable channel, and 2.0 is not out. Type <code>sudo update channel rolling</code>.</li><li><strong>On a Pico W</strong>, updates <a href="guide:rpcortex/update#pico-w">always come from the computer</a>.</li></ul>
+<h2 id="the-board-restarts-by-itself">The board restarts by itself</h2>
+<p>After the restart, the board tells you if it crashed, and in which command. To see more:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>diag
+logdump</code></pre>
+<p>If it happens with parts connected, take them off and add them back one by one. A weak power supply is a common reason.</p>
+<h2 id="it-says-that-memory-is-low">It says that memory is low</h2>
+<p><a href="guide:rpcortex/memory">Memory</a> has the steps. Mostly it helps to stop a service or to restart.</p>
+<h2 id="it-does-not-start-any-more">It does not start any more</h2>
+<p>See <a href="guide:rpcortex/recovery">When it will not start</a>.</p>
+<h2 id="ask-for-help">Ask for help</h2>
+<p>Copy these three first. They answer most questions:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>ver
+diag
+logdump</code></pre>
+<p>Then ask on <a href="https://discord.gg/hcEWwSNDBa" target="_blank" rel="noopener">Discord</a>, or <a href="https://github.com/dash1101/RPCortex/issues/new/choose" target="_blank" rel="noopener">report a problem</a>. A security problem goes <a href="https://github.com/dash1101/RPCortex/blob/main/SECURITY.md" target="_blank" rel="noopener">by private message</a> instead.</p>

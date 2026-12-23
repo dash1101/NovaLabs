@@ -1,0 +1,28 @@
+<h1 id="files-and-folders">Files and folders</h1>
+<p>Folders are separated by <code>/</code>. The top folder is just <code>/</code>. Big and small letters matter: <code>Notes.txt</code> and <code>notes.txt</code> are two different files.</p>
+<h2 id="look-around">Look around</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>ls
+cd /etc
+pwd
+cd</code></pre>
+<p><code>ls</code> lists the folder you are in. <code>cd /etc</code> goes to another folder. <code>pwd</code> tells you where you are. <code>cd</code> on its own takes you home.</p>
+<p><code>tree</code> shows a folder and everything inside it. <code>df</code> shows how much room is left.</p>
+<h2 id="make-copy-move-and-delete">Make, copy, move and delete</h2>
+<div class="tbl-wrap"><table><thead><tr><th>To do this</th><th>Type</th></tr></thead><tbody><tr><td>Make a folder</td><td><code>mkdir notes</code></td></tr><tr><td>Copy a file</td><td><code>cp list.txt copy.txt</code></td></tr><tr><td>Move or rename</td><td><code>mv copy.txt notes/old.txt</code></td></tr><tr><td>Delete a file</td><td><code>rm old.txt</code></td></tr><tr><td>Delete every <code>.txt</code> file here</td><td><code>rm *.txt</code></td></tr><tr><td>Delete a folder with everything in it</td><td><code>rm -r notes</code></td></tr></tbody></table></div>
+<blockquote><p>There is no trash can. What you delete is gone.</p></blockquote>
+<h2 id="read-a-file">Read a file</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>cat list.txt
+head list.txt 5
+tail list.txt 5</code></pre>
+<p><code>cat</code> prints the whole file. <code>head</code> and <code>tail</code> print the first or last lines.</p>
+<h2 id="edit-a-file">Edit a file</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>edit list.txt</code></pre>
+<p>If the file does not exist, the editor makes it. <code>nano</code>, <code>vi</code> and <code>vim</code> open the same editor.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody><tr><td>Ctrl+S</td><td>Save</td></tr><tr><td>Ctrl+X</td><td>Leave. If you changed something, press it twice to throw the change away</td></tr><tr><td>Arrows, Page Up, Page Down</td><td>Move</td></tr><tr><td>Home, End</td><td>Start or end of the line</td></tr></tbody></table></div>
+<h2 id="search">Search</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>find notes
+grep milk list.txt</code></pre>
+<p><code>find</code> looks for files by name. <code>grep</code> looks for text inside a file.</p>
+<h2 id="where-things-are">Where things are</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Folder</th><th>What is in it</th></tr></thead><tbody><tr><td><code>/home</code></td><td>One folder for each account. Keep your files here.</td></tr><tr><td><code>/usb</code></td><td>Files on their way to or from a computer</td></tr><tr><td><code>/tmp</code></td><td>Scratch space. It is emptied at every start.</td></tr><tr><td><code>/etc</code></td><td>What runs at start, in the background and on a timer</td></tr><tr><td><code>/os</code></td><td>The system: settings, accounts and packages</td></tr><tr><td><code>/sd</code></td><td>A <a href="guide:rpcortex/memory-card">memory card</a>, when there is one</td></tr></tbody></table></div>
+<p>Changing anything in <code>/etc</code> or <code>/os</code> needs <a href="guide:rpcortex/accounts">sudo</a>.</p>

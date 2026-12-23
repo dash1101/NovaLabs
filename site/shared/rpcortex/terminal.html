@@ -1,0 +1,20 @@
+<h1 id="open-a-terminal">Open a terminal</h1>
+<p>The board talks to you as text, over the USB cable. A <strong>terminal</strong> is the window where you read that text and type back.</p>
+<h2 id="in-your-browser">In your browser</h2>
+<p><a href="https://rpc.phylaxlabs.app/tool" target="_blank" rel="noopener">RPC Studio</a> works in Chrome, Edge and Opera on a computer. There is nothing to install. Open it, connect, pick your board from the list, and choose <strong>Terminal</strong>.</p>
+<h2 id="on-windows">On Windows</h2>
+<ol><li>Install <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/" target="_blank" rel="noopener">PuTTY</a>.</li><li>Open <strong>Device Manager</strong> and look under <strong>Ports (COM &amp; LPT)</strong>. Your board is called something like <code>COM4</code>.</li><li>In PuTTY choose <strong>Serial</strong>. Type your port, and <code>115200</code> as the speed. Press <strong>Open</strong>.</li></ol>
+<h2 id="on-a-mac">On a Mac</h2>
+<p>The port is called <code>/dev/cu.usbmodem</code> and a number. This finds it and opens it:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>ls /dev/cu.usbmodem*
+screen /dev/cu.usbmodem1101 115200</code></pre>
+<p>To leave <code>screen</code>, press Ctrl+A, then K, then Y.</p>
+<h2 id="on-linux">On Linux</h2>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>ls /dev/ttyACM*
+screen /dev/ttyACM0 115200</code></pre>
+<p>If it says <strong>permission denied</strong>, add yourself to the group that may use serial ports. Then log out and in again:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>sudo usermod -aG dialout $USER</code></pre>
+<p>On Arch the group is called <code>uucp</code>.</p>
+<h2 id="you-see-nothing">You see nothing?</h2>
+<ul><li>Press Enter. The board may be waiting for you.</li><li>Close every other program that uses the board. Only one can have the port.</li><li>Unplug the board, plug it in again, and open the terminal again.</li></ul>
+<p>Next: <a href="guide:rpcortex/first-start">the first start</a>.</p>

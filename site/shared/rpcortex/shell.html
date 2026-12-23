@@ -1,0 +1,25 @@
+<h1 id="type-commands">Type commands</h1>
+<p>You type a command and press Enter. The board answers. This place is called the <strong>shell</strong>.</p>
+<p>You can follow along in your browser, in <a href="https://rpc.phylaxlabs.app/try" target="_blank" rel="noopener">the simulator</a>. The examples on this page work there too.</p>
+<h2 id="ask-for-help">Ask for help</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Type</th><th>You get</th></tr></thead><tbody><tr><td><code>help</code></td><td>The topics</td></tr><tr><td><code>help files</code></td><td>The commands of one topic</td></tr><tr><td><code>help wifi</code></td><td>Everything about one command</td></tr><tr><td><code>help paging</code></td><td>A search, because no command has that name</td></tr><tr><td><code>help -a</code></td><td>Every command</td></tr></tbody></table></div>
+<p>On a Pico and a Pico W the help is shorter, to save room. <a href="guide:rpcortex/commands">Every command</a> has the long version.</p>
+<h2 id="keys-that-save-time">Keys that save time</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody><tr><td>Tab</td><td>Finishes the command or file name for you</td></tr><tr><td>Up, Down</td><td>Brings back what you typed before</td></tr><tr><td>Ctrl+C</td><td>Stops what is running, or clears the line</td></tr><tr><td>Ctrl+A, Ctrl+E</td><td>Jumps to the start or the end of the line</td></tr><tr><td>Ctrl+W</td><td>Deletes the word before the cursor</td></tr><tr><td>Ctrl+U</td><td>Deletes everything before the cursor</td></tr></tbody></table></div>
+<p><code>history</code> lists what you typed. The board keeps the last 16 lines, until it restarts.</p>
+<h2 id="read-the-answers">Read the answers</h2>
+<p>A short mark at the start of a line tells you what kind of message it is:</p>
+<div class="tbl-wrap"><table><thead><tr><th>Mark</th><th>Meaning</th></tr></thead><tbody><tr><td><code>[:]</code></td><td>Working on it</td></tr><tr><td><code>[@]</code></td><td>It worked</td></tr><tr><td><code>[?]</code></td><td>Good to know</td></tr><tr><td><code>[!]</code></td><td>It did not work</td></tr></tbody></table></div>
+<h2 id="put-commands-together">Put commands together</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Type</th><th>What happens</th></tr></thead><tbody><tr><td><code>a ; b</code></td><td>Runs a, then b</td></tr><tr><td><code>a &amp;&amp; b</code></td><td>Runs b only if a worked</td></tr><tr><td><code>a || b</code></td><td>Runs b only if a did not work</td></tr><tr><td><code>a | b</code></td><td>Gives the output of a to b</td></tr><tr><td><code>a &gt; file</code></td><td>Writes the output of a into a file</td></tr><tr><td><code>a &gt;&gt; file</code></td><td>Adds it to the end of the file</td></tr></tbody></table></div>
+<p>For example, this shows only the lines of the log that have the word <code>error</code>:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>logdump | grep error</code></pre>
+<p>Messages with a mark, like <code>[!]</code>, still go to your screen. They are not written into the file.</p>
+<h2 id="names-with-spaces">Names with spaces</h2>
+<p>Put quotes around them:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>cat &quot;my notes.txt&quot;</code></pre>
+<h2 id="your-own-short-names">Your own short names</h2>
+<p>An <strong>alias</strong> is a short name for a longer command. It works for every account on the board, so it needs <code>sudo</code>:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo alias up=update check
+up
+sudo unalias up</code></pre>

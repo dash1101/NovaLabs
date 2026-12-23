@@ -1,0 +1,27 @@
+<h1 id="join-wi-fi">Join Wi-Fi</h1>
+<p>This is for the <strong>Pico 2 W</strong>, the <strong>Pico W</strong> and the <strong>ESP32-S3</strong>. The other boards can <a href="guide:rpcortex/no-wifi">use your computer's internet</a>.</p>
+<h2 id="join-a-network">Join a network</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>wifi scan
+wifi connect</code></pre>
+<p><code>wifi scan</code> lists the networks nearby. <code>wifi connect</code> lets you pick one and asks for its password. You can also type the name. Spaces are fine:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>wifi connect my home network</code></pre>
+<p>The board remembers the network. See if you are online:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>wifi status
+ping example.com</code></pre>
+<h2 id="join-by-itself-at-every-start">Join by itself at every start</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>wifi auto on</code></pre>
+<h2 id="look-after-your-networks">Look after your networks</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Type</th><th>What it does</th></tr></thead><tbody><tr><td><code>wifi list</code></td><td>Shows the saved networks</td></tr><tr><td><code>wifi add cabin</code></td><td>Saves a network without joining it</td></tr><tr><td><code>wifi forget cabin</code></td><td>Removes one</td></tr><tr><td><code>wifi disconnect</code></td><td>Leaves the network</td></tr><tr><td><code>wifi off</code>, <code>wifi on</code></td><td>Turns the radio off or on</td></tr></tbody></table></div>
+<p>Saved passwords are locked with a key that belongs to this one board. Copying the settings file to another board does not give them away.</p>
+<h2 id="which-address-does-it-have">Which address does it have?</h2>
+<p><code>wifi status</code> shows it. You need it to <a href="guide:rpcortex/ssh">log in over the network</a>. <code>lanscan</code> finds the other devices on the same network.</p>
+<p>To give the board a fixed address:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>net static 192.168.1.50 255.255.255.0 192.168.1.1
+net dhcp</code></pre>
+<p>The three numbers are the address, the mask and your router. <code>net dhcp</code> goes back to an address from the router.</p>
+<h2 id="turn-every-network-off">Turn every network off</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>sudo network off</code></pre>
+<p>This stops Wi-Fi, Bluetooth, logins over the network, and the computer's internet over USB. It stays off after a restart. Only someone at the board's own USB cable can turn it back on, with <code>sudo network on</code>.</p>
+<p><code>radio off</code> is the smaller switch. It stops only Wi-Fi and Bluetooth.</p>
+<h2 id="it-does-not-work">It does not work?</h2>
+<ul><li>The board only sees <strong>2.4 GHz</strong> networks. A network that is only on 5 GHz does not show up.</li><li><strong>Wrong password:</strong> type <code>wifi forget</code> and the name, then join again.</li><li>Move closer to the router, and scan again.</li></ul>

@@ -1,0 +1,23 @@
+<h1 id="use-your-computers-internet">Use your computer's internet</h1>
+<p>A Pico and a Pico 2 have no Wi-Fi. They can use the connection of the computer they are plugged into.</p>
+<p>You don't have to set anything up. You only need <a href="guide:rpcortex/studio">RPC Studio</a> or the <a href="guide:rpcortex/rpc-command">rpc command</a> connected to the board.</p>
+<h2 id="with-the-rpc-command">With the rpc command</h2>
+<p>Open the board's terminal this way instead of PuTTY:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc term</code></pre>
+<p>Now commands that need the internet just work:</p>
+<pre data-l="board"><span class="g-l">On the board</span><code>pkg update
+sudo pkg install greet
+update check
+wget https://example.com/list.txt</code></pre>
+<p><code>rpc</code> shows every address it fetches. Ctrl and <code>]</code> leaves.</p>
+<p>One command works too, without the terminal:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc exec &quot;sudo pkg install greet&quot;</code></pre>
+<h2 id="in-the-browser-or-the-desktop-app">In the browser or the desktop app</h2>
+<p>In RPC Studio, use <strong>Packages</strong> and <strong>Firmware</strong>. They fetch what the board needs. A command from <strong>Run</strong> can go online too.</p>
+<h2 id="all-the-time">All the time</h2>
+<p>With <code>rpc term</code>, the board is online only for the commands you type. A <a href="guide:rpcortex/background">service</a> gets nothing. For that, leave this running:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc bridge</code></pre>
+<p>It gives every board that is plugged in a connection. <code>rpc bridge --install</code> starts it every time you log in to the computer.</p>
+<h2 id="what-the-board-can-reach">What the board can reach</h2>
+<ul><li>Only addresses that start with <code>http</code> or <code>https</code>, when you use <code>rpc term</code>.</li><li>Not your computer itself.</li><li><code>rpc --bridge-allow example.com term</code> allows only the addresses you name.</li><li><code>rpc --no-bridge term</code> allows nothing.</li></ul>
+<blockquote><p>The ESP32-S3 can't do this yet. It has Wi-Fi of its own.</p></blockquote>

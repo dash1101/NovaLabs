@@ -1,0 +1,26 @@
+<h1 id="the-rpc-command">The rpc command</h1>
+<p><code>rpc</code> does everything RPC Studio does, from your computer's own terminal. That makes it good for scripts.</p>
+<h2 id="install-it">Install it</h2>
+<p>With Python 3.8 or newer:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>pip install git+https://github.com/dash1101/rpcortex-studio
+rpc info</code></pre>
+<p>Without Python, download the single file for your system from <a href="https://github.com/dash1101/rpcortex-studio/releases/latest" target="_blank" rel="noopener">the download page</a>. It is called <code>rpcortex-studio-</code>, with your system behind it. Type that name where these guides say <code>rpc</code>.</p>
+<p>With one board plugged in, <code>rpc</code> finds it by itself. With more than one, it asks. You can also say which:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc ports
+rpc --port COM5 info</code></pre>
+<h2 id="everyday-commands">Everyday commands</h2>
+<div class="tbl-wrap"><table><thead><tr><th>You want to</th><th>Type</th></tr></thead><tbody><tr><td>Open the board's terminal</td><td><code>rpc term</code></td></tr><tr><td>Run one command</td><td><code>rpc exec &quot;df&quot;</code></td></tr><tr><td>Send a file</td><td><code>rpc put list.txt /home/root/</code></td></tr><tr><td>Get a file</td><td><code>rpc get /home/root/list.txt</code></td></tr><tr><td>Send a whole folder</td><td><code>rpc put -r web /home/root/web</code></td></tr><tr><td>List a folder</td><td><code>rpc ls /home/root</code></td></tr><tr><td>Install a package</td><td><code>rpc install calc</code></td></tr><tr><td>See the log</td><td><code>rpc log</code></td></tr><tr><td>Restart the board, and wait for it</td><td><code>rpc reboot --wait</code></td></tr><tr><td>Save everything</td><td><code>rpc backup board.zip</code></td></tr><tr><td>Put on a new version</td><td><code>rpc flash file.uf2</code></td></tr></tbody></table></div>
+<p>Ctrl and <code>]</code> leaves the terminal. <code>rpc</code> and a command with <code>--help</code> explains that command, for example <code>rpc put --help</code>.</p>
+<p><code>rpc install calc</code> downloads the package on your computer, so the board doesn't need the internet.</p>
+<h2 id="a-full-screen-in-the-terminal">A full screen in the terminal</h2>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc tui</code></pre>
+<p>This has the files, packages, updates, the log and a terminal on one screen. The numbers 1 to 6 switch between them, <code>?</code> shows the keys, and <code>q</code> leaves. On Windows, type <code>pip install windows-curses</code> once before.</p>
+<h2 id="more-than-one-board">More than one board</h2>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>rpc devices
+rpc connect 2</code></pre>
+<p><code>rpc devices</code> lists the boards on your USB ports and your network, and the ones it remembers. <code>rpc connect</code> opens one of them by its number.</p>
+<h2 id="in-a-script">In a script</h2>
+<p><code>rpc exec</code> ends with the same result as the command on the board: 0 when it worked. It can't ask for a password then, so give it one:</p>
+<pre data-l="computer"><span class="g-l">On your computer</span><code>RPC_PASSWORD=yourpassword rpc exec &quot;sudo pkg upgrade&quot;
+rpc exec --timeout 10 &quot;sysinfo&quot;</code></pre>
+<p>For Python there is a library. <a href="https://github.com/dash1101/rpcortex-studio#as-a-library" target="_blank" rel="noopener">The README on GitHub</a> shows it.</p>

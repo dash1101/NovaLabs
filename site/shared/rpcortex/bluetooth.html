@@ -1,0 +1,17 @@
+<h1 id="bluetooth">Bluetooth</h1>
+<p>The <strong>Pico 2 W</strong> and the <strong>Pico W</strong> have Bluetooth. The ESP32-S3 has the radio, but RPCortex does not use it yet.</p>
+<h2 id="see-what-is-nearby">See what is nearby</h2>
+<pre data-l="board"><span class="g-l">On the board</span><code>bt scan</code></pre>
+<h2 id="use-the-board-without-a-cable">Use the board without a cable</h2>
+<p>A browser can reach the board over Bluetooth, once you have paired the two. <a href="guide:rpcortex/studio-wireless#over-bluetooth">Without a cable</a> shows how.</p>
+<h2 id="play-music-to-a-speaker">Play music to a speaker</h2>
+<div class="g-status" data-tone="wait"><i aria-hidden="true"></i><div><strong>Not tried with a real part yet</strong><span>The software is written and tested on a computer. It has not played to a real speaker yet.</span></div></div>
+<p>This needs a <strong>Pico 2 W</strong> with the standard version.</p>
+<ol><li>Put the speaker in pairing mode.</li><li>Find it, and note its address:<pre data-l="board"><span class="g-l">On the board</span><code>bt scan classic</code></pre></li><li>Connect and play:<pre data-l="board"><span class="g-l">On the board</span><code>btaudio connect AA:BB:CC:DD:EE:FF
+btaudio play /sd/song.wav
+btaudio volume 60
+btaudio stop</code></pre></li></ol>
+<p>The file has to be a 16-bit WAV at 44.1 kHz.</p>
+<p>The <code>tunes</code> package is a small player for the same thing, with a list of songs. See <code>tunes list</code> after <code>sudo pkg install tunes</code>.</p>
+<h2 id="turn-it-off">Turn it off</h2>
+<p><code>radio off</code> turns off Bluetooth and Wi-Fi together. <code>radio on</code> brings them back.</p>
