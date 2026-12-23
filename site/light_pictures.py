@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the light theme's pictures of the Phylax D2 in the sizes and formats of the dark ones.
 
-    <python with Pillow 11.3 or newer> site/light_pictures.py RENDERS [--screen PNG]
+    <python with Pillow 11.3 or newer> site/light_pictures.py RENDERS
 
 RENDERS is a folder with hero.png (3:2), wide.png (16:9) and, from the front on a clear ground,
 face.png, face-down.png and face-off.png with face.json (their scale). It writes, beside the dark files:
@@ -9,7 +9,6 @@ face.png, face-down.png and face-off.png with face.json (their scale). It writes
   img/d2/render/hero-smoke-*-light.*   the top of the D2 page
   img/d2/render/antennas-*-light.*     the home page (wide.png, cut to 3:2)
   d2-sim/face/*-light.webp             the simulator's body: keys up, keys down, radios off
-  img/d2/screens/home-light.webp       the 3D model's screen, with --screen
 """
 import argparse
 import json
@@ -36,7 +35,6 @@ def widths(im, name, sizes):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("renders")
-    ap.add_argument("--screen")
     a = ap.parse_args()
     src = lambda n: Image.open(os.path.join(a.renders, n))
     widths(src("hero.png").convert("RGB"), "hero-smoke",
@@ -53,11 +51,6 @@ def main():
     for n in ("face", "face-down", "face-off"):
         src(n + ".png").convert("RGBA").crop(box).resize((2800, 1840), Image.LANCZOS).save(
             os.path.join(ROOT, "d2-sim", "face", n + "-light.webp"), quality=84, alpha_quality=90, method=6)
-    if a.screen:
-        with Image.open(os.path.join(ROOT, "img", "d2", "screens", "home.webp")) as dark:
-            size = dark.size
-        Image.open(a.screen).convert("RGB").resize(size, Image.LANCZOS).save(
-            os.path.join(ROOT, "img", "d2", "screens", "home-light.webp"), quality=88, method=6)
 
 
 if __name__ == "__main__":

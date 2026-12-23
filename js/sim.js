@@ -22,7 +22,7 @@
   var statusEl = $('status'), errEl = $('err'), stampEl = $('stamp');
 
   // The gestures, as the module numbers them (nova::Event).
-  var EV = { cw: 1, ccw: 2, select: 3, back: 4, home: 5, selectHold: 6, homeHold: 7, up: 8, down: 9, left: 10, right: 11 };
+  var EV = { cw: 1, ccw: 2, select: 3, back: 4, home: 5, selectHold: 6, homeHold: 7, backHold: 12, up: 8, down: 9, left: 10, right: 11 };
   var HOLD_MS = 600;       // the device's own threshold (HOLD_MS in novainput.h)
   var REPEAT_AFTER = 400, REPEAT_MS = 110;       // a control that moves keeps moving while it is held
 
@@ -59,9 +59,13 @@
     c.imageSmoothingEnabled = false;
     c.drawImage(small, 0, 0, 128 * k, 64 * k);
     if (k < 4) return;
-    // The dark gaps between an OLED's pixels.
-    for (var i = 1; i < 128; i++) c.clearRect(i * k, 0, 1, 64 * k);
-    for (i = 1; i < 64; i++) c.clearRect(0, i * k, 128 * k, 1);
+    // The gaps between an OLED's pixels: only dimmed, because at four dots a pixel black ones
+    // would take almost half of the light away.
+    c.globalCompositeOperation = 'destination-out';
+    c.fillStyle = 'rgba(0,0,0,' + Math.min(0.75, 0.1 * k) + ')';
+    for (var i = 1; i < 128; i++) c.fillRect(i * k, 0, 1, 64 * k);
+    for (i = 1; i < 64; i++) c.fillRect(0, i * k, 128 * k, 1);
+    c.globalCompositeOperation = 'source-over';
   }
 
   function size(s) {
@@ -79,7 +83,7 @@
     for (var col = 0; col < 128; col++) {
       for (var row = 0; row < 64; row++) {
         var o = (row * 128 + col) * 4;
-        d[o] = 214; d[o + 1] = 238; d[o + 2] = 255;
+        d[o] = 232; d[o + 1] = 246; d[o + 2] = 255;
         d[o + 3] = (fb[(row >> 3) * 128 + col] >> (row & 7)) & 1 ? 255 : 0;       // a dark pixel is the glass itself
       }
     }
@@ -92,7 +96,7 @@
   function applyPanel(p) {
     var on = p & 1, inv = (p >> 1) & 1, contrast = (p >> 8) & 255;
     screens.forEach(function (s) {
-      s.el.style.opacity = on ? (0.5 + 0.5 * contrast / 255).toFixed(2) : '0';
+      s.el.style.opacity = on ? (0.55 + 0.45 * Math.pow(contrast / 255, 0.35)).toFixed(2) : '0';
       s.el.style.filter = inv ? 'invert(1)' : 'none';
       s.el.style.backgroundColor = inv ? '#000' : '';
     });
@@ -212,6 +216,9 @@
           }, REPEAT_AFTER);
         } else if (o.hold) {
           timer = setTimeout(function () { done = true; send(o.hold); }, HOLD_MS);
+        } else if (o.late) {
+          send(tap); done = true;                  // at once, and its hold as well
+          timer = setTimeout(function () { send(o.late); }, HOLD_MS);
         }
       },
       release: function (cancelled) {
@@ -262,7 +269,7 @@
       left: control('b-left', EV.left, { repeats: sideways, pressed: drawn('left') }),
       right: control('b-right', EV.right, { repeats: sideways, pressed: drawn('right') }),
       ok: control('b-ok', EV.select, { hold: EV.selectHold, ok: true, pressed: drawn('ok') }),
-      back: control('b-back', EV.back, { pressed: drawn('back') }),
+      back: control('b-back', EV.back, { late: EV.backHold, pressed: drawn('back') }),
       home: control('b-home', EV.home, { hold: EV.homeHold, pressed: drawn('home') })
     };
     var ccw = control('k-ccw', EV.ccw, { repeats: always });
@@ -270,7 +277,7 @@
     var knob = {
       up: ccw, left: ccw, down: cw, right: cw,
       ok: control('k-select', EV.select, { hold: EV.selectHold, ok: true }),
-      back: control('k-back', EV.back),
+      back: control('k-back', EV.back, { late: EV.backHold }),
       home: control('k-home', EV.home, { hold: EV.homeHold })
     };
     var now = pad;

@@ -237,7 +237,7 @@ footer { margin-top: 40px; padding: 18px 0 30px; border-top: 1px solid var(--lin
   .stage.up .fcc { max-width: 270px; padding: 0; text-align: right; }
 }
 
-/* the drawn body on a light page: the same frosted white as the pictures (a phone's Large keys show this one) */
+/* the drawn body on a light page: the same frosted white as the pictures (shown until those are loaded) */
 [data-theme="light"] .case { background: radial-gradient(120% 90% at 62% -8%, #ffffff, rgba(255,255,255,0) 60%), linear-gradient(180deg, #fbfcfd 0, #f0f2f5 12%, #e6e9ee 50%, #d9dde4 88%, #c9ced7 100%);
   box-shadow: inset 0 calc(var(--u) * .25) calc(var(--u) * .3) #ffffff, inset 0 calc(var(--u) * -1.6) calc(var(--u) * 2.6) rgba(70,80,104,.22), inset 0 0 0 calc(var(--u) * .45) rgba(255,255,255,.55), 0 0 0 .75px #aeb4c0,
     0 calc(var(--u) * 2) calc(var(--u) * 5) rgba(40,46,64,.2), 0 calc(var(--u) * 7) calc(var(--u) * 14) rgba(40,46,64,.14); }
@@ -253,13 +253,13 @@ footer { margin-top: 40px; padding: 18px 0 30px; border-top: 1px solid var(--lin
 .stage.life { --u: 3.78px; }
 @media (pointer: coarse) { .stage.life { --u: 6.2px; } }
 
-/* ---- a phone: the keys made large and stacked under the screen, on a simplified body ---------------------- */
+/* ---- a phone: the device itself, standing ------------------------------------------------------------------ */
 @media (max-width: 700px) {
   .top { width: calc(100% - 32px); padding-top: 12px; gap: 11px; }
   .top .mark { width: 42px; height: 42px; }
   h1 { font-size: 23px; }
   .preview { font-size: 13.5px; margin-top: 2px; }
-  .stage:not(.up) { --u: min(calc((100vw - 26px) / 72), 6.4px); padding-top: 8px; }
+  .stage:not(.up) { --u: calc((100vw - 26px) / 121); padding-top: 8px; }
   /* upright a phone and the device have the same shape: the real face, about life size */
   .stage.up { --u: clamp(4.6px, min(calc((100vw - 64px) / 54.6), calc((100dvh - 170px) / 100)), 7.4px); padding-top: 14px; }
   /* the switch's word stands level, over the case's edge just above the switch: there is no room beside it */
@@ -271,23 +271,10 @@ footer { margin-top: 40px; padding: 18px 0 30px; border-top: 1px solid var(--lin
   .stage .fcc { order: -1; margin: 10px 0 0; }
   .stage:not(.up) .fcc { margin-bottom: 30px; }
   .stage .flip { margin-top: 18px; }
-  .device:where(:not(.up)) { width: calc(var(--u) * 72); height: calc(var(--u) * 106); }
-  :where(.device:not(.up)) .ant { height: calc(var(--u) * 14); left: calc(var(--u) * 11); bottom: calc(var(--u) * 105.4); }
-  :where(.device:not(.up)) .ant.a2 { left: calc(var(--u) * 27); display: none; } :where(.device:not(.up)) .a1 { display: none; }
-  :where(.device:not(.up)) .bump, :where(.device:not(.up)) .irwin, :where(.device:not(.up)) .mic { display: none; }
-  :where(.device:not(.up)) .glass { left: calc(var(--u) * 2.6); top: calc(var(--u) * 3.4); width: calc(var(--u) * 66.8); height: calc(var(--u) * 51); border-radius: calc(var(--u) * 2); }
-  :where(.device:not(.up)) #lcd { left: calc(var(--u) * 1.7); top: calc(var(--u) * 1.72); width: calc(var(--u) * 63.4); height: calc(var(--u) * 47.55); }
-  :where(.device:not(.up)) .dpad { left: calc(var(--u) * 3.4); top: calc(var(--u) * 62); width: calc(var(--u) * 37); height: calc(var(--u) * 37); }
-  :where(.device:not(.up)) .round { --d: 13; }
-  :where(.device:not(.up)) .home { left: calc(var(--u) * 50); top: calc(var(--u) * 61.5); }
-  :where(.device:not(.up)) .back { left: calc(var(--u) * 50); top: calc(var(--u) * 78); }
-  :where(.device:not(.up)) .led { left: calc(var(--u) * 4.2); top: calc(var(--u) * 58.8); }
-  :where(.device:not(.up)) .lockup { left: calc(var(--u) * 49); top: calc(var(--u) * 90.6); width: calc(var(--u) * 15); height: calc(var(--u) * 15); }
-  :where(.device:not(.up)) .spk { left: calc(var(--u) * 45); top: calc(var(--u) * 98.6); display: none; }
-  :where(.device:not(.up)) .radio { left: calc(var(--u) * 5); top: calc(var(--u) * -3.8); height: calc(var(--u) * 5); }
-  :where(.device:not(.up)) .slot { width: calc(var(--u) * 17); height: calc(var(--u) * 4.6); }
-  :where(.device:not(.up)) .flag { width: calc(var(--u) * 5); } :where(.device:not(.up)) .slider { left: calc(var(--u) * 6.2); width: calc(var(--u) * 10.4); }
-  :where(.device:not(.up)) .power { top: calc(var(--u) * 58); height: calc(var(--u) * 12); }
+  /* the picture held sideways: the whole face from edge to edge, to be read with the phone on its side */
+  .stage.up.side { --u: clamp(3.6px, min(calc((100vw - 48px) / 54.6), calc((100dvh - 20px) / 123)), 7.4px); }
+  .side .device.up .tag, .side .device.photo.up .tag { transform: translate(-50%, -50%); }
+  .side .device.up .round svg { transform: none; }
   .fcc { font-size: 11.5px; line-height: 1.4; padding: 0 16px; }
   .try { margin-top: 24px; }
   .chips { gap: 8px; }

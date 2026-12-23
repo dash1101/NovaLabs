@@ -29,7 +29,7 @@
   var rail = [].slice.call(document.querySelectorAll('.d2-rail a'));
   var railNav = document.querySelector('.d2-rail');
   var capN = stage.querySelector('.stage-n'), capT = stage.querySelector('.stage-t');
-  var current = null, viewer = null, tops = [], heights = [], stillName = 'hero';
+  var current = null, viewer = null, tops = [], heights = [], stillName = 'hero', noModel = false, asked = {};
 
   function info(ch) {
     return {
@@ -37,6 +37,7 @@
       parts: (ch.getAttribute('data-parts') || '').split(/\s+/).filter(Boolean),
       call: ch.getAttribute('data-call') || '',
       s: ch.getAttribute('data-s') || 'home',
+      pick: asked.chapter === ch ? asked.s : '',
       kill: ch.hasAttribute('data-kill')
     };
   }
@@ -74,8 +75,9 @@
     });
     capN.textContent = n;
     capT.textContent = ch.getAttribute('data-title') || '';
-    if (viewer) viewer.show(info(ch));
-    else setStill(ch.getAttribute('data-still'));
+    if (asked.chapter === ch) asked.here = true; else if (asked.here) asked = {};      // it was seen: the next visit starts from the first screen
+    if (viewer) { viewer.show(info(ch)); viewer.progress(progress(ch)); }
+    else { setStill(ch.getAttribute('data-still')); if (noModel) setFlat(ch); }
   }
 
   // how far the current chapter has crossed the reading line, from cached positions
@@ -91,9 +93,9 @@
   }
   var queued = false;
   window.addEventListener('scroll', function () {
-    if (queued || !viewer) return;
+    if (queued || !viewer && !noModel) return;
     queued = true;
-    requestAnimationFrame(function () { queued = false; if (viewer && current) viewer.progress(progress(current)); });
+    requestAnimationFrame(function () { queued = false; if (viewer && current) viewer.progress(progress(current)); else if (noModel) setFlat(current); });
   }, { passive: true });
 
   // which chapter is on the reading line: mid-screen on a wide screen, below the pinned stage on a phone
@@ -116,13 +118,46 @@
     railNav.classList.toggle('show', e[0].isIntersecting);
   }, { rootMargin: '-40% 0px -40% 0px' }).observe(tour);
 
+  /* ---- where there is no 3D, the chapter's screen lies on the still, flat ---- */
+  var flat = null, flatName = '';
+  function setFlat(ch) {
+    if (viewer || !ch) return;
+    if (!flat) {
+      flat = new Image(320, 240);
+      flat.className = 'd3-flat';
+      flat.decoding = 'async';
+      flat.alt = '';
+      flat.onerror = function () { flat.hidden = true; };
+      flat.onload = function () { flat.hidden = false; };
+      box.appendChild(flat);
+    }
+    var s = info(ch), all = s.s.split(' '), v = box.getAttribute('data-v-screens');
+    var name = s.pick || all[Math.min(all.length - 1, Math.floor(progress(ch) * all.length))];
+    if (s.kill && progress(ch) > .42) name = 'killed';
+    if (name === flatName) return;
+    flatName = name;
+    flat.src = box.getAttribute('data-screens') + name + '.webp' + (v ? '?v=' + v : '');
+  }
+  function still() { noModel = true; setFlat(current); }
+
+  /* ---- a tile that names one of its chapter's screens ---- */
+  [].forEach.call(document.querySelectorAll('.sum-tile[data-s]'), function (a) {
+    a.addEventListener('click', function () {
+      var ch = document.querySelector(a.getAttribute('href'));
+      asked = { chapter: ch, s: a.getAttribute('data-s') };
+      if (current === ch) { current = null; show(ch); }
+    });
+  });
+
   /* ---- the 3D model, when the tour comes near ---- */
+  function at(name) { var a = box.getAttribute(name); return a ? new URL(a, location.href).href : ''; }
   function canGL() {
     try { var c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')); }
     catch (e) { return false; }
   }
   function start() {
-    if (viewer || reduce.matches || !canGL()) return;
+    if (viewer) return;
+    if (reduce.matches || !canGL()) { still(); return; }
     load.hidden = false;
     box.classList.add('loading');
     // the module's address comes from the page, with the build's ?v= on it, so a new page never runs an old copy
@@ -130,7 +165,8 @@
     import(js).then(function (m) {
       var v = m.mount(box, {
         url: box.getAttribute('data-model'), screens: box.getAttribute('data-screens'), narrow: narrow,
-        theme: root.getAttribute('data-theme'), screensLight: (box.getAttribute('data-screens-light') || '').split(' ').filter(Boolean),
+        theme: root.getAttribute('data-theme'),
+        live: at('data-live'), sim: at('data-sim'),
         screensV: box.getAttribute('data-v-screens') || '',
         onProgress: function (f) { if (bar) bar.style.transform = 'scaleX(' + f.toFixed(3) + ')'; },
         onApart: function (a) { apartBtn.setAttribute('aria-pressed', a ? 'true' : 'false'); }
@@ -146,11 +182,13 @@
       box.classList.add('live');
       load.hidden = true;
       ctl.hidden = false;
+      if (flat) { flat.remove(); flat = null; }
     }).catch(function () {
       box.classList.remove('loading');
       load.hidden = true;
       var c = box.querySelector('canvas');
       if (c) c.remove();
+      still();
     });
   }
   document.addEventListener('themechange', function () { if (viewer) viewer.theme(root.getAttribute('data-theme')); });

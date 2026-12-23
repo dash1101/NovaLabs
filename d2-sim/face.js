@@ -1,6 +1,5 @@
 // The picture of the device over the drawn one (face.css). Loaded after the page works without it.
 const device = document.getElementById('device'), dpad = document.getElementById('dpad'), radio = document.getElementById('radio');
-const wide = matchMedia('(min-width: 701px)');
 // each key's cut-out, mm from the picture's top left corner: circle(radius at x y) or inset
 const round = (x, y, r) => `circle(calc(var(--u) * ${r}) at calc(var(--u) * ${x}) calc(var(--u) * ${y}))`;
 const poly = (...p) => `polygon(${p.map(([x, y]) => `calc(var(--u) * ${x}) calc(var(--u) * ${y})`).join(',')})`;
@@ -10,9 +9,7 @@ const cuts = {
   0: arm(-4.4, -12, 4.4, -3.7), 1: arm(-4.4, 3.7, 4.4, 12), 2: arm(-12, -4.4, -3.7, 4.4), 3: arm(3.7, -4.4, 12, 4.4),
   4: round(KX, KY, 3.9) };
 let started = false, ready = false;
-// the picture is the device's true shape: always on a wide page, and upright on a phone
-const fits = () => wide.matches || device.classList.contains('up');
-const wear = () => device.classList.toggle('photo', ready && fits());
+const wear = () => device.classList.toggle('photo', ready);
 const root = document.documentElement, load = (f) => { const i = new Image(); i.src = new URL(`face/${f}.webp`, import.meta.url); return i.decode(); };
 const NAMES = ['face', 'face-down', 'face-off'], sets = {};
 // a theme's three pictures, asked for once, and only when that theme shows
@@ -26,7 +23,7 @@ async function dress() {
   return ok || !light;
 }
 async function start() {
-  if (started || !fits()) return;
+  if (started) return;
   started = true;
   try { if (!await dress()) await set(false); } catch { started = false; return; }
   const layer = (cut, cls = '') => { const d = document.createElement('div'); d.className = 'press ' + cls; d.style.clipPath = cut; device.prepend(d); return d; };
@@ -41,7 +38,6 @@ async function start() {
   dress();
 }
 const again = () => { wear(); start(); };
-wide.addEventListener('change', again);
 new MutationObserver(again).observe(device, { attributeFilter: ['class'] });
 start();
 

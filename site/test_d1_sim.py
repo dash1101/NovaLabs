@@ -184,7 +184,8 @@ class Run:
             go(b)
         self.at("Saved", how + ": typing: the saved codes")
         go("ok", 750); go("down"); go("down"); go("ok"); self.at("Rename", how + ": typing: Rename")
-        for keys in (["ok", "left", "ok"], ["right", "right", "ok", "right", "right", "ok"], ["right", "right", "ok", "right", "ok"]):
+        # The cursor starts on g, in a keyboard's order: b, o, x.
+        for keys in (["down", "ok"], ["up", "up"] + ["right"] * 4 + ["ok"], ["down", "down"] + ["left"] * 7 + ["ok"]):
             for b in keys:
                 go(b)
         go("ok", 750); self.at("Saved", how + ": typing: done")

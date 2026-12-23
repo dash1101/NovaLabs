@@ -32,15 +32,15 @@ The D2 is designed and not built yet, so parts can still change.
 - **NFC:** an ST25R3916, the same NFC chip as the Flipper Zero. It reads, writes and emulates
   NFC-A, B, F and V cards and tags, ISO 15693 included, with its antenna inside the back of the
   case. It replaced the PN532 from earlier drafts.
-- **125 kHz read and emulate:** a front end modeled on the Flipper Zero's, with the RP2350's PIO
+- **125 kHz read, write and emulate:** a front end that copies the Flipper Zero's, with the RP2350's PIO
   generating the carrier. Emulation works by load modulation: a transistor across the coil
   switches its load in the card's bit pattern (EM4100 is Manchester, about 64 bits), so the reader
   sees a tag. The coil tunes itself by sweeping the carrier. Read range has to be measured on a
   built board.
 - **GPS:** a Quectel L86 module with its own patch antenna, with a power switch of its own.
 - **Infrared**, **iButton** contact pads, a vibration motor, a buzzer and a small RGB light.
-- **Audio:** a built-in speaker and microphone, for voice notes in Messages and push-to-talk
-  voice over LoRa (software in development). The radio kill switch also physically disconnects
+- **Audio:** a built-in speaker and microphone, for voice memos in Messages, over LoRa.
+  Push-to-talk is planned. The radio kill switch also physically disconnects
   the microphone.
 - **Power:** a cell of about 1,900 mAh, nearly twice the D1's, with USB-C charging that keeps working while the
   device is off, a fuel gauge, and a power button that wakes it from sleep. Estimated from

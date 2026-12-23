@@ -1,6 +1,6 @@
 /* The device's body as a picture: renders straight from the front, from the case and board files
  (keys up, keys down, switch off). --u is a millimetre, so every key stays where it was; the drawn
- body in d2.css stays underneath for a phone's Large keys and for browsers without the pictures. */
+ body in d2.css stays underneath for browsers without the pictures. */
 .press { display: none; }
 .device { --pic: url(face/face.webp); --picdown: url(face/face-down.webp); --picoff: url(face/face-off.webp); }
 /* the light theme's body, once face.js has it loaded: the same view at the same scale, so nothing moves */
