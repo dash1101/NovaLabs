@@ -154,14 +154,25 @@ button { font: inherit; color: inherit; }
 .ant::after { content: ""; position: absolute; left: calc(var(--u) * 1.1); right: calc(var(--u) * 1.1); bottom: calc(var(--u) * 2); height: calc(var(--u) * 5.6); border-radius: calc(var(--u) * 1.3); background: linear-gradient(90deg, #101113, #3a3c42 40%, #17181a); }
 .ant i { position: absolute; left: calc(var(--u) * .7); right: calc(var(--u) * .7); bottom: 0; height: calc(var(--u) * 2.4); background: linear-gradient(90deg, #2b2a26, #8b8574 40%, #3b3830); border-radius: 1px; }
 
-.fcc { position: relative; z-index: 1; max-width: 860px; margin-top: 26px; padding: 0 20px; color: var(--dim); font-size: 12.5px; line-height: 1.5; text-align: center; text-wrap: pretty; }
+/* What this browser can do: the words that hold for it, and no others. */
+body:not(.samples) .lacks, body:not(.samples) .ifsamples, body.samples .ifreal, body.samples .needsos { display: none; }
+.lacks { max-width: 620px; margin-top: 14px; padding: 0 20px; color: var(--dim); font-size: 13.5px; line-height: 1.5; text-align: center; text-wrap: pretty; }
+.fcc { position: relative; z-index: 1; max-width: 860px; margin-top: 18px; padding: 0 20px; color: var(--dim); font-size: 12.5px; line-height: 1.5; text-align: center; text-wrap: pretty; }
 .nudge { position: fixed; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); text-align: center; pointer-events: none; opacity: 0; transform: translateY(12px); transition: opacity .2s, transform .2s; z-index: 5; padding: 0 16px; }
 .nudge.on { opacity: 1; transform: none; }
 .nudge span { display: inline-block; background: var(--nudge); border: 1px solid var(--line-hi); border-radius: 12px; padding: 11px 18px; font-size: 15px; box-shadow: 0 8px 30px rgb(var(--lo) / calc(.6 * var(--shade))); }
 
+/* turning it */
+.under { position: relative; z-index: 1; display: grid; justify-items: center; margin-top: 24px; }
+.flip { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 18px 0 14px; border: 1px solid var(--line-hi); border-radius: 22px; background: var(--panel); font-weight: 500; font-size: 15px; cursor: pointer; transition: background .12s, border-color .12s; }
+.flip:hover { background: var(--chip-hi); border-color: var(--chip-hi-line); }
+.words { max-width: 420px; margin-top: 8px; padding: 0 20px; color: var(--dim); font-size: 13px; line-height: 1.45; text-align: center; }
+.words:empty { display: none; }
+.flip svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ---- under it ----------------------------------------------------------------------------------- */
 .try, .notes, footer { width: min(1040px, 100% - 40px); margin-inline: auto; }
-.try { margin-top: 30px; text-align: center; }
+.try { position: relative; margin-top: 30px; text-align: center; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .chips button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line-hi); border-radius: 22px; background: var(--panel); font-weight: 500; font-size: 15px; cursor: pointer; transition: background .12s, border-color .12s; }
 .chips button:hover { background: var(--chip-hi); border-color: var(--chip-hi-line); }
@@ -177,8 +188,36 @@ kbd { font: 500 12px/1 var(--mono); color: var(--text); background: var(--key); 
 .seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--text); }
 footer { margin-top: 40px; padding: 18px 0 30px; border-top: 1px solid var(--line); color: var(--faint); font: 500 12.5px/1.5 var(--mono); }
 
-/* ---- upright: the same parts, stacked ---------------------------------------------------------------- */
-/* the drawn body on a light page: the same frosted white as the pictures (a phone held upright shows this one) */
+/* ---- held upright: the case turned a quarter clockwise, the picture standing in it ---------------- */
+.stage.up { --u: clamp(4.9px, calc((100dvh - 130px) / 116), 9px); padding-top: 26px; }
+.stage.up .turn { position: relative; width: calc(var(--u) * 54.6); height: calc(var(--u) * 119.6); }
+.device.up { position: absolute; left: 50%; top: 50%; margin: calc(var(--u) * -27.3) 0 0 calc(var(--u) * -59.8); transform: rotate(90deg); }
+/* the light still falls from above, which is the case's left end now */
+:where(html:not([data-theme="light"])) .device.up .case { background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(90% 120% at -8% 38%, rgba(255,255,255,.075), rgba(255,255,255,0) 60%),
+    linear-gradient(90deg, #2b2c30 0, #212226 9%, #1c1d20 45%, #17181a 82%, #0f1011 100%);
+  box-shadow:
+    inset calc(var(--u) * .22) 0 calc(var(--u) * .25) rgba(255,255,255,.13),
+    inset calc(var(--u) * 1.4) 0 calc(var(--u) * 2.6) rgba(255,255,255,.045),
+    inset calc(var(--u) * -1.8) 0 calc(var(--u) * 2.8) rgba(0,0,0,.65),
+    0 0 0 .75px #050506,
+    calc(var(--u) * 3) 0 calc(var(--u) * 7) rgba(0,0,0,.75),
+    calc(var(--u) * 9) 0 calc(var(--u) * 16) rgba(0,0,0,.5); }
+.device.up .round i { background: radial-gradient(circle at 28% 64%, #ff7a6b 0, #dc231a 27%, #a50f0c 72%, #700706 100%);
+  box-shadow: 0 0 0 calc(var(--u) * .35) #060607, inset calc(var(--u) * .22) 0 calc(var(--u) * .3) rgba(255,190,182,.6), inset calc(var(--u) * -.6) 0 calc(var(--u) * .9) rgba(40,0,0,.6), calc(var(--u) * .9) 0 calc(var(--u) * 1) rgba(0,0,0,.65); }
+.device.up .round svg { transform: rotate(-90deg); }
+.device.up .dpad svg { filter: drop-shadow(calc(var(--u) * .7) 0 calc(var(--u) * .7) rgba(0,0,0,.7)); }
+.device.up .tag { position: absolute; left: calc(var(--u) * 6); top: -58px; padding: 0; transform: translate(-50%, -50%) rotate(-90deg); }
+@media (min-width: 980px) {
+  /* beside it, where there is room, so that the notice stays in view */
+  .stage.up { grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .stage.up .turn { grid-column: 2; grid-row: 1; }
+  .stage.up .under { grid-column: 1; grid-row: 1; justify-self: end; margin: 0 56px 0 24px; justify-items: end; }
+  .stage.up .fcc { max-width: 270px; padding: 0; text-align: right; }
+}
+
+/* the drawn body on a light page: the same frosted white as the pictures (a phone's Large keys show this one) */
 [data-theme="light"] .case { background: radial-gradient(120% 90% at 62% -8%, #ffffff, rgba(255,255,255,0) 60%), linear-gradient(180deg, #fbfcfd 0, #f0f2f5 12%, #e6e9ee 50%, #d9dde4 88%, #c9ced7 100%);
   box-shadow: inset 0 calc(var(--u) * .25) calc(var(--u) * .3) #ffffff, inset 0 calc(var(--u) * -1.6) calc(var(--u) * 2.6) rgba(70,80,104,.22), inset 0 0 0 calc(var(--u) * .45) rgba(255,255,255,.55), 0 0 0 .75px #aeb4c0,
     0 calc(var(--u) * 2) calc(var(--u) * 5) rgba(40,46,64,.2), 0 calc(var(--u) * 7) calc(var(--u) * 14) rgba(40,46,64,.14); }
@@ -190,30 +229,46 @@ footer { margin-top: 40px; padding: 18px 0 30px; border-top: 1px solid var(--lin
 [data-theme="light"] .ant::before { background: linear-gradient(90deg, #cfd3da, #ffffff 38%, #eceef2 62%, #c4c9d2); }
 [data-theme="light"] .ant::after { background: linear-gradient(90deg, #c3c8d1, #f4f5f7 40%, #cfd3da); }
 
+/* about as large as it will be: 96 of the page's pixels to an inch, which is a promise few screens keep */
+.stage.life { --u: 3.78px; }
+@media (pointer: coarse) { .stage.life { --u: 6.2px; } }
+
+/* ---- a phone: the keys made large and stacked under the screen, on a simplified body ---------------------- */
 @media (max-width: 700px) {
   .top { width: calc(100% - 32px); padding-top: 12px; gap: 11px; }
   .top .mark { width: 42px; height: 42px; }
   h1 { font-size: 23px; }
   .preview { font-size: 13.5px; margin-top: 2px; }
-  .stage { --u: min(calc((100vw - 26px) / 72), 6.4px); padding-top: 34px; }
-  .device { width: calc(var(--u) * 72); height: calc(var(--u) * 106); }
-  .ant { height: calc(var(--u) * 14); left: calc(var(--u) * 11); bottom: calc(var(--u) * 105.4); }
-  .ant.a2 { left: calc(var(--u) * 27); display: none; } .a1 { display: none; }
-  .bump, .irwin, .mic { display: none; }
-  .glass { left: calc(var(--u) * 2.6); top: calc(var(--u) * 3.4); width: calc(var(--u) * 66.8); height: calc(var(--u) * 51); border-radius: calc(var(--u) * 2); }
-  #lcd { left: calc(var(--u) * 1.7); top: calc(var(--u) * 1.72); width: calc(var(--u) * 63.4); height: calc(var(--u) * 47.55); }
-  .dpad { left: calc(var(--u) * 3.4); top: calc(var(--u) * 62); width: calc(var(--u) * 37); height: calc(var(--u) * 37); }
-  .round { --d: 13; }
-  .home { left: calc(var(--u) * 50); top: calc(var(--u) * 61.5); }
-  .back { left: calc(var(--u) * 50); top: calc(var(--u) * 78); }
-  .led { left: calc(var(--u) * 4.2); top: calc(var(--u) * 58.8); }
-  .lockup { left: calc(var(--u) * 49); top: calc(var(--u) * 90.6); width: calc(var(--u) * 15); height: calc(var(--u) * 15); }
-  .spk { left: calc(var(--u) * 45); top: calc(var(--u) * 98.6); display: none; }
-  .radio { left: calc(var(--u) * 5); top: calc(var(--u) * -3.8); height: calc(var(--u) * 5); }
-  .slot { width: calc(var(--u) * 17); height: calc(var(--u) * 4.6); }
-  .flag { width: calc(var(--u) * 5); } .slider { left: calc(var(--u) * 6.2); width: calc(var(--u) * 10.4); }
-  .power { top: calc(var(--u) * 58); height: calc(var(--u) * 12); }
-  .fcc { font-size: 11.5px; margin-top: 16px; padding: 0 16px; }
+  .stage:not(.up) { --u: min(calc((100vw - 26px) / 72), 6.4px); padding-top: 8px; }
+  /* upright a phone and the device have the same shape: the real face, about life size */
+  .stage.up { --u: clamp(4.6px, min(calc((100vw - 64px) / 54.6), calc((100dvh - 170px) / 100)), 7.4px); padding-top: 14px; }
+  /* the switch's word stands level, over the case's edge just above the switch: there is no room beside it */
+  .device.up .radio { z-index: 3; }
+  .device.up .tag, .device.photo.up .tag { left: calc(var(--u) * -6.6); top: calc(var(--u) * 2.3 + 22px); padding: 7px 10px; border: 1px solid var(--tag-line); border-radius: 999px; background: var(--tag-bg); }
+  .device.up .ant { opacity: .8; }
+  /* the notice comes before the device, so that it is on the first screen */
+  .stage .under { display: contents; }
+  .stage .fcc { order: -1; margin: 10px 0 0; }
+  .stage:not(.up) .fcc { margin-bottom: 30px; }
+  .stage .flip { margin-top: 18px; }
+  .device:where(:not(.up)) { width: calc(var(--u) * 72); height: calc(var(--u) * 106); }
+  :where(.device:not(.up)) .ant { height: calc(var(--u) * 14); left: calc(var(--u) * 11); bottom: calc(var(--u) * 105.4); }
+  :where(.device:not(.up)) .ant.a2 { left: calc(var(--u) * 27); display: none; } :where(.device:not(.up)) .a1 { display: none; }
+  :where(.device:not(.up)) .bump, :where(.device:not(.up)) .irwin, :where(.device:not(.up)) .mic { display: none; }
+  :where(.device:not(.up)) .glass { left: calc(var(--u) * 2.6); top: calc(var(--u) * 3.4); width: calc(var(--u) * 66.8); height: calc(var(--u) * 51); border-radius: calc(var(--u) * 2); }
+  :where(.device:not(.up)) #lcd { left: calc(var(--u) * 1.7); top: calc(var(--u) * 1.72); width: calc(var(--u) * 63.4); height: calc(var(--u) * 47.55); }
+  :where(.device:not(.up)) .dpad { left: calc(var(--u) * 3.4); top: calc(var(--u) * 62); width: calc(var(--u) * 37); height: calc(var(--u) * 37); }
+  :where(.device:not(.up)) .round { --d: 13; }
+  :where(.device:not(.up)) .home { left: calc(var(--u) * 50); top: calc(var(--u) * 61.5); }
+  :where(.device:not(.up)) .back { left: calc(var(--u) * 50); top: calc(var(--u) * 78); }
+  :where(.device:not(.up)) .led { left: calc(var(--u) * 4.2); top: calc(var(--u) * 58.8); }
+  :where(.device:not(.up)) .lockup { left: calc(var(--u) * 49); top: calc(var(--u) * 90.6); width: calc(var(--u) * 15); height: calc(var(--u) * 15); }
+  :where(.device:not(.up)) .spk { left: calc(var(--u) * 45); top: calc(var(--u) * 98.6); display: none; }
+  :where(.device:not(.up)) .radio { left: calc(var(--u) * 5); top: calc(var(--u) * -3.8); height: calc(var(--u) * 5); }
+  :where(.device:not(.up)) .slot { width: calc(var(--u) * 17); height: calc(var(--u) * 4.6); }
+  :where(.device:not(.up)) .flag { width: calc(var(--u) * 5); } :where(.device:not(.up)) .slider { left: calc(var(--u) * 6.2); width: calc(var(--u) * 10.4); }
+  :where(.device:not(.up)) .power { top: calc(var(--u) * 58); height: calc(var(--u) * 12); }
+  .fcc { font-size: 11.5px; line-height: 1.4; padding: 0 16px; }
   .try { margin-top: 24px; }
   .chips { gap: 8px; }
   .chips button { padding: 0 14px; font-size: 14.5px; }
@@ -222,7 +277,16 @@ footer { margin-top: 40px; padding: 18px 0 30px; border-top: 1px solid var(--lin
 }
 /* a phone on its side: the whole face in view */
 @media (max-height: 480px) and (min-width: 560px) {
-  .stage { --u: min(calc((100vw - 40px) / 121), calc((100dvh - 76px) / 55.5)); padding-top: 24px; }
+  .stage:not(.up) { --u: min(calc((100vw - 40px) / 121), calc((100dvh - 132px) / 55.5)); padding-top: 4px; }
+  .stage:not(.up) .under { display: contents; }
+  .stage:not(.up) .fcc { order: -1; margin: 0 0 30px; max-width: none; font-size: 11.5px; line-height: 1.35; }
+  .stage:not(.up) .flip { margin-top: 16px; }
+  .stage:not(.up) .device.photo::before { -webkit-mask: linear-gradient(180deg, transparent 30%, #000 36%); mask: linear-gradient(180deg, transparent 30%, #000 36%); }
+  /* standing, with everything else beside it from the top */
+  .stage.up { grid-template-columns: 1fr auto 1fr; align-items: start; padding-top: 12px; }
+  .stage.up .turn { grid-column: 2; grid-row: 1; }
+  .stage.up .under { grid-column: 1; grid-row: 1; justify-self: end; justify-items: end; margin: 4px 26px 0 16px; }
+  .stage.up .fcc { max-width: 240px; padding: 0; text-align: right; font-size: 11.5px; }
   .top { padding-top: 8px; align-items: center; } .top .mark { width: 30px; height: 30px; } h1 { font-size: 17px; }
   .top > div { display: flex; align-items: baseline; gap: 14px; } .preview { margin: 0; font-size: 13.5px; }
   .ant { display: none; }

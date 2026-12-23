@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Phylax D2: try the interface</title>
-<meta name="description" content="The Phylax D2's screens, running in your browser with sample data. The device is designed and has not been built yet.">
-<link rel="canonical" href="https://phylaxlabs.app/d2-sim/"><meta property="og:site_name" content="Phylax"><meta property="og:type" content="website"><meta property="og:title" content="Phylax D2: try the interface"><meta property="og:description" content="The Phylax D2's screens, running in your browser with sample data. The device is designed and has not been built yet."><meta property="og:url" content="https://phylaxlabs.app/d2-sim/"><meta property="og:image" content="https://phylaxlabs.app/img/d2/og-2.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="The Phylax D2's screens, running in your browser. The radios are sample data, and the device is designed and has not been built yet.">
+<link rel="canonical" href="https://phylaxlabs.app/d2-sim/"><meta property="og:site_name" content="Phylax"><meta property="og:type" content="website"><meta property="og:title" content="Phylax D2: try the interface"><meta property="og:description" content="The Phylax D2's screens, running in your browser. The radios are sample data, and the device is designed and has not been built yet."><meta property="og:url" content="https://phylaxlabs.app/d2-sim/"><meta property="og:image" content="https://phylaxlabs.app/img/d2/og-2.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0c">
 <script src="../ds/theme-head.js"></script>
 <link rel="icon" href="phylax.svg">
@@ -28,7 +28,8 @@
 </header>
 
 <main>
-  <div class="stage">
+  <div class="stage" id="stage">
+    <div class="turn">
     <div class="device" id="device" data-ready="0">
       <span class="ant a1" aria-hidden="true"><i></i></span>
       <span class="ant a2" aria-hidden="true"><i></i></span>
@@ -37,7 +38,7 @@
         <span class="slot"><i class="flag"></i><i class="slider"></i></span>
         <span class="tag">Radios <b id="radioword">on</b></span>
       </button>
-      <button class="power" id="power" type="button" data-key="7" aria-label="Power button on the side"><span></span></button>
+      <button class="power" id="power" type="button" data-key="7" aria-label="Power button on the side" title="Power (P)"><span></span></button>
 
       <div class="case">
         <i class="bump"></i>
@@ -75,12 +76,18 @@
           <button type="button" data-key="3" class="b right" aria-label="Right"></button>
           <button type="button" data-key="4" class="b okb" aria-label="OK"></button>
         </div>
-        <button type="button" class="round home" data-key="5" aria-label="Home"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11.5L12 5l7 6.500V19h-5v-4.500h-4V19H5z"/></svg></i></button>
-        <button type="button" class="round back" data-key="6" aria-label="Back"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-5 5 5 5M5.500 11H15a4 4 0 0 1 0 8h-3"/></svg></i></button>
+        <button type="button" class="round home" data-key="5" aria-label="Home" title="Home (H)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11.5L12 5l7 6.500V19h-5v-4.500h-4V19H5z"/></svg></i></button>
+        <button type="button" class="round back" data-key="6" aria-label="Back" title="Back (Esc)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-5 5 5 5M5.500 11H15a4 4 0 0 1 0 8h-3"/></svg></i></button>
       </div>
     </div>
 
+    </div>
+    <div class="under">
+    <button type="button" class="flip" id="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 0 1 13-5.100L20 9.500M20 4.500v5h-5M19.500 12a7.500 7.500 0 0 1-13 5.100L4 14.500M4 19.500v-5h5"/></svg><span id="flipword">Hold it upright</span></button>
+    <p class="words" id="words"></p>
     <p class="fcc">This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained.</p>
+    <p class="lacks">This browser cannot run RPCortex itself (it has no JSPI yet), so Files, Task Manager, the Shell and the App Store show samples here. Chrome and Edge can.</p>
+    </div>
     <p class="nudge" id="nudge" role="status"></p>
   </div>
 
@@ -89,8 +96,12 @@
     <div class="chips" id="chips">
       <button type="button" data-try="subghz">Listen on 433 MHz</button>
       <button type="button" data-try="nfc">Read a card</button>
-      <button type="button" data-try="lora">Write over LoRa</button>
+      <button type="button" data-try="messages">Write a message</button>
+      <button type="button" data-try="remote">Use a remote</button>
       <button type="button" data-try="shell">Use the shell</button>
+      <button type="button" data-try="store" class="needsos">Install an app</button>
+      <button type="button" data-try="tasks">Stop a stuck program</button>
+      <button type="button" data-try="game">Play a game</button>
       <button type="button" data-try="switch">Cut the radios</button>
       <button type="button" data-try="gps">Find the satellites</button>
     </div>
@@ -108,25 +119,30 @@
         <div><dt><kbd>H</kbd></dt><dd>Home, hold it for help</dd></div>
         <div><dt><kbd>R</kbd></dt><dd>Radio switch</dd></div>
         <div><dt><kbd>P</kbd></dt><dd>Power</dd></div>
+        <div><dt><kbd>T</kbd></dt><dd>Turn it upright, or back</dd></div>
       </dl>
-      <p class="small">In messages and the shell, type.</p>
+      <p class="small">In messages and the shell, type.<span class="ifreal"> In the shell, Tab completes and Ctrl C stops.</span> On the device, Home and OK pressed together turn the screen, and Home and Back open Task Manager. The colors are in System, Settings, Theme.</p>
     </div>
     <div>
       <h2>What is real here</h2>
-      <p>The interface is. It is the code written for the D2, built for a web page instead of a board. Every network, card, message and place on it is made up.</p>
+      <p>The interface is. It is the code written for the D2, built for a web page instead of a board. The radios are not: every network, card, message, signal and place on it is made up. So are the tailnet, what Wardrive hears, and the address in About.</p>
+      <p class="ifreal">RPCortex is real too, running under it in your browser. The Shell is its console, Files shows its files, Notes and the remotes are kept in them, and Task Manager lists what it is really running and stops it. The App Store reads the real package index and installs from it. Whatever has a WebAssembly build runs here. The rest is built for the device's chip and says so. Its storage is a pretend 2 MB chip that starts fresh when the page is loaded, so notes and messages last until then, also when RPCortex is started again after it hung. The password is <b>demo</b>.</p>
+      <p class="ifsamples">RPCortex itself is not running: this browser lacks something it needs. The files, the tasks, the shell and the store are samples, and nothing is installed.</p>
     </div>
     <div>
       <h2>How it is drawn</h2>
       <div class="seg" role="group" aria-label="How the screen is drawn">
-        <button type="button" id="v3" aria-pressed="true">Smooth</button><button type="button" id="v1" aria-pressed="false">Panel pixels</button>
+        <button type="button" id="v3" aria-pressed="true">Smooth</button><button type="button" id="v1" aria-pressed="false">Panel pixels</button><button type="button" id="life" aria-pressed="false">Real size</button>
       </div>
-      <p class="small">The panel is 2.4 inches and 320 x 240 pixels. Smooth draws the same screens three times finer, because here they are larger than life.</p>
+      <p class="small">The panel is 2.4 inches and 320 x 240 pixels. Smooth draws the same screens three times finer, because here they are larger than life. Real size is the panel's pixels at about the size they will have; your screen may show it a little larger or smaller.</p>
     </div>
   </section>
 </main>
 
 <footer>
   <p id="stamp"></p>
+  <p id="osstamp"></p>
+  <p><a href="licenses.txt">Licenses of the software in this page</a></p>
   <p class="sr" id="live" aria-live="polite"></p>
 </footer>
 <noscript><p class="nojs">This page needs JavaScript and WebAssembly.</p></noscript>
