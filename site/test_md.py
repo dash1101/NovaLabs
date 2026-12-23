@@ -38,6 +38,9 @@ class Blocks(unittest.TestCase):
         h, _ = md.convert("text\n- item\n")
         self.assertIn("<p>text</p>", h); self.assertIn("<ul>", h)
 class Inline(unittest.TestCase):
+    def test_a_pipe_in_code_stays_in_its_cell(self):
+        h, _ = md.convert("| a | b |\n|---|---|\n| `x | y` | z |\n")
+        self.assertIn("<code>x | y</code>", h); self.assertEqual(h.count("<td"), 2)
     def test_code_protects_markup(self):
         h, _ = md.convert("use `a*b*c` and **bold**")
         self.assertIn("<code>a*b*c</code>", h); self.assertIn("<strong>bold</strong>", h)

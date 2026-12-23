@@ -651,7 +651,7 @@ a.contact-card .more { margin-top: auto; padding-top: 12px; }
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 14px; }
 .shots figure { margin: 0; }
 .shots.one { max-width: 420px; }
-.shots img { display: block; width: 100%; height: auto; image-rendering: pixelated; border-radius: 10px; border: 1px solid var(--line-hi); }
+.shots img { display: block; width: 100%; height: auto; image-rendering: pixelated; border-radius: 10px; border: 1px solid var(--line-hi); padding: 6px; background: var(--ink-0); }
 .shots figcaption { margin-top: 6px; color: var(--faint); font-size: .87rem; line-height: 1.45; }
 
 @media (max-width: 900px) {

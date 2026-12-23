@@ -15,8 +15,13 @@ home screen.
 
 A minus next to **Power** or **Network** is not a fault. It means there is nothing to report.
 
-**Still dark?** The screen is probably fine. There are three kinds of screen, and the software cannot tell which one
-you have. Run this and watch the panel:
+**Still dark?** Read what the terminal said.
+
+- **No panel answered on I2C** means that the board cannot find the screen. That is a wire. Go to
+  [the screen is dark](phylaxd1-fix.md#the-screen-is-dark).
+- **Panel** and a name means that the wires are right, and the setting for the kind of screen is probably wrong.
+
+There are three kinds of screen, and the software cannot tell which one you have. Run this and watch it:
 
 ```
 d1 service stop

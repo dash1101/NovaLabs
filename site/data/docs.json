@@ -74,7 +74,7 @@
     {
       "id": "ref", "title": "Look it up", "text": "For when you know what you need.",
       "pages": [
-        { "id": "phylaxd1-commands", "nav": "Commands", "desc": "Every d1 command, and the RPCortex commands for each radio.", "words": "command line shell reference d1 phylaxd1 subghz lora nfc bt sd reg" },
+        { "id": "phylaxd1-commands", "nav": "Commands", "desc": "The d1 commands, and the RPCortex commands for each radio.", "words": "command line shell reference d1 phylaxd1 subghz lora nfc bt sd reg" },
         { "id": "phylaxd1-wiring", "nav": "Pin maps", "desc": "The full pin table for each board, and how to move a pin.", "words": "pins gpio pinout table esp32 pico plus wiring map" },
         { "id": "phylaxd1-radio", "nav": "What the radios can see", "desc": "What Wi-Fi and Bluetooth can pick up, and what they never will.", "words": "monitor mode packet capture deauth pcap random address limits" },
         { "id": "phylaxd1-flipper-map", "nav": "With a Flipper Zero", "desc": "Which Flipper files open here, and how the two compare.", "words": "flipper compatibility sub nfc ir badusb comparison" },

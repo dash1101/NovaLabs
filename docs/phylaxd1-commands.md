@@ -1,7 +1,7 @@
 # Commands
 
 You type these in a [terminal](phylaxd1-install.md#2-open-a-terminal). `d1` is short for `phylaxd1`, and the old name `novad1` works
-too. `d1 help` prints this list on the device.
+too. `d1 help` prints a shorter list on the device.
 
 `sudo` in front means it changes the device and asks for your password.
 

@@ -50,7 +50,10 @@ def _cells(line):
         line = line[1:]
     if line.endswith("|"):
         line = line[:-1]
-    return [c.strip() for c in re.split(r"(?<!\\)\|", line)]
+    # a | inside `code` is part of the code, not the end of a cell
+    codes = []
+    line = re.sub(r"`[^`]+`", lambda m: codes.append(m.group(0)) or "\x00%d\x00" % (len(codes) - 1), line)
+    return [re.sub(r"\x00(\d+)\x00", lambda m: codes[int(m.group(1))], c.strip()) for c in re.split(r"(?<!\\)\|", line)]
 
 
 def _list_item(line):

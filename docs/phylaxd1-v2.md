@@ -61,4 +61,4 @@ The [build progress](https://phylaxlabs.app/d1#progress) on the Phylax D1 page s
   installs it.
 - **It runs from the board's flash memory** instead of being copied into RAM. Version 1.7.1 used about 80 KB of
   RAM that way, which leaves room for the radios.
-- **It runs in a sandbox.** If a screen goes wrong, it costs you that screen and not the whole device.
+- **It runs in a sandbox.** If it crashes, RPCortex stops it, and the board itself keeps running.
