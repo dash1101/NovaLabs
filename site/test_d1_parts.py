@@ -82,12 +82,11 @@ class Picker(unittest.TestCase):
             self.assertIn(s, pins)
             if s not in dict(moves):
                 self.assertEqual(pins[s], g, s)
-        self.assertIn("killsw", pins)
         self.assertEqual((pins["sda"] % 4, pins["scl"] - pins["sda"]), (0, 1))
         if "battery" in pins:
             self.assertIn(pins["battery"], (26, 27, 28))
         # typing the commands on a new device gives exactly these pins
-        there = dict(self.usual, killsw=self.data["profiles"]["pico2w"]["killsw"])
+        there = dict(self.usual)
         for c in cmds:
             w = c.split()
             if w[:3] == ["d1", "pins", "set"]:

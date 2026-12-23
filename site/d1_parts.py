@@ -199,12 +199,11 @@ def page_data():
         words = json.load(f)
     prices, when = bom()
 
-    # The table in the wiring guide leaves out signals it has no row for (the switch on GPIO 8). Those come from the
-    # board profile; for every other one the two have to agree.
+    # The table in the wiring guide and the board profile have to agree about every signal.
     profiles = {}
     for b, pins in table["profiles"].items():
         shown = docs_parts.board_pins(b)
-        wrong = [s for s in shown if pins.get(s) != shown[s]] + [s for s in pins if s not in shown and s != "killsw"]
+        wrong = [s for s in shown if pins.get(s) != shown[s]] + [s for s in pins if s not in shown]
         if wrong:
             stop("docs/d1/wiring.md and the software do not agree about %s on %s" % (", ".join(wrong), b))
         profiles[b] = pins

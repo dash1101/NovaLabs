@@ -38,8 +38,8 @@ On the Pico 2 W and the Pico 2, some jobs only work on certain pins:
 
 ## The boards
 
-The Pico Plus 2 W has the same pins as the Pico 2 W, plus some more. The software knows the board, but RPCortex v2 has no download
-for it yet.
+The Pico Plus 2 W has the same pins as the Pico 2 W and no more of them, but more memory. The software knows the board, but
+RPCortex v2 has no download for it yet.
 
 <!-- BEGIN GENERATED PINMAPS -->
 
@@ -70,6 +70,7 @@ for it yet.
 |  | `enc_sw` | **13** | Encoder button (Select) |
 |  | `btn1` | **22** | Button 1 (Back) |
 |  | `btn2` | **26** | Button 2 (Home) |
+| Radio switch | `killsw` | **8** | Set aside for a switch that turns the radios off. Leave it empty: the software does not read it yet |
 | Infrared | `ir_tx` | **6** | IR emitter. TX is PWM at 38 kHz |
 |  | `ir_rx` | **7** | IR receiver |
 | Feedback | `buzzer` | **27** | Buzzer |
@@ -78,7 +79,7 @@ for it yet.
 | Power sense | `battery` | _unset_ | Battery ADC (via divider). Optional - unset unless wired |
 |  | `vbus` | _unset_ | USB-power sense |
 
-*Display on I2C. SD shares the radio SPI0 bus. Kill-switch on GPIO 8. iButton / LF front-end need a GPIO expander.*
+*Display on I2C. SD shares the radio SPI0 bus.*
 
 ### ESP32-S3 (Phylax D1 rev A)  <code>esp32s3</code>
 
@@ -140,6 +141,7 @@ for it yet.
 |  | `enc_sw` | **13** | Encoder button (Select) |
 |  | `btn1` | **22** | Button 1 (Back) |
 |  | `btn2` | **26** | Button 2 (Home) |
+| Radio switch | `killsw` | **8** | Set aside for a switch that turns the radios off. Leave it empty: the software does not read it yet |
 | Infrared | `ir_tx` | **6** | IR emitter. TX is PWM at 38 kHz |
 |  | `ir_rx` | **7** | IR receiver |
 | Feedback | `buzzer` | **27** | Buzzer |
@@ -148,7 +150,7 @@ for it yet.
 | Power sense | `battery` | _unset_ | Battery ADC (via divider). Optional - unset unless wired |
 |  | `vbus` | _unset_ | USB-power sense |
 
-*Drop-in upgrade from the Pico 2 W: same header pinout, so the same map. Adds 8 MB PSRAM, 16 MB flash and extra GPIO beyond GP28 — put ibutton and the LF front-end there once the numbering is confirmed.*
+*Drop-in upgrade from the Pico 2 W: same header pinout, so the same map and no more pins. Adds 8 MB PSRAM and 16 MB flash.*
 
 <!-- END GENERATED PINMAPS -->
 
@@ -170,6 +172,7 @@ The names are the same on every board. This is where each one goes on the part:
 | DHT11 | DATA to `dht` |
 | iButton | DATA to `ibutton`, with a 4.7k resistor to 3V3 |
 | Battery | The middle of two equal resistors to `battery` |
+| Radio switch | Nothing yet. `killsw` keeps its pin free for one. |
 
 ## Notes for the ESP32-S3
 

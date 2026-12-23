@@ -63,10 +63,10 @@ ROLE = {
     "ir_tx": "IR LED", "ir_rx": "IR receiver", "sd_cs": "SD card CS", "sx_rst": "LoRa RST", "enc_sw": "Knob press",
     "enc_a": "Knob A (CLK)", "enc_b": "Knob B (DT)", "spi_miso": "Shared MISO", "cc_cs": "CC1101 CS", "spi_sck": "Shared SCK",
     "spi_mosi": "Shared MOSI", "cc_gdo0": "CC1101 GDO0", "sx_cs": "LoRa CS", "btn1": "Back button", "btn2": "Home button",
-    "buzzer": "Buzzer", "vibe": "Vibration", "led": "Alert light", "ibutton": "iButton", "battery": "Battery level",
+    "buzzer": "Buzzer", "vibe": "Vibration", "led": "Alert light", "ibutton": "iButton", "battery": "Battery level", "killsw": "set aside",
 }
 KIND = {"sda": "bus", "scl": "bus", "spi_sck": "spi", "spi_mosi": "spi", "spi_miso": "spi", "cc_cs": "spi", "cc_gdo0": "spi",
-        "sx_cs": "spi", "sx_rst": "spi", "sd_cs": "spi", "enc_a": "ctl", "enc_b": "ctl", "enc_sw": "ctl", "btn1": "ctl", "btn2": "ctl"}
+        "sx_cs": "spi", "sx_rst": "spi", "sd_cs": "spi", "enc_a": "ctl", "enc_b": "ctl", "enc_sw": "ctl", "btn1": "ctl", "btn2": "ctl", "killsw": "free"}
 
 # The Pico 2 W's 40 pins, from its datasheet: pin number -> GPIO, or the name of a power pin.
 HEADER = [None, 0, 1, "GND", 2, 3, 4, 5, "GND", 6, 7, 8, 9, "GND", 10, 11, 12, 13, "GND", 14, 15,
@@ -139,7 +139,7 @@ def pico():
         if isinstance(v, int):
             sig = by.get(v)
             name = "GP%d" % v
-            role = ROLE[sig] if sig else ("set aside" if v == 8 else "free")
+            role = ROLE[sig] if sig else "free"
             kind = KIND.get(sig, "io") if sig else "free"
         else:
             name, kind = v, {"GND": "gnd", "3V3": "v3", "VBUS": "v5"}.get(v, "none")
