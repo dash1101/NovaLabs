@@ -35,7 +35,7 @@ A build fails on a broken link, a missing anchor, or a `{{placeholder}}` left un
 
 ## Links
 
-Pages are linked without `.html` (`d1`, `docs/`, `docs/phylaxd2`), because GitHub Pages serves `d1.html` at `/d1`.
+Pages are linked without `.html` (`d1`, `docs/`, `docs/d1/wifi`), because GitHub Pages serves `d1.html` at `/d1`.
 Sources may write `d1.html`; `build.py` shortens every local page link as it writes, and the canonical URLs and
 the sitemap use the short form too.
 
