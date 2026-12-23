@@ -83,12 +83,18 @@
 
     </div>
     <div class="under">
-    <button type="button" class="flip" id="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 0 1 13-5.100L20 9.500M20 4.500v5h-5M19.500 12a7.500 7.500 0 0 1-13 5.100L4 14.500M4 19.500v-5h5"/></svg><span id="flipword">Hold it upright</span></button>
+    <div class="row"><button type="button" class="flip" id="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 0 1 13-5.100L20 9.500M20 4.500v5h-5M19.500 12a7.500 7.500 0 0 1-13 5.100L4 14.500M4 19.500v-5h5"/></svg><span id="flipword">Hold it upright</span></button>
+    <button type="button" class="flip" id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg><span id="soundword">Tones off</span></button></div>
     <p class="words" id="words"></p>
+    <p class="words" id="micsaid" role="status"></p>
     <p class="fcc">This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained.</p>
     <p class="lacks">This browser cannot run RPCortex itself (it has no JSPI yet), so Files, Task Manager, the Shell and the App Store show samples here. Chrome and Edge can.</p>
     </div>
     <p class="nudge" id="nudge" role="status"></p>
+    <div class="micask" id="micask" role="dialog" aria-labelledby="micq" hidden>
+      <p id="micq"><strong>Record your voice?</strong> The page would like to use your microphone for this memo. The sound stays in this page: it is not sent or kept anywhere.</p>
+      <div><button type="button" id="micyes">Use my microphone</button><button type="button" id="micsample">Use a sample sentence</button><button type="button" id="micno">Not now</button></div>
+    </div>
   </div>
 
   <section class="try" aria-labelledby="tryh">
@@ -97,6 +103,9 @@
       <button type="button" data-try="subghz">Listen on 433 MHz</button>
       <button type="button" data-try="nfc">Read a card</button>
       <button type="button" data-try="messages">Write a message</button>
+      <button type="button" data-try="memo">Record a memo</button>
+      <button type="button" data-try="pair">Pair with somebody</button>
+      <button type="button" data-try="ring">Ring a friend</button>
       <button type="button" data-try="remote">Use a remote</button>
       <button type="button" data-try="shell">Use the shell</button>
       <button type="button" data-try="store" class="needsos">Install an app</button>
@@ -116,7 +125,7 @@
         <div><dt><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd></dt><dd>D-pad</dd></div>
         <div><dt><kbd>Enter</kbd></dt><dd>OK</dd></div>
         <div><dt><kbd>Esc</kbd></dt><dd>Back</dd></div>
-        <div><dt><kbd>H</kbd></dt><dd>Home, hold it for help</dd></div>
+        <div><dt><kbd>H</kbd></dt><dd>Home; hold it for the quick panel, press it twice for the open apps</dd></div>
         <div><dt><kbd>R</kbd></dt><dd>Radio switch</dd></div>
         <div><dt><kbd>P</kbd></dt><dd>Power</dd></div>
         <div><dt><kbd>T</kbd></dt><dd>Turn it upright, or back</dd></div>
@@ -125,8 +134,9 @@
     </div>
     <div>
       <h2>What is real here</h2>
-      <p>The interface is. It is the code written for the D2, built for a web page instead of a board. The radios are not: every network, card, message, signal and place on it is made up. So are the tailnet, what Wardrive hears, and the address in About.</p>
-      <p class="ifreal">RPCortex is real too, running under it in your browser. The Shell is its console, Files shows its files, Notes and the remotes are kept in them, and Task Manager lists what it is really running and stops it. The App Store reads the real package index and installs from it. Whatever has a WebAssembly build runs here. The rest is built for the device's chip and says so. Its storage is a pretend 2 MB chip that starts fresh when the page is loaded, so notes and messages last until then, also when RPCortex is started again after it hung. The password is <b>demo</b>.</p>
+      <p>The interface is. It is the code written for the D2, built for a web page instead of a board. The radios are not: every network, card, signal and place on it is made up. So are the tailnet, what Wardrive hears, and the address in About.</p>
+      <p>Messages, contacts, memos and rings run on the D2's own code: the encryption, the parts, the receipts and the speech codec are real. The people are made up, each with a pretend D2 in this page, and so is the radio between them: a message takes about as long as it would on the air. <a href="two.html">See two D2s talk to each other.</a> What you write and record stays in this page and is gone when it is loaded again.</p>
+      <p class="ifreal">RPCortex is real too, running under it in your browser. The Shell is its console, Files shows its files, Notes and the remotes are kept in them, and Task Manager lists what it is really running and stops it. The App Store reads the real package index and installs from it. Whatever has a WebAssembly build runs here. The rest is built for the device's chip and says so. Its storage is a pretend 2 MB chip that starts fresh when the page is loaded, so notes last until then, also when RPCortex is started again after it hung. The password is <b>demo</b>.</p>
       <p class="ifsamples">RPCortex itself is not running: this browser lacks something it needs. The files, the tasks, the shell and the store are samples, and nothing is installed.</p>
     </div>
     <div>

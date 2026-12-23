@@ -1,6 +1,8 @@
 // The page's end of the Phylax D2's interface: keys and time in, pictures out.
 // Everything that looks like the device's software is in d2-sim.wasm; nothing is drawn here.
 
+import { voice } from './voice.js';
+
 const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3, OK = 4, HOME = 5, BACK = 6, POWER = 7;
 const SET_VIBRATE = 2, SET_THEME = 7, SET_UPRIGHT = 8;       // d2data.h
 const $ = (id) => document.getElementById(id);
@@ -8,14 +10,19 @@ const device = $('device'), stage = $('stage'), lcd = $('lcd'), dpad = $('dpad')
 const ctx = lcd.getContext('2d', { alpha: false });
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-let sim = null, scale = 3, image = null, small = null, last = 0, radios = true, title = '', lit = -1, bright = -1, dark = false, upright = false, kept = 0;
+// One of two on a page (two.html): 1 holds this D2, 2 is Juniper's. 0: on its own.
+const AS = +(new URLSearchParams(location.search).get('as') || 0);
+let sim = null, sound = null, scale = 3, image = null, small = null, last = 0, radios = true, title = '', lit = -1, bright = -1, dark = false, upright = false, kept = 0;
 
 // --- the module ----------------------------------------------------------------------------
 async function load() {
   const res = await fetch(new URL('d2-sim.wasm', import.meta.url));
   if (!res.ok) throw new Error('d2-sim.wasm: ' + res.status);
   const mod = await WebAssembly.compile(await res.arrayBuffer());
-  const imports = { d2: { ask: (p, n) => os?.postMessage({ ask: dec.decode(new Uint8Array(sim.memory.buffer, p, n)) }), keys: (p, n) => os?.postMessage({ keys: new Uint8Array(sim.memory.buffer, p, n).slice() }) } };
+  const imports = { d2: { ask: (p, n) => os?.postMessage({ ask: dec.decode(new Uint8Array(sim.memory.buffer, p, n)) }), keys: (p, n) => os?.postMessage({ keys: new Uint8Array(sim.memory.buffer, p, n).slice() }),
+    random: (p, n) => crypto.getRandomValues(new Uint8Array(sim.memory.buffer, p, n)),
+    air: (p, n, us) => window.d2?.out?.(new Uint8Array(sim.memory.buffer, p, n).slice(), us),
+    mic: (open) => sound?.mic(open) } };
   // WASI, answered with nothing: there are no files here and no console.
   for (const i of WebAssembly.Module.imports(mod)) if (i.module !== 'd2') (imports[i.module] ||= {})[i.name] = () => 0;
   const inst = await WebAssembly.instantiate(mod, imports);
@@ -29,7 +36,7 @@ const text = (at) => { const m = new Uint8Array(sim.memory.buffer); let e = at; 
 // The real one, on a thread of its own (os.js), fetched once the first picture is up. The page
 // only carries bytes between the two. It needs JSPI; without that the interface has its samples.
 const STARTING = 1, RUNNING = 2, STOPPED = 3;
-const canRun = typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function' && typeof Worker === 'function';
+const canRun = !AS && typeof WebAssembly.Suspending === 'function' && typeof WebAssembly.promising === 'function' && typeof Worker === 'function';
 let os = null, chip = null;                      // chip: the storage as it last was, for a new start after a hang
 function hand(bytes, to) {
   const at = sim.sim_os_buffer(), room = sim.sim_os_room();
@@ -63,6 +70,25 @@ function startOs() {
   };
 }
 
+// --- the map files ---------------------------------------------------------------------------------------
+// Maps asks for them by name when it is opened, and not before: the two are 720 KB.
+let fetching = '';
+async function mapFile(name) {
+  fetching = name;
+  try {
+    const res = await fetch(new URL('map/' + name, import.meta.url));
+    if (!res.ok) throw new Error(res.status);
+    const bytes = new Uint8Array(await res.arrayBuffer()), at = sim.sim_file_room(bytes.length);
+    if (!at) throw new Error('no memory');
+    new Uint8Array(sim.memory.buffer, at, bytes.length).set(bytes);
+    sim.sim_file_here(at, bytes.length);
+    fetching = '';
+  } catch (e) {
+    console.warn(name + ':', e.message);
+    setTimeout(() => { fetching = ''; }, 5000);           // and again, as long as it is wanted
+  }
+}
+
 function setClock() {
   const d = new Date();
   sim.sim_clock(d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getDay(), d.getHours(), d.getMinutes(), d.getSeconds(), -d.getTimezoneOffset());
@@ -75,6 +101,7 @@ function recall() {
   try { const v = JSON.parse(localStorage.getItem(KEEP)); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
 }
 function remember() {
+  if (AS) return;                                  // two on a page are not the one somebody has set up
   try { localStorage.setItem(KEEP, JSON.stringify({ theme: sim.sim_setting(SET_THEME), upright: sim.sim_setting(SET_UPRIGHT) })); } catch { /* not kept */ }
 }
 
@@ -148,6 +175,8 @@ function around() {
   dark = off;
   if (!!sim.sim_upright() !== upright) face(!upright, true);
   if (sim.sim_os_again()) startOs();
+  const want = sim.sim_file_want();
+  if (want && !fetching) mapFile(text(want));
   if (sim.sim_kept() !== kept) { kept = sim.sim_kept(); remember(); }
 }
 
@@ -156,11 +185,16 @@ function tick(now) {
   const ms = last ? Math.min(100, now - last) : 16;
   last = now;
   const whole = Math.round(ms + carry); carry = ms + carry - whole;
+  // Frames from the other page's D2 are as long on their way as they would be on the air, by this page's own clock.
+  for (const f of coming) f.left -= whole;
+  while (coming.length && coming[0].left <= 0) { const f = coming.shift().bytes; new Uint8Array(sim.memory.buffer, sim.sim_wire(), f.length).set(f); sim.sim_air(f.length); }
   if (sim.sim_frame(whole)) show();
+  sound.frame(whole);
   around();
   if (!begun) { begun = true; if (canRun) setTimeout(startOs, 60); }
 }
 let carry = 0, begun = false;
+const coming = [];
 
 // --- the keys --------------------------------------------------------------------------------------
 // The buttons are named by their place on the case held sideways, which is what the module
@@ -308,15 +342,20 @@ async function run(btn, steps) {
       await tap(OK, 460);
     }
   };
+  // Down a list, or up it, to the line of that name.
+  const row = async (name, way = DOWN) => { await sleep(300); for (let i = 0; i < 24 && alive() && text(sim.sim_item()) !== name; i++) await tap(way, 150); await sleep(200); };
   if (!radios) { setRadios(true); await sleep(300); }
-  await steps({ tap, hold, type, open, sleep: async (ms) => { if (alive()) await sleep(ms); }, alive });
+  await steps({ tap, row, hold, type, open, sleep: async (ms) => { if (alive()) await sleep(ms); }, alive });
   if (alive()) { showing = null; btn.setAttribute('aria-pressed', false); }
 }
 
 const TRY = {
   subghz: async (d) => { await d.open('Wireless', 'Sub-GHz'); await d.sleep(1400); await d.tap(OK, 2400); await d.tap(OK, 300); },
   nfc: async (d) => { await d.open('Wireless', 'NFC'); await d.sleep(2500); await d.tap(RIGHT, 300); await d.tap(OK, 1800); await d.tap(OK, 200); },
-  messages: async (d) => { await d.open('Messages'); await d.sleep(500); await d.tap(OK, 700); await d.tap(OK, 500); await d.type('See you at the bridge.\n'); },
+  messages: async (d) => { await d.open('Messages'); await d.row('Juniper'); await d.tap(OK, 800); await d.tap(OK, 600); await d.type('See you at the bridge.\n'); },
+  memo: async (d) => { await d.open('Messages'); await d.row('Juniper'); await d.tap(OK, 900); await d.hold(OK, 700); },
+  pair: async (d) => { await d.open('Messages'); await d.row('New message', UP); await d.tap(RIGHT, 300); await d.tap(OK, 700); await d.tap(OK, 300); },
+  ring: async (d) => { await d.open('Messages'); await d.row('Juniper'); await d.tap(OK, 800); await d.tap(RIGHT, 700); await d.row('Ring them'); await d.tap(OK, 300); },
   tasks: async (d) => {                          // a script that never ends, started for real and stopped for real
     const item = () => text(sim.sim_item());
     if (canRun) { await d.open('Tools', 'Shell'); await d.sleep(300); await d.type('cd\nbg script scripts/stuck.rps\n'); await d.sleep(900); }
@@ -362,6 +401,16 @@ for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('cli
   run(b, TRY[b.dataset.try]);
 });
 
+// --- sound: the question before the microphone, and the button for the tones ----------------------------
+const micask = {
+  ask: (can) => { $('micyes').hidden = !can; $('micask').hidden = false; (can ? $('micyes') : $('micsample')).focus({ preventScroll: true }); },
+  hide: () => { $('micask').hidden = true; if (document.activeElement?.closest?.('#micask')) document.activeElement.blur(); },
+  said: (t) => { $('micsaid').textContent = t; },
+};
+for (const [id, what] of [['micyes', 'mic'], ['micsample', 'sample'], ['micno', 'no']]) $(id).addEventListener('click', () => { micask.hide(); sound?.answer(what); });
+$('sound').addEventListener('click', (e) => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); $('soundword').textContent = on ? 'Tones on' : 'Tones off'; sound?.loud(on); if (e.detail) e.currentTarget.blur(); });
+for (const w of ['pointerdown', 'keydown']) addEventListener(w, () => sound?.hear(), { passive: true });
+
 $('flip').addEventListener('click', (e) => {
   if (e.detail) e.currentTarget.blur();
   if (!sim) return;
@@ -377,14 +426,20 @@ addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() =>
 // --- go ---------------------------------------------------------------------------------------------------
 try {
   sim = await load();
+  sound = voice(sim, micask);
+  if (AS) document.body.classList.add('half');
+  if (AS === 2) {                                   // Juniper's files come from the other D2, which is not her any more
+    const files = await new Promise((r) => { window.d2begin = r; });
+    new Uint8Array(sim.memory.buffer, sim.sim_wire(), files.length).set(files); sim.sim_take(files.length);
+  }
   view(3);
   setClock();
   if (canRun) sim.sim_os(STARTING);
   document.body.classList.add(canRun ? 'real' : 'samples');
-  const v = recall();
+  const v = AS ? {} : recall();
   sim.sim_setting_put(SET_THEME, v.theme ?? 2)                        // red until one is chosen: THEME_FIRST;
-  sim.sim_setting_put(SET_UPRIGHT, (v.upright ?? phone.matches) ? 1 : 0);        // a phone starts with the device's own shape
-  sim.sim_start(3, calm.matches ? 0 : 1, 1);
+  sim.sim_setting_put(SET_UPRIGHT, (v.upright ?? (!AS && phone.matches)) ? 1 : 0);        // a phone starts with the device's own shape
+  sim.sim_start(3, calm.matches ? 0 : 1, AS ? 0 : 1);
   kept = sim.sim_kept();
   if (sim.sim_upright()) face(true, false); else words();
   $('stamp').textContent = text(sim.sim_stamp());
@@ -392,7 +447,11 @@ try {
   device.classList.add('ask');
   requestAnimationFrame(tick);
   // for the tests and the recording
-  window.d2 = { sim, text, canRun, startOs, get os() { return os; }, down, up, arm, flip, setRadios, view };
+  const row = async (name, way = DOWN) => { for (let i = 0; i < 24 && text(sim.sim_item()) !== name; i++) { down(way); await sleep(95); up(way); await sleep(170); } };
+  // for two.js: her files, and frames in; `out` is set by it
+  const files = () => { const n = sim.sim_give(); return new Uint8Array(sim.memory.buffer, sim.sim_wire(), n).slice(); };
+  const air = (bytes, us) => coming.push({ bytes, left: us / 1000 });
+  window.d2 = { files, air, out: null, row, run, sound, sim, text, canRun, startOs, get os() { return os; }, down, up, arm, flip, setRadios, view };
 } catch (err) {
   wait.textContent = location.protocol === 'file:' ? 'Open this page from a web server: python3 -m http.server' : 'This browser cannot run it.';
   console.error(err);

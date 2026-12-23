@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Phylax D2s talking to each other</title>
+<meta name="description" content="Two simulated Phylax D2s side by side: send a message or a voice memo from one to the other. The radio between them is pretend, and the device has not been built yet.">
+<meta name="theme-color" content="#0a0a0c">
+<script src="../ds/theme-head.js"></script>
+<link rel="icon" href="phylax.svg">
+<link rel="stylesheet" href="d2.css">
+<link rel="stylesheet" href="two.css">
+</head>
+<body class="two">
+<header class="top">
+  <a class="home" href="./" aria-label="Back to one Phylax D2"><img class="mark on-dark-only" src="phylax.svg" alt="Phylax" width="56" height="56"><img class="mark on-light-only" src="phylax-dark.svg" alt="Phylax" width="56" height="56" loading="lazy"></a>
+  <div>
+    <h1>Two D2s</h1>
+    <p class="preview"><strong>Simulated.</strong> <span>The device has not been built yet, and the radio between these two is pretend.</span></p>
+  </div>
+</header>
+<main>
+  <div class="pair" id="pair">
+    <figure><div class="hold"><iframe id="a" title="Fern's D2" src="./?as=1" allow="microphone"></iframe></div><figcaption>Fern's D2</figcaption></figure>
+    <div class="between" id="between" data-way="">
+      <svg viewBox="0 0 120 24" aria-hidden="true"><path class="line" d="M4 12h112"/><circle class="dot" r="4.500" cx="0" cy="12"/></svg>
+      <p id="airsaid" role="status">Nothing on the air</p>
+      <p class="pretend">pretend radio</p>
+    </div>
+    <figure><div class="hold"><iframe id="b" title="Juniper's D2" src="./?as=2" allow="microphone"></iframe></div><figcaption>Juniper's D2</figcaption></figure>
+  </div>
+  <div class="chips">
+    <button type="button" id="say" disabled>Send a message across</button>
+    <button type="button" id="memo" disabled>Send a memo across</button>
+    <button type="button" id="far" aria-pressed="false" disabled>Put them out of reach</button>
+  </div>
+  <p class="fcc">This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained.</p>
+  <section class="what">
+    <h2>What is real here</h2>
+    <p>Both screens run the D2's own interface, each with keys of its own. They were paired by comparing a code, so what goes between them is encrypted by one and opened by the other; the parts, the receipts and the speech codec are the D2's own code too. The radio is not: this page carries the frames across, and lets each take as long as it would on the air. Out of reach, it drops them.</p>
+    <p>Click one of the two, then use the arrows, Enter and Esc, or press its red keys. The people are made up. What you write or record stays in this page and is gone when it is loaded again. The buttons above use a computer voice as the memo; to use your own, open a conversation and hold OK.</p>
+  </section>
+</main>
+<noscript><p class="nojs">This page needs JavaScript and WebAssembly.</p></noscript>
+<script src="../ds/ds.js"></script>
+<script src="two.js" type="module"></script>
+</body>
+</html>

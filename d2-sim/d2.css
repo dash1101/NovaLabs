@@ -170,6 +170,26 @@ body:not(.samples) .lacks, body:not(.samples) .ifsamples, body.samples .ifreal, 
 .words:empty { display: none; }
 .flip svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
+/* the question before the microphone */
+.micask { position: fixed; z-index: 5; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, 100vw - 28px); box-sizing: border-box; padding: 16px 18px; border: 1px solid var(--line-hi); border-radius: 16px; background: var(--nudge); color: var(--text); font-size: 15px; line-height: 1.5; box-shadow: 0 12px 44px rgb(var(--lo) / calc(.65 * var(--shade))); }
+.micask[hidden] { display: none; }
+.micask div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.micask button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line-hi); border-radius: 22px; background: var(--panel); color: var(--text); font: 500 14.5px/1 var(--body); cursor: pointer; }
+.micask button[hidden] { display: none; }
+.micask button:hover { background: var(--chip-hi); }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#sound[aria-pressed="true"] { border-color: var(--red); }
+
+/* one of two on a page (two.html): the device, and nothing else */
+.half .top, .half .try, .half .more, .half .notes, .half footer, .half .fcc, .half .lacks { display: none !important; }
+html:has(.half), .half { background: transparent !important; overflow: hidden; }
+.half .stage { --u: min(calc((100vw - 34px) / 121), calc((100vh - 96px) / 64)) !important; padding-top: calc(var(--u) * 9) !important; }
+.half .stage.up { --u: min(calc((100vw - 90px) / 54.6), calc((100vh - 90px) / 124)) !important; padding-top: 14px !important; display: grid; grid-template-columns: 1fr !important; }
+.half .stage.up .turn, .half .stage.up .under { grid-column: 1 !important; grid-row: auto !important; }
+.half .under, .half .stage.up .under { display: flex !important; flex-wrap: wrap; gap: 8px 10px; justify-content: center; justify-self: center; margin: 14px 0 0 !important; }
+.half .flip, .half #sound { min-height: 38px; font-size: 13.5px; margin: 0 !important; }
+.half .words { flex-basis: 100%; max-width: none; margin: 0; }
+
 /* ---- under it ----------------------------------------------------------------------------------- */
 .try, .notes, footer { width: min(1040px, 100% - 40px); margin-inline: auto; }
 .try { position: relative; margin-top: 30px; text-align: center; }

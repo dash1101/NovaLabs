@@ -69,29 +69,42 @@ async function kept_one(url) {
   } catch { return null; }
 }
 let net = null;
-const answer = (code, word, type, len) => enc.encode(`HTTP/1.1 ${code} ${word}\r\nContent-Type: ${type}\r\nContent-Length: ${len}\r\nConnection: close\r\n\r\n`);
+// `at` is where a redirect ended, under the name RPC Studio's bridge gives it (httpclient.cpp): `browse` needs it for the page's links.
+const answer = (code, word, type, len, at) => enc.encode(`HTTP/1.1 ${code} ${word}\r\nContent-Type: ${type}\r\nContent-Length: ${len}\r\n${at ? `X-RPC-Final-URL: ${at}\r\n` : ''}Connection: close\r\n\r\n`);
+// A browser says only that it failed. Asked again without a wish to read the answer, a site that is there
+// answers: so it is the one that does not let another page read it, and not the network. Where it is about
+// this page and not about the site, the words say so.
+const local = (h) => h === 'localhost' || h === '[::1]' || h.endsWith('.localhost') || /^127\./.test(h);
+async function why_not(url, signal) {
+  const u = new URL(url);
+  if (location.protocol === 'https:' && u.protocol === 'http:' && !local(u.hostname)) return 'A browser reads no http address from an https page. Try https. On a board, RPCortex reads both.';
+  try {
+    await fetch(url, { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal });
+    return 'That site answers, but does not let other web pages read it. On a board, RPCortex can.';
+  } catch { return signal.aborted ? '' : 'No answer: no site of that name, or nothing there that listens.'; }
+}
 const LIMIT = 4 << 20;
 function http_start(p, n) {
   http_stop();
-  const url = str(p, n);
+  const [how, url] = str(p, n).split(' ');
   if (navigator.onLine === false && !kept(url)) return -1;
   const stop = new AbortController(), me = { parts: [], got: 0, done: false, why: '', stop };
   net = me;
   const late = setTimeout(() => stop.abort(), 25000);
   (async () => {
     try {
-      const r = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache', signal: stop.signal });
+      const r = await fetch(url, { method: how, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache', signal: stop.signal });
       const body = new Uint8Array(await r.arrayBuffer());
       if (body.length > LIMIT) throw new Error('It is over 4 MB, too big for here.');
       const good = r.ok && kept(url) && is_list(body);
       if (good) { keep(url, body); said.push('D\t'); }
       const old = kept(url) && !good ? await kept_one(url) : null;
-      me.parts.push(old ? answer(200, 'OK', 'application/json', old.length) : answer(r.status, r.statusText || 'OK', r.headers.get('content-type') || 'application/octet-stream', body.length), old || body);
+      me.parts.push(old ? answer(200, 'OK', 'application/json', old.length) : answer(r.status, r.statusText || 'OK', r.headers.get('content-type') || 'application/octet-stream', how === 'HEAD' ? r.headers.get('content-length') || 0 : body.length, r.redirected ? r.url : ''), old || body);
     } catch (err) {
       const old = kept(url) ? await kept_one(url) : null;
       if (old) me.parts.push(answer(200, 'OK', 'application/json', old.length), old);
-      else me.why = stop.signal.aborted ? 'No answer in 25 seconds.' : err instanceof TypeError
-        ? (navigator.onLine === false ? 'The browser is offline.' : 'No answer, or that site does not let a web page read it.') : String(err.message);
+      else me.why = stop.signal.aborted ? 'No answer in 25 seconds.' : !(err instanceof TypeError) ? String(err.message)
+        : navigator.onLine === false ? 'The browser is offline.' : await why_not(url, stop.signal) || 'No answer in 25 seconds.';
     }
     clearTimeout(late); me.done = true; wake();
   })();
