@@ -44,6 +44,7 @@ BREAKS = {
     "left and right the wrong way round": ("js/sim.js", "left: 10, right: 11", "left: 11, right: 10"),
     "holding right goes on opening things": ("js/sim.js", "return x && x.sim_sideways();", "return true;"),
     "a hold is a tap": ("js/sim.js", "done = true; send(o.hold);", "done = true; send(tap);"),
+    "holding Back is not said": ("js/sim.js", "send(o.late);", ""),
     "OK is never held down": ("js/sim.js", "if (o.ok && x) x.sim_hold(1);", ""),
     "sending goes on when OK is let go": ("js/sim.js", "if (o.ok && x) x.sim_hold(0);", ""),
     "a finger that slid off still presses": ("js/sim.js", "if (!done && !cancelled) send(tap);", "if (!done) send(tap);"),
@@ -233,6 +234,10 @@ class Run:
         self.press("mouse", "home"); self.at("", "the knob's Home")
         p.click("#pick-pad"); p.wait_for_timeout(350); self.prefix = "#b-"
         self.ok(place and p.locator("#b-ok").is_visible(), "the D-pad does not come back")
+        # Back goes back at once, and says it is held as well.
+        p.evaluate("sent.length = 0")
+        self.press("keys", "back"); self.press("mouse", "back", 750)
+        self.ok(p.evaluate("sent.join()") == "4,4,12", "Back, tapped and held, sent %s" % p.evaluate("sent.join()"))
         # Wi-Fi off, and a restart.
         p.click("#b-net"); self.ok(p.inner_text("#b-net") == "Wi-Fi: off", "the Wi-Fi switch"); p.click("#b-net")
         self.press("keys", "ok"); self.at("Signals", "before the restart")
