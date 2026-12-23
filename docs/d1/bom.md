@@ -31,6 +31,11 @@ You need all of these.
 | **2 push buttons** | Back and Home | under $1 | Any electronics kit |
 | **Breadboard and jumper wires** | Joining it all up | $3 to $8 | Any starter kit |
 
+A **D-pad** can take the place of the knob: five push buttons, or one 5-way navigation switch module (search
+`5-way navigation switch module`), about $1 to $2 in December 2026.
+
+{{dpad_next}}
+
 Buy the Pico with its header pins already soldered (often called "WH" or "with headers") if you don't want to
 solder.
 

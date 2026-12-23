@@ -18,6 +18,18 @@ the other side for the push switch.
 
 You do not need resistors. The Pico has its own.
 
+## A D-pad instead
+
+{{dpad_next}}
+
+Four switches for the directions and one for OK take the place of the knob. Back and Home stay as they are. Use five push buttons, or a
+5-way navigation switch module, which has all five on one board.
+
+{{wires:dpad}}
+
+Then type `phylaxd1 input dpad`. The [pin maps](wiring.md#a-d-pad-instead-of-the-knob) say more. Nobody has wired up a D-pad with this
+software yet.
+
 ## If the knob feels wrong
 
 - **It turns the wrong way in the menus.** Press on **Encoder** in **System**, **Display**. It flips at once.

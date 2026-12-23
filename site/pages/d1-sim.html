@@ -3,7 +3,8 @@ title: Phylax D1 Simulator
 description: The Phylax D1's own software, running in your browser. Press the buttons and open any app. Nothing to install and no board needed.
 nav: d1
 path: d1-sim.html
-scripts: js/sim.js
+styles: css/d1-sim.css
+scripts: js/d1-build.js js/sim.js
 ---
 <main>
 <section class="wrap sim-page">
@@ -11,6 +12,12 @@ scripts: js/sim.js
     <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Simulator</div>
     <h1>Try the Phylax D1 in your browser.</h1>
     <p class="lede">This is the Phylax D1&rsquo;s own software, running in this page. Press the buttons and open anything. There is nothing to install, and you don&rsquo;t need a board.</p>
+    <div class="sim-build" id="build" hidden>
+      <p id="build-say"></p>
+      <ul id="build-parts"></ul>
+      <p id="build-warn" hidden></p>
+      <div class="sim-build-go"><a class="chip-btn" id="build-change" href="{{root}}d1-parts.html">Change the parts</a><a class="chip-btn" id="build-full" href="{{root}}d1-sim.html">Try the full build</a></div>
+    </div>
   </div>
   <div class="sim-unit glass on-dark" id="sim" data-model="{{root}}sim/phylaxd1-sim.wasm">
     <div class="sim-tools">
@@ -56,7 +63,7 @@ scripts: js/sim.js
     </div>
     <div id="err" role="alert" hidden></div>
     <noscript><p class="simhint">The simulator needs JavaScript.</p></noscript>
-    <p class="stamp">The shell with the D-pad is a design. Nobody has printed it yet.</p>
+    <p class="stamp stamp-shell">The shell with the D-pad is a design. Nobody has printed it yet.</p>
     <p class="stamp" id="stamp"></p>
   </div>
   <div class="sim-side">
@@ -80,11 +87,17 @@ scripts: js/sim.js
         <div><dt><kbd>Esc</kbd></dt><dd>Back. Backspace does the same.</dd></div>
         <div><dt><kbd>H</kbd></dt><dd>Home. Hold it for the power menu.</dd></div>
       </dl>
-      <p class="sim-try">To see a hold do something, open Signals, Sub-GHz, Saved, then Gate, and hold <span id="ok-name">OK</span>. It sends for as long as you hold, three times at most.</p>
+      <p class="sim-try" id="try-hold">To see a hold do something, open Signals, Sub-GHz, Saved, then Gate, and hold <span id="ok-name">OK</span>. It sends for as long as you hold, three times at most.</p>
     </div>
     <div class="glass sim-note">
       <h2>What is simulated</h2>
-      <p>The radios, the sensors, the GPS and the files are made up, and so is every network and device it finds. Nothing is sent or received, also when the screen says it was. The screens, the menus and the settings are the real software, and every part it knows counts as fitted.</p>
+      <p>The radios, the sensors, the GPS and the files are made up, and so is every network and device it finds. Nothing is sent or received, also when the screen says it was. The screens, the menus and the settings are the real software.</p>
+      <p id="about-full">You see the full build here: the software counts the parts as fitted. Only the alert light and the battery level have no pin yet, so it does not know about those. <a href="{{root}}d1-parts.html">Pick your own parts</a> to try the Phylax D1 that you would build.</p>
+      <div id="about-build" hidden>
+        <p>A part you did not pick is missing here in the same way as on a real board: its app is not in the menus, and nothing answers when the software asks.</p>
+        <p id="about-lead"></p>
+        <ul id="about-not"></ul>
+      </div>
       <p>This is a newer version than the one you can install today, so the menus in the <a href="{{root}}docs/index.html">guides</a> look different.</p>
     </div>
     <div class="glass sim-note sim-shell">
@@ -95,7 +108,7 @@ scripts: js/sim.js
       <div>
         <h2>About the shell</h2>
         <p>The shell with the D-pad is a design. It is drawn around the real sizes of a 1.3 inch screen, a <span class="nw">Pico 2 W</span>, an NFC reader, a sub-GHz radio, a memory card and a 2000&nbsp;mAh battery. Nobody has printed it or tried the parts in it.</p>
-        <p>The D-pad works on this page only. On a real board the software reads a knob and two buttons, so build yours with those. Choose Knob above to try it that way.</p>
+        {{dpad_next}}
       </div>
     </div>
     <div class="glass sim-note">
@@ -105,4 +118,5 @@ scripts: js/sim.js
     </div>
   </div>
 </section>
+<script type="application/json" id="d1p-data">{{d1_sim_data}}</script>
 </main>

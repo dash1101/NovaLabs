@@ -4,7 +4,7 @@ description: Choose the parts for your Phylax D1 and see at once which wire goes
 nav: d1
 path: d1-parts.html
 styles: css/d1-parts.css
-scripts: js/d1-parts.js
+scripts: js/d1-build.js js/d1-parts.js
 ---
 <main>
 <section class="wrap page-head">
@@ -22,7 +22,7 @@ scripts: js/d1-parts.js
         <div id="d1p-boards"></div>
         <details id="d1p-more"><summary>Do you have another board?</summary><div id="d1p-others"></div></details>
       </fieldset>
-      <div class="d1p-quick" role="group" aria-label="Start from a set"><p>Start from a set, then change what you like:</p><div id="d1p-sets"></div></div>
+      <div class="d1p-quick" role="group" aria-label="Start from a set"><p>Start from a set, then change what you like:</p><div id="d1p-sets"></div><p class="d1p-leftout" id="d1p-left-out" role="status"></p></div>
       <div id="d1p-groups"></div>
       <details class="d1p-out"><summary>Not on the list, and why</summary><ul id="d1p-left"></ul></details>
     </section>
@@ -34,7 +34,7 @@ scripts: js/d1-parts.js
         <ul id="d1p-notes" hidden></ul>
         <figure class="pico" id="d1p-pic"><div id="d1p-svg"></div>
           <figcaption>Lit pins are in use. &ldquo;Free&rdquo; ones are for parts of your own. The dark ones belong to the board or are kept for a part you did not pick.</figcaption></figure>
-        <div class="d1p-acts"><button type="button" class="btn btn-ghost" data-copy="link">Copy the link to this build</button><button type="button" class="btn btn-ghost" id="d1p-print">Print</button></div>
+        <div class="d1p-acts"><a class="btn btn-primary" data-try="{{root}}d1-sim.html" href="{{root}}d1-sim.html">Try this build</a><button type="button" class="btn btn-ghost" data-copy="link">Copy the link to this build</button><button type="button" class="btn btn-ghost" id="d1p-print">Print</button></div>
         <p class="vh" id="d1p-copied" role="status"></p>
       </div>
     </section>
@@ -51,6 +51,7 @@ scripts: js/d1-parts.js
       <section class="sec" aria-labelledby="d1p-h4">
         <div class="sec-head"><h2 id="d1p-h4">Tell the software</h2>
           <p>There is no settings file to copy. Type these lines in the terminal, after you have <a href="{{root}}docs/d1/install.html">installed the software</a>. They are for a new device: pins that you changed before stay changed.</p></div>
+        <p class="warn d1p-nextonly" id="d1p-next"></p>
         <pre class="d1p-pre" tabindex="0" aria-label="Commands to type"><code id="d1p-cmds"></code></pre>
         <p class="note" id="d1p-cmds-note"></p>
         <div id="d1p-before"></div>
@@ -66,8 +67,8 @@ scripts: js/d1-parts.js
       </section>
       <section class="sec d1p-end" aria-labelledby="d1p-h6">
         <div class="sec-head"><h2 id="d1p-h6">See it before you build it</h2>
-          <p>The simulator runs the Phylax D1&rsquo;s software in your browser, in a newer version with other menus. It shows every part as fitted, whatever you picked here.</p></div>
-        <div class="d1p-acts"><a class="btn btn-primary" href="{{root}}d1-sim.html">Open the simulator</a></div>
+          <p>The simulator runs the Phylax D1&rsquo;s software in your browser, in a newer version with other menus. It has the parts you picked here, and a part you did not pick is missing there too.</p></div>
+        <div class="d1p-acts"><a class="btn btn-primary" data-try="{{root}}d1-sim.html" href="{{root}}d1-sim.html">Try this build</a></div>
       </section>
     </div>
   </div>

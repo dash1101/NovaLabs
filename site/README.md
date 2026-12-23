@@ -27,7 +27,7 @@ A build fails on a broken link, a missing anchor, or a `{{placeholder}}` left un
 | The order, the groups, the names and the descriptions of the guides, and the words people search for | `site/data/docs.json` |
 | Wires, the Pico 2 W picture, status lines in a guide | `site/docs_parts.py`. The GPIO numbers come from the generated table in `docs/d1/wiring.md` |
 | The small screens | `python3 site/d1_screens.py` (a Python with playwright) takes the Phylax D1 page's from the simulator into `img/d1/sim/`; with `--guides` and the module of the version they are about, the guides' |
-| The part picker (`d1-parts.html`) | words: `site/data/d1-parts.json`; rules and page: `js/d1-parts.js`; looks: `css/d1-parts.css`. Pins, parts and prices are never typed there, see "The part picker" |
+| The part picker (`d1-parts.html`) | words: `site/data/d1-parts.json`; rules and address: `js/d1-build.js`, which the simulator uses too; page: `js/d1-parts.js`; looks: `css/d1-parts.css`. Pins, parts and prices are never typed there, see "The part picker" |
 | A Phylax D1 render | `img/d1/render/`: each render in AVIF, WebP and JPEG at a few widths, made from the case model's `preview/photo_*.png`. The numbered dots on the Phylax D1 page and the round crops on the Phylax D2 page are positions in the exploded render, as fractions of its width and height |
 | The brand mark, favicon and profile pictures | Brand v2. The wordmark is "Phylax" in the heading face, Bricolage Grotesque 700, outlined and slanted 13 degrees, a red spark at the P and three red bars under the whole word, light to deep: #fca5a5, #ef4444, #b91c1c. The nav carries the lockup, `img/brand/lockup-v2.svg` (`lockup-v2-dark.svg`, with near-black letters, in the light theme): the profile picture without its ground (the big P with its spark, "hylax" set smaller under the spark beside the P's stem, the bars under the whole word). The footer and the site-wide link-preview card (`site/og.html`, rendered to `img/og.png` at 1200 by 630) carry the wordmark, `img/brand/wordmark-v2.svg`. The icons are the lockup too: `logo.svg` on transparent, `favicon.svg` on a near-black charcoal tile, `img/brand/apple-touch-icon.png` (180 px, the profile picture itself). `site/brand_icons.py` (run with a Python that has playwright) makes the lockup and the three icons from `profile-v2.svg`. The v1 files (`wordmark.svg`, `profile.svg`, `profile-circle.svg` and their PNGs, the bold italic DejaVu Sans P) stay in `img/brand/` for now |
 | Brand v2 files | `img/brand/*-v2*`. The wordmark set in the heading face, Bricolage Grotesque 700 at opsz 96 with -0.02em letter-spacing, outlined so it needs no webfont, and slanted 13 degrees like the v1 mark; the red spark at the P's top right and the three bars under the whole word, slanted with it. `wordmark-v2.svg` is for dark grounds, `wordmark-v2-dark.svg` for light ones. PNGs: `wordmark-v2-1200.png` / `-1600.png` on transparent, `wordmark-v2-on-dark-1200.png` / `-1600.png` on the page colour, `wordmark-v2-dark-1200.png` / `-1600.png`. `profile-v2.svg` is the P of the wordmark with its spark, "hylax" set smaller under the spark and the bars under the whole word, on a near-black charcoal ground (`profile-v2-1080.png`, `-400.png`; round: `profile-v2-circle.svg`, `-circle-1080.png`, `-circle-400.png`; `profile-v2-circle-preview.png` shows the crop). Everything in it sits inside 84% of the inscribed circle |
@@ -123,7 +123,16 @@ RPCortex-v2 and RPCortex-repo beside this repository:
 python3 site/d1_parts.py            # has anything changed in the software? (exit 1 if so)
 python3 site/d1_parts.py --write    # copy the table again, then read the difference
 python3 site/test_d1_parts.py       # every combination through the picker's rules (a Python with playwright)
+python3 site/test_d1_builds.py      # from the picker to the simulator and back, in Chromium and Firefox
 ```
+
+"Try this build" opens `d1-sim.html` with the same address as the picker's own, `#board=...&parts=...&pins=...`. The simulator tells
+the module (`sim_fit` in `os/host/sim_wasm.cpp` of RPCortex-v2) which parts there are, and the software leaves out the rest by its own
+rules. An address that names something unknown, or a build that cannot work, gives the full build and says so.
+
+The D-pad is offered before its package is out. `dpad_next` in `site/data/d1-parts.json` is the one sentence that says so: the picker,
+the guides (`{{dpad_next}}`) and the simulator all take it from there. When the package is released, set it to `""`, take `"next": true`
+out of the D-pad's entry, and run `d1_parts.py --write`. Its pins are in `docs/d1/wiring.md`.
 
 `--rpcortex`, `--packages`, `--parts-ref` and `--released-ref` name other places and branches. A new part also needs its words in
 `site/data/d1-parts.json` and its wires in `WIRES`; the build stops until it has them. A page of its own style names it with

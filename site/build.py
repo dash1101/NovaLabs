@@ -254,7 +254,7 @@ class Site:
         for s in filter(None, [meta.get("external_scripts")]):
             scripts += '<script src="%s"></script>' % s
         scripts += '<script src="%sds/ds.js"></script><script src="%sjs/count.js" defer></script>' % (root, root)
-        for s in filter(None, [meta.get("scripts")]):
+        for s in meta.get("scripts", "").split():
             scripts += '<script src="%s%s"></script>' % (root, s)
         styles = '<link rel="stylesheet" href="%s%s">' % (root, meta["styles"]) if meta.get("styles") else ""     # a page's own
         body = body.replace("<main>", '<main id="main">', 1)
@@ -355,6 +355,10 @@ class Site:
             body = body.replace("{{%s}}" % k, v)
         if "{{donate_ways}}" in body:
             body = body.replace("{{donate_ways}}", self.donate_ways())
+        if "{{d1_sim_data}}" in body:
+            body = body.replace("{{d1_sim_data}}", d1_parts.page_json(d1_parts.sim_data(d1_parts.page_data())))
+        if "{{dpad_next}}" in body:
+            body = body.replace("{{dpad_next}}", docs_parts.dpad_next())
         if "{{d1_parts_data}}" in body:
             data = d1_parts.page_data()
             body = body.replace("{{d1_parts_version}}", data["version"]).replace("{{d1_parts_when}}", data["when"])

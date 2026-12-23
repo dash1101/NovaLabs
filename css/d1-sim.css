@@ -1,0 +1,19 @@
+/* A build from the part picker in the simulator (d1-sim.html). Loaded by that page alone, after phylax.css. */
+.sim-build { margin: 20px 0 0; padding: 14px 16px; border: 1px solid var(--line-hi); border-radius: 16px; background: var(--ink-2); font-size: .95rem; }
+.sim-build [hidden], .sim-note [hidden], .is-knob .stamp-shell { display: none !important; }
+.sim-build ul { list-style: none; margin: 9px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.sim-build li { padding: 5px 11px; border-radius: 999px; background: var(--ink-3); color: var(--text); font-size: .88rem; line-height: 1.35; }
+.sim-build-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 13px; }
+.sim-build-go a { display: inline-flex; align-items: center; text-decoration: none; }
+#build-say { font-weight: 600; color: var(--text); } #build-warn { margin-top: 10px; color: var(--note); font-size: .92rem; }
+.sim-note ul { margin: 8px 0 0; padding-left: 1.2em; color: var(--dim); font-size: .96rem; display: grid; gap: 4px; }
+.sim-note ul:empty, .sim-note p:empty { display: none; }
+.sim-note p + div, .sim-note div + p { margin-top: 8px; }
+/* In a build the controls are chosen already, and a smaller screen is smaller, by the real sizes of their lit parts. */
+.sim-unit.is-build .sim-pick, .sim-unit.no-radio #b-net { display: none; }
+.sim-unit.is-build .sim-view[inert] { display: none; }
+.sim-unit.is-knob .knob-view { padding-top: 64px; }
+.sim-unit.is-knob .sim-tools { display: flex; }
+.sim-unit.is-knob #status { left: auto; right: 24px; top: 34px; }
+.sim-unit[data-screen="sh1106"] .bezel { width: 62%; margin-inline: auto; }
+.sim-unit[data-screen="ssd1306"] .bezel { width: 50%; margin-inline: auto; }

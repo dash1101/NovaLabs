@@ -154,6 +154,41 @@ RPCortex v2 has no download for it yet.
 
 <!-- END GENERATED PINMAPS -->
 
+## A D-pad instead of the knob
+
+{{dpad_next}}
+
+On a Pico 2 W and a Pico Plus 2 W. Every switch goes between its pin and GND, without a resistor.
+
+| Switch | Signal | GPIO | Pin | With a knob it is |
+|---|---|---|---|---|
+| Up | `up` | **14** | 19 | knob A |
+| Down | `down` | **15** | 20 | knob B |
+| Left | `left` | **10** | 14 | free |
+| Right | `right` | **11** | 15 | free |
+| OK, in the middle | `enc_sw` | **13** | 17 | the knob's push switch |
+| Back | `btn1` | **22** | 29 | the same |
+| Home | `btn2` | **26** | 31 | the same |
+
+There is a GND on pins 13, 18 and 23, right beside them.
+
+A **5-way navigation switch module** has all five switches on one board. COM goes to GND, and UP, DWN, LFT, RHT and MID go to the
+pins above, in that order. Its SET and RST, if it has them, can be Home and Back. A module with a VCC pin gets 3V3 there, never 5 V.
+
+Tell the software which one you built. It takes effect at once:
+
+```
+phylaxd1 input dpad        a D-pad
+phylaxd1 input knob        a knob
+phylaxd1 input             shows which one is set
+```
+
+The D-pad takes the place of the knob and two of the three spare pins. Only GPIO 2 is left after it, so two of these three do not
+fit beside a D-pad and every other part: an iButton reader, an alert light, and a battery level together with a vibration motor.
+The [battery guide](mod-battery.md) moves the motor to GPIO 10. With a D-pad that pin is Left: use GPIO 2 there.
+
+Nobody has wired up a D-pad with this software yet.
+
 ## What the names mean
 
 The names are the same on every board. This is where each one goes on the part:
@@ -166,6 +201,7 @@ The names are the same on every board. This is where each one goes on the part:
 | microSD | SCK to `spi_sck`, MOSI to `spi_mosi`, MISO to `spi_miso`, CS to `sd_cs` |
 | GPS | RX to `gps_tx`, TX to `gps_rx` |
 | Knob | CLK (A) to `enc_a`, DT (B) to `enc_b`, SW to `enc_sw` |
+| D-pad | `up`, `down`, `left`, `right`, and OK to `enc_sw` |
 | Buttons | Back to `btn1`, Home to `btn2` |
 | Infrared | Receiver to `ir_rx`. The LED for sending goes on `ir_tx`, and only the MicroPython build uses it. |
 | Buzzer, vibration, light | `buzzer`, `vibe` (through a transistor), `led` |

@@ -2,6 +2,7 @@
 
     {{status:desk}}              the "has this run on a board?" line of a module page
     {{pico}}                     the Pico 2 W with every pin of the Phylax D1 marked on it
+    {{dpad_next}}                that the D-pad needs a package nobody can install yet (site/data/d1-parts.json)
     {{wires:cc1101}}             which wire of a module goes to which pin (WIRES below)
     {{screens:ble|A list;...}}   simulator screens from img/d1/sim/ with a caption each
     {{pages:use}}                the pages of one group of site/data/docs.json, as a list
@@ -13,6 +14,7 @@ pictures, the module pages and the pin maps cannot disagree.
 """
 
 import html
+import json
 import os
 import re
 
@@ -34,6 +36,9 @@ WIRES = {
     "knob": [("CLK (A)", "enc_a", ""), ("DT (B)", "enc_b", ""), ("SW", "enc_sw", "The push switch in the knob"),
              ("+", "3V3", "Only if your module has this pin"), ("GND (C)", "GND", "On a bare encoder, the middle pin of three and one switch pin")],
     "buttons": [("Back, one side", "btn1", ""), ("Back, other side", "GND", ""), ("Home, one side", "btn2", ""), ("Home, other side", "GND", "")],
+    # one switch between each signal and ground; the D-pad of the next package
+    "dpad": [("Up, one side", "up", "UP on a 5-way module"), ("Down, one side", "down", "DWN"), ("Left, one side", "left", "LFT"),
+             ("Right, one side", "right", "RHT"), ("OK, one side", "enc_sw", "MID"), ("The other side of all five", "GND", "COM on a 5-way module")],
     "cc1101": [("VCC", "3V3", "Never 5 V"), ("GND", "GND", ""), ("SCK", "spi_sck", "Shared"), ("MOSI (SI)", "spi_mosi", "Shared"),
                ("MISO (SO)", "spi_miso", "Shared. Some modules print GDO1 here too"), ("CSN (CS)", "cc_cs", ""), ("GDO0", "cc_gdo0", ""), ("GDO2", None, "Leave it unconnected")],
     "lora": [("3V3 (VCC)", "3V3", "Never 5 V"), ("GND", "GND", ""), ("SCK", "spi_sck", "Shared"), ("MOSI", "spi_mosi", "Shared"),
@@ -64,9 +69,11 @@ ROLE = {
     "enc_a": "Knob A (CLK)", "enc_b": "Knob B (DT)", "spi_miso": "Shared MISO", "cc_cs": "CC1101 CS", "spi_sck": "Shared SCK",
     "spi_mosi": "Shared MOSI", "cc_gdo0": "CC1101 GDO0", "sx_cs": "LoRa CS", "btn1": "Back button", "btn2": "Home button",
     "buzzer": "Buzzer", "vibe": "Vibration", "led": "Alert light", "ibutton": "iButton", "battery": "Battery level", "killsw": "set aside",
+    "up": "D-pad up", "down": "D-pad down", "left": "D-pad left", "right": "D-pad right",
 }
 KIND = {"sda": "bus", "scl": "bus", "spi_sck": "spi", "spi_mosi": "spi", "spi_miso": "spi", "cc_cs": "spi", "cc_gdo0": "spi",
-        "sx_cs": "spi", "sx_rst": "spi", "sd_cs": "spi", "enc_a": "ctl", "enc_b": "ctl", "enc_sw": "ctl", "btn1": "ctl", "btn2": "ctl", "killsw": "free"}
+        "sx_cs": "spi", "sx_rst": "spi", "sd_cs": "spi", "enc_a": "ctl", "enc_b": "ctl", "enc_sw": "ctl", "btn1": "ctl", "btn2": "ctl", "killsw": "free",
+        "up": "ctl", "down": "ctl", "left": "ctl", "right": "ctl"}
 
 # The Pico 2 W's 40 pins, from its datasheet: pin number -> GPIO, or the name of a power pin.
 HEADER = [None, 0, 1, "GND", 2, 3, 4, 5, "GND", 6, 7, 8, 9, "GND", 10, 11, 12, 13, "GND", 14, 15,
@@ -84,6 +91,28 @@ def board_pins(board="pico2w"):
     if len(pins) < 15:
         raise SystemExit("could not read the pin table for %s" % board)
     return pins
+
+
+def dpad_pins():
+    """signal -> GPIO for a D-pad, from its own table in docs/d1/wiring.md. It is the one place they are written."""
+    with open(os.path.join(ROOT, "docs", "d1", "wiring.md"), encoding="utf-8") as f:
+        text = f.read()
+    m = re.search(r"^## A D-pad instead of the knob\n(.*?)(?=^## )", text, re.S | re.M)
+    pins = {}
+    for s, g, n in re.findall(r"^\|[^|]*\| `(\w+)` \| \*\*(\d+)\*\* \| (\d+) \|", m.group(1) if m else "", re.M):
+        if header_pin(int(g)) != int(n):
+            raise SystemExit("docs/d1/wiring.md: GPIO %s is not pin %s" % (g, n))
+        pins[s] = int(g)
+    if not {"up", "down", "left", "right", "enc_sw"} <= set(pins):
+        raise SystemExit("could not read the D-pad's pins from docs/d1/wiring.md")
+    return pins
+
+
+def dpad_next(arg=""):
+    """The one sentence about the D-pad needing a package that is not out yet, or nothing once it is."""
+    with open(os.path.join(HERE, "data", "d1-parts.json"), encoding="utf-8") as f:
+        text = json.load(f)["dpad_next"]
+    return '<p class="note"><strong>%s</strong></p>' % html.escape(text, quote=False) if text else ""
 
 
 def pin_tables(text):
@@ -107,7 +136,7 @@ def status(arg):
 
 
 def wires(key):
-    pins = board_pins()
+    pins = dict(board_pins(), **(dpad_pins() if key == "dpad" else {}))
     rows = ""
     for name, sig, note in WIRES[key]:
         color = COLOR.get(sig or "", "plain")
@@ -187,7 +216,7 @@ def fcc():
 
 def expand(text, pages):
     """Replace every {{...}} line of a guide with its HTML. `pages(group)` lists a group's pages."""
-    parts = {"status": status, "wires": wires, "pico": lambda a: pico(), "screens": screens, "fcc": lambda a: fcc(), "pages": pages}
+    parts = {"status": status, "wires": wires, "pico": lambda a: pico(), "screens": screens, "fcc": lambda a: fcc(), "dpad_next": dpad_next, "pages": pages}
 
     def one(m):
         name, _, arg = m.group(1).partition(":")

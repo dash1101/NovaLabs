@@ -57,7 +57,7 @@ BREAKS = {
     "the switches lie on the shell": ("phylax.css", "calc(216px - 90.8vw)", "-190px"),
     "buttons under the edge of the window": ("phylax.css", "margin-top: clamp(-150px, calc(166px", "margin-top: clamp(0px, calc(166px"),
     "the switch moves the page": ("phylax.css", ".sim-view[inert] {", ".sim-view[inert] { display: none;"),
-    "an error in the console": ("js/sim.js", "wireButtons();\n", "wireButtons(); console.error('broken');\n"),
+    "an error in the console": ("js/sim.js", "  wireButtons();\n", "  wireButtons(); console.error('broken');\n"),
 }
 
 

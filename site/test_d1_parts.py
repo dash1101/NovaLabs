@@ -42,6 +42,9 @@ class Picker(unittest.TestCase):
         cls.data = d1_parts.page_data()
         cls.part = {p["id"]: p for p in cls.data["parts"]}
         cls.usual = docs_parts.board_pins("pico2w")          # the wiring guide's table, not the picker's data
+        cls.pad = dict(cls.usual, **docs_parts.dpad_pins())  # with the D-pad's own table over it
+        cls.wires = {j["slug"]: {s for p in cls.data["parts"] if p["job"] == j["slug"] for s in p["pins"] if s in cls.usual}
+                     for j in cls.data["jobs"] if j["slug"] != "input"}
         cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Quiet)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.url = "http://127.0.0.1:%d/d1-parts.html" % cls.server.server_port
@@ -50,7 +53,7 @@ class Picker(unittest.TestCase):
         cls.page = cls.chrome.new_page()
         cls.errors = []
         cls.page.on("pageerror", lambda e: cls.errors.append(str(e)))
-        cls.page.on("console", lambda m: cls.errors.append(m.text) if m.type in ("error", "warning") else None)
+        cls.page.on("console", lambda m: cls.errors.append(m.text) if m.type in ("error", "warning") and "link preload" not in m.text else None)
         cls.page.goto(cls.url)
 
     @classmethod
@@ -71,6 +74,11 @@ class Picker(unittest.TestCase):
             ways.append(ids if j["required"] else [None] + ids)
         return [[i for i in c if i] for c in itertools.product(*ways)]
 
+    def takes(self, choice):
+        """The wires a build with a D-pad takes. Its software can be told that a part is missing, which frees that
+        part's pins; the two that belong to no part stay taken."""
+        return {s for i in choice["parts"] for s in self.part[i]["pins"]} | {"killsw", "ir_tx"}
+
     def good(self, choice, pins, moves, cmds, free):
         """Everything that has to be true of a build the picker allows."""
         need = {s for i in choice["parts"] for s in self.part[i]["pins"]}
@@ -78,7 +86,18 @@ class Picker(unittest.TestCase):
         self.assertEqual(len(set(pins.values())), len(pins), "a pin used twice: %s" % pins)
         self.assertTrue(set(pins.values()) <= HEADER, "a pin the board does not have: %s" % pins)
         self.assertEqual(set(free), HEADER - set(pins.values()))
-        for s, g in self.usual.items():                      # taken in the software, whether the part is there or not
+        pad = "dpad" in choice["parts"]
+        usual = {s: g for s, g in self.pad.items() if s in self.takes(choice)} if pad else self.usual
+        d1 = "phylaxd1" if pad else "d1"
+        if pad:
+            self.assertEqual(set(pins), self.takes(choice))
+            self.assertEqual(cmds[1], "phylaxd1 input dpad")
+            # whose usual pin is somebody else's now has to be said to be missing, and nobody who was picked
+            jobs = {self.part[i]["job"] for i in choice["parts"]}
+            taken = set(pins.values())
+            gone = {j for j, wires in self.wires.items() if j not in jobs and any(self.usual[s] in taken for s in wires - set(pins))}
+            self.assertEqual({c.split()[2] for c in cmds if " parts " in c}, gone)
+        for s, g in usual.items():                           # taken in the software, whether the part is there or not
             self.assertIn(s, pins)
             if s not in dict(moves):
                 self.assertEqual(pins[s], g, s)
@@ -86,30 +105,74 @@ class Picker(unittest.TestCase):
         if "battery" in pins:
             self.assertIn(pins["battery"], (26, 27, 28))
         # typing the commands on a new device gives exactly these pins
-        there = dict(self.usual)
+        there = dict(usual)
         for c in cmds:
             w = c.split()
-            if w[:3] == ["d1", "pins", "set"]:
+            if w[:3] == [d1, "pins", "set"]:
                 there[w[3]] = int(w[4])
         self.assertEqual(there, pins)
-        self.assertEqual(cmds[0], "d1 display " + [i for i in choice["parts"] if self.part[i]["job"] == "screen"][0])
-        self.assertEqual(cmds[-2:], ["d1 pins check", "d1 service restart"])
-        self.assertFalse([c for c in cmds if " parts" in c], "a command the released version does not have")
+        self.assertEqual(cmds[0], d1 + " display " + [i for i in choice["parts"] if self.part[i]["job"] == "screen"][0])
+        self.assertEqual(cmds[-2:], [d1 + " pins check", d1 + " service restart"])
+        if not pad:
+            self.assertFalse([c for c in cmds if " parts" in c or " input" in c], "a command the released version does not have")
 
     def test_every_board_and_part(self):
-        combos, n = self.all_parts(), 0
+        combos, n, full = self.all_parts(), 0, 0
         self.assertGreater(len(combos), 20000)
         for b in self.data["boards"]:
             for at in range(0, len(combos), 4000):
                 cs = [{"board": b["id"], "parts": c, "pins": {}} for c in combos[at:at + 4000]]
                 for c, (ok, pins, problems, moves, cmds, free) in zip(cs, self.solve(cs)):
                     n += 1
-                    self.assertEqual(ok, b["runs"], "%s: %s" % (c, problems))
+                    fits = "dpad" not in c["parts"] or len(self.takes(c)) <= len(HEADER)
+                    full += b["runs"] and not fits
+                    self.assertEqual(ok, b["runs"] and fits, "%s: %s" % (c, problems))
                     if ok:
                         self.good(c, pins, moves, cmds, free)
                     else:
                         self.assertTrue(problems and all(len(p["text"]) > 40 for p in problems), c)
-        print("\n  %d builds" % n, file=sys.stderr)
+        self.assertTrue(0 < full < 1500, full)
+        print("\n  %d builds, %d with a D-pad and more parts than pins" % (n, full), file=sys.stderr)
+
+    def test_a_set_with_a_dpad(self):
+        """A set takes the most that fits: only parts without a pin of their own are left out, and one less would do."""
+        for s in self.data["sets"]:
+            for pad in ("ec11", "dpad"):
+                m = self.page.evaluate("([b, e]) => D1Parts.most(b, e)", [["ssd1309", pad], s["parts"]])
+                self.assertEqual(set(m["parts"]) | set(m["left"]), {"ssd1309", pad} | set(s["parts"]))
+                (ok, *_), = self.solve([{"board": "pico2_w", "parts": m["parts"], "pins": {}}])
+                self.assertTrue(ok)
+                self.assertEqual(m["left"], [] if pad == "ec11" or s["id"] != "all" else ["led", "ds1990"])
+                for i in m["left"]:
+                    (ok, *_), = self.solve([{"board": "pico2_w", "parts": m["parts"] + [i], "pins": {}}])
+                    self.assertFalse(ok, i)
+
+    def test_the_dpad_waits_for_its_package(self):
+        """One sentence, in one place: it is on the page, in the guides and in the simulator, and gone when it is empty."""
+        pg, say = self.page, self.data["next"]
+        self.assertIn("cannot install yet", say)
+        for f in ("docs/d1/wiring.html", "docs/d1/mod-knob.html", "docs/d1/bom.html", "d1-sim.html"):
+            with open(os.path.join(d1_parts.ROOT, f), encoding="utf-8") as h:
+                self.assertIn(say, h.read(), f)
+        pg.goto(self.url + "#parts=ssd1309,dpad")
+        pg.reload()
+        self.assertEqual(pg.inner_text("#d1p-next-pick"), say)
+        self.assertEqual(pg.inner_text("#d1p-next"), say)
+        self.assertIn("GPIO 10", pg.inner_text("#w-dpad .wires"))
+        self.assertIn("D-pad OK", pg.inner_text("#d1p-svg"))
+        self.assertIn("5-way", pg.inner_text("#d1p-buy"))
+        self.assertNotIn("encoder", pg.inner_text("#d1p-buy"))
+        pg.click("[data-set=all]")
+        self.assertIn("the alert light, the iButton reader", pg.inner_text("#d1p-left-out"))
+        pg.check("input[value=led]")
+        self.assertIn("not enough free pins", pg.inner_text("#d1p-why"))
+        self.assertFalse(pg.is_visible("[data-try]"))
+        pg.click("#d1p-why button")
+        self.assertIn("ec11", pg.evaluate("location.hash"))
+        self.assertTrue(pg.is_visible("#d1p-rest"))
+        self.assertFalse(pg.is_visible("#d1p-next"))
+        self.assertIn("Recommended", pg.inner_text("[data-job=input] label:has([value=ec11])"))
+        self.assertNotIn("Recommended", pg.inner_text("[data-job=input] label:has([value=dpad])"))
 
     def test_moved_by_hand(self):
         """One wire of every part on every pin there is, then many at once."""
@@ -174,7 +237,7 @@ class Picker(unittest.TestCase):
         self.assertEqual(got, [False, same])
         start = "#board=pico2_w&parts=ssd1309,ec11"
         for bad in ("#board=toaster", "#parts=ssd1309,__proto__", "#board=constructor", "#parts=<img src=x onerror=alert(1)>", "#board=%zz",
-                    "#pins=led:2", "#parts=&pins=enc_a:x", "#pins=sda:4"):
+                    "#pins=led:2", "#utm=1", "#board=pico2_w&board=pico2_w", "#parts=ec11&parts=", "#pins=up:4", "#parts=" + "x" * 700, "#parts=&pins=enc_a:x", "#pins=sda:4"):
             odd, link = self.page.evaluate("h => { const r = D1Parts.fromLink(h); return [r.odd, D1Parts.toLink(r.choice)]; }", bad)
             self.assertTrue(odd, bad)
             self.assertEqual(link, start, bad)

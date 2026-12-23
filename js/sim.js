@@ -7,6 +7,9 @@
 // device is a picture with a button over every button in it (site/d1_shell.py), or, by
 // the switch, a knob and two buttons drawn by the page.
 //
+// The address can say which parts the device has, as the part picker writes it (js/d1-build.js). The module is
+// told once, before it starts, and leaves out what is not there by its own rules: nothing is hidden by this page.
+//
 // Nothing here draws the interface. The module owns every pixel; if a screen looks
 // wrong, the bug is in the device's code and this page is showing it faithfully.
 (function () {
@@ -121,6 +124,66 @@
     if (panel !== lastPanel) { applyPanel(panel); lastPanel = panel; }
   }
 
+  // ---- the build -----------------------------------------------------------------
+
+  var rules = window.D1Parts;
+  var build = null;        // the choice, or null for the full build
+  var broken = false;      // the address named a build that cannot be read, or cannot work
+
+  // #board=pico2_w&parts=sh1106,dpad,cc1101. Anything in it that is unknown or cannot work means the full build.
+  function readBuild() {
+    build = null; broken = false;
+    if (location.hash.indexOf('=') < 0) return;
+    var r = rules.fromLink(location.hash), s = rules.solve(r.choice);
+    if (r.odd || !s.ok) { broken = true; return; }
+    build = { choice: r.choice, words: [r.choice.board].concat(r.choice.parts, s.moves.map(function (m) { return m[0] + '=' + m[1]; })).join(' ') };
+  }
+
+  function list(id, texts) {
+    var ul = $(id);
+    ul.textContent = '';
+    texts.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  }
+
+  function showBuild() {
+    var parts = build ? build.choice.parts.map(function (id) { return rules.part[id]; }) : [];
+    function of(job) { var p = parts.filter(function (o) { return o.job === job; })[0]; return p && p.id; }
+    var board = build && rules.board[build.choice.board], next = parts.some(function (p) { return p.next; });
+    var link = build ? rules.toLink(build.choice) : '';
+    $('build').hidden = !build && !broken;
+    $('build-say').textContent = build ? 'You are trying this build:' : 'This link does not name a build that works, so you see the full build.';
+    list('build-parts', build ? [board.short].concat(parts.map(function (p) { return p.short; })) : []);
+    $('build-parts').hidden = !build;
+    $('build-warn').hidden = !next || !rules.data.next;
+    $('build-warn').textContent = next ? rules.data.next : '';
+    $('build-change').href = $('build-change').href.split('#')[0] + link;
+    $('build-change').textContent = build ? 'Change the parts' : 'Pick your parts';
+    $('build-full').hidden = !build;
+    $('about-full').hidden = !!build;
+    $('about-build').hidden = !build;
+    $('try-hold').hidden = !!build && !of('subghz');
+    var not = parts.map(function (p) { return p.sim; }).filter(Boolean);
+    if (build && of('input') === 'dpad' && of('screen') !== 'sh1106') not.unshift('The shell is drawn around the 1.3 inch screen. Yours has the same number of dots in another size.');
+    if (not.length) not.unshift('Not everything can be shown on a page:');
+    $('about-lead').textContent = not.shift() || '';
+    list('about-not', not);
+    unit.classList.toggle('is-build', !!build);
+    unit.classList.toggle('is-knob', !!build && of('input') !== 'dpad');
+    unit.classList.toggle('no-radio', !!build && build.choice.board === 'pico2');
+    if (build) unit.setAttribute('data-screen', of('screen')); else unit.removeAttribute('data-screen');
+    choose(!build || of('input') === 'dpad');
+  }
+
+  // Gives the module its parts. False when it does not know one of them.
+  function fit(m) {
+    if (!build) { m.sim_pad(isPad ? 1 : 0); return true; }
+    var p = m.sim_text(), mem = new Uint8Array(m.memory.buffer);
+    if (build.words.length > 255) return false;
+    for (var i = 0; i < build.words.length; i++) mem[p + i] = build.words.charCodeAt(i);
+    mem[p + i] = 0;
+    return !!m.sim_fit();
+  }
+
   // ---- input ---------------------------------------------------------------------
 
   function send(ev) { if (x) x.sim_key(ev); }
@@ -184,6 +247,8 @@
   }
 
   function letGo() { controls.forEach(function (c) { c.release(true); }); held = {}; }
+  var isPad = true;                                // which front is in front
+  var choose;                                      // choose(true) is the D-pad, choose(false) the knob
   var held = {};                                   // physical key -> the control it holds
 
   function wireButtons() {
@@ -210,12 +275,14 @@
     };
     var now = pad;
 
-    // Two devices, one running software: changing over changes only the front.
+    // Two devices, one running software: changing over changes the front, and tells the
+    // software which controls it has.
     function pick(which) {
       if (now === which) return;
       letGo();
       now = which;
-      var isPad = which === pad;
+      isPad = which === pad;
+      if (x) x.sim_pad(isPad ? 1 : 0);
       $('pick-pad').setAttribute('aria-pressed', isPad ? 'true' : 'false');
       $('pick-knob').setAttribute('aria-pressed', isPad ? 'false' : 'true');
       $('view-pad').inert = !isPad;
@@ -224,6 +291,7 @@
       $('keys-knob').hidden = isPad;
       $('ok-name').textContent = isPad ? 'OK' : 'the knob';
     }
+    choose = function (toPad) { pick(toPad ? pad : knob); };
     $('pick-pad').addEventListener('click', function (e) { pick(pad); if (e.detail) e.currentTarget.blur(); });
     $('pick-knob').addEventListener('click', function (e) { pick(knob); if (e.detail) e.currentTarget.blur(); });
 
@@ -295,6 +363,11 @@
     go.then(function () { return WebAssembly.instantiate(bytes, {}); }).then(function (r) {
       var m = r.instance.exports;
       m._initialize();
+      if (!fit(m)) {
+        build = null; broken = true;
+        showBuild();
+        return start();
+      }
       // The visitor's local time as seconds, so the status bar shows their clock.
       var now = new Date();
       var local = Math.floor(now.getTime() / 1000) - now.getTimezoneOffset() * 60;
@@ -315,6 +388,18 @@
     return;
   }
   wireButtons();
+  readBuild();
+  showBuild();
+  addEventListener('hashchange', function () {
+    if (location.hash && location.hash.indexOf('=') < 0) {      // "Skip to content" and the like: the build stays in the address
+      if (build) history.replaceState(null, '', rules.toLink(build.choice));
+      return;
+    }
+    letGo();
+    readBuild();
+    showBuild();
+    start();
+  });
   function sizes() { screens.forEach(size); }
   if (window.ResizeObserver) {
     var ro = new ResizeObserver(sizes);

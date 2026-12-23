@@ -1,208 +1,13 @@
-// The Phylax D1 part picker (d1-parts.html).
-//
-// The page carries its data in <script id="d1p-data">, put together by site/d1_parts.py from the pin tables, the
-// software's own table of parts and the price list. No pin, part or price is written in this file.
-//
-// The first half is the rules: solve() takes a choice and gives back every pin, or the reasons why it cannot work.
-// It touches nothing on the page, and site/test_d1_parts.py runs every combination through it.
+// The Phylax D1 part picker (d1-parts.html): the page. The rules and the address are in js/d1-build.js.
 (function () {
   'use strict';
 
-  var D = JSON.parse(document.getElementById('d1p-data').textContent);
+  var B = window.D1Parts, D = B.data, PART = B.part, BOARD = B.board, JOB = B.job;
+  var solve = B.solve, commands = B.commands, shopping = B.shopping, movable = B.movable, the = B.the;
+  var toLink = B.toLink, fromLink = B.fromLink, starter = B.starter, inOrder = B.inOrder;
   var HEADER = D.header.filter(function (h) { return typeof h === 'number'; }).sort(function (a, b) { return a - b; });
-  var PART = {}, JOB = {}, BOARD = {}, OWNER = {};
-  D.parts.forEach(function (p) { PART[p.id] = p; });
-  D.jobs.forEach(function (j) { JOB[j.slug] = j; });
-  D.boards.forEach(function (b) { BOARD[b.id] = b; });
-  D.parts.forEach(function (p) { p.pins.forEach(function (s) { (OWNER[s] = OWNER[s] || {})[p.job] = 1; }); });
-
-  // ---- the rules ----------------------------------------------------------------
-
-  // Which pin can do what on an RP2350, the same rules as "d1 pins check".
-  function i2c(g) { return { bus: (g >> 1) % 2, role: g % 2 }; }                    // role 0 SDA, 1 SCL
-  function spi(g) { return { bus: (g >> 3) % 2, role: g % 4 }; }                    // role 0 MISO, 2 SCK, 3 MOSI
-  function uart(g) { return { bus: (((g >> 2) + 1) >> 1) & 1, role: g % 4 }; }      // role 0 TX, 1 RX
-  function adc(g) { return g >= 26 && g <= 28; }
-
-  function jobOf(sig) { var o = Object.keys(OWNER[sig] || {}); return o.length === 1 ? JOB[o[0]] : null; }
-  function the(sig) { var j = jobOf(sig); return j ? j.the : D.set_aside[sig] || 'a wire that several parts share'; }
-  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-
-  // A wire of a part's own can go to another pin. Wires that parts share, and the two of the GPS, have to stay
-  // where they are: they only work in groups, and no other complete group is free.
-  function movable(sig) {
-    return !!jobOf(sig) && ['sda', 'scl', 'gps_tx', 'gps_rx'].indexOf(sig) < 0;
-  }
-
-  // choice: { board: id, parts: [part id], pins: { signal: GPIO chosen by hand } }
-  function solve(choice) {
-    var board = BOARD[choice.board], out = { ok: false, problems: [], pins: {}, moves: [], used: [], free: [], notes: [] };
-    function no(code, text, sigs) { out.problems.push({ code: code, text: text, signals: sigs || [] }); }
-
-    if (!board) { no('board', 'The picker does not know this board.'); return out; }
-    if (!board.runs) { no(board.code, board.why); return out; }
-
-    var parts = choice.parts.map(function (id) { return PART[id]; }), jobs = {}, needs = {};
-    if (parts.indexOf(undefined) >= 0) { no('part', 'The picker does not know one of these parts.'); return out; }
-    parts.forEach(function (p) {
-      if (jobs[p.job]) no('job', 'Only one part can be ' + JOB[p.job].the + ', and there are two here.');
-      jobs[p.job] = p;
-      p.pins.forEach(function (s) { needs[s] = 1; });
-    });
-    D.jobs.forEach(function (j) { if (j.required && !jobs[j.slug]) no('job', 'A Phylax D1 needs ' + j.the + '.'); });
-
-    // Every pin the software counts as taken, whether its part is there or not: this version cannot be told that a
-    // part is missing. What was moved by hand comes on top.
-    var base = D.profiles[board.profile], pins = {}, hand = {};
-    Object.keys(base).forEach(function (s) { pins[s] = base[s]; });
-    Object.keys(choice.pins || {}).forEach(function (s) {
-      if (needs[s]) { pins[s] = choice.pins[s]; hand[s] = 1; }
-    });
-    function at(g) { return Object.keys(pins).filter(function (s) { return pins[s] === g; }); }
-    function free(want) {
-      var f = HEADER.filter(function (g) { return !at(g).length; });
-      return f.indexOf(want) >= 0 ? want : f[0];
-    }
-
-    // The battery level needs a pin that can measure, and all of those have a job. One that can work anywhere makes room.
-    if (needs.battery && !('battery' in pins && !hand.battery)) {
-      var tries = hand.battery ? [pins.battery] : [D.suggest.battery].concat(HEADER.filter(adc).reverse());
-      delete pins.battery;
-      var spot = tries.filter(function (g) {
-        return at(g).every(function (s) { return (s === 'vibe' || s === 'buzzer') && !hand[s]; });
-      })[0];
-      if (spot === undefined && !hand.battery) {
-        no('pins', 'There are not enough pins that can measure a voltage. Only GPIO 26, 27 and 28 can, and all three are taken.', ['battery']);
-      } else {
-        if (spot === undefined) spot = tries[0];
-        var out_of_the_way = adc(spot) ? at(spot).filter(function (s) { return (s === 'vibe' || s === 'buzzer') && !hand[s]; }) : [];
-        pins.battery = spot;
-        out_of_the_way.forEach(function (s) {
-          var to = free(D.suggest[s]);
-          if (to === undefined) no('pins', 'There are not enough free pins. ' + cap(the(s)) + ' has to make room for the battery level, and there is no pin left for it.', [s]);
-          else pins[s] = to;
-        });
-      }
-    }
-    // The parts that have no pin of their own yet.
-    D.signals.forEach(function (s) {
-      if (!needs[s] || s in pins || s === 'battery') return;
-      var to = free(D.suggest[s]);
-      if (to === undefined) no('pins', 'There are not enough free pins. None is left for ' + the(s) + '.', [s]);
-      else pins[s] = to;
-    });
-
-    // Then the same questions the device asks.
-    var seen = {};
-    D.signals.forEach(function (s) {
-      if (!(s in pins)) return;
-      var g = pins[s];
-      if (HEADER.indexOf(g) < 0) {
-        no('reserved', 'GPIO ' + g + ' is not a pin you can use on this board. ' + cap(the(s)) + ' needs another one.', [s]);
-        return;
-      }
-      if (g in seen) {
-        var late = hand[s] || !hand[seen[g]] ? s : seen[g], first = late === s ? seen[g] : s;
-        var a = the(late), b = the(first);
-        var text = a === b ? 'GPIO ' + g + ' cannot do two jobs, and two wires of ' + a + ' want it.'
-          : 'GPIO ' + g + ' cannot do two jobs. ' + cap(a) + ' would go there, and it is already the pin for ' + b + '.';
-        if (a !== b && !needs[first]) text += ' You did not pick that part, but version ' + D.version + ' keeps the pin for it all the same.';
-        no('twice', text, [late, first]);
-        return;
-      }
-      seen[g] = s;
-    });
-    if (i2c(pins.sda).bus !== i2c(pins.scl).bus || i2c(pins.sda).role !== 0 || i2c(pins.scl).role !== 1)
-      no('group', 'SDA and SCL have to be two neighbors, with SDA on the even number.', ['sda', 'scl']);
-    var c = spi(pins.spi_sck), o = spi(pins.spi_mosi), m = spi(pins.spi_miso);
-    if (c.bus !== o.bus || c.bus !== m.bus || c.role !== 2 || o.role !== 3 || m.role !== 0)
-      no('group', 'The three wires that the radios and the card slot share have to come from the same group of pins.', ['spi_sck', 'spi_mosi', 'spi_miso']);
-    var t = uart(pins.gps_tx), r = uart(pins.gps_rx);
-    if (t.bus !== r.bus || t.role !== 0 || r.role !== 1)
-      no('group', 'The two wires of the GPS have to be a pair that belongs to the same serial port.', ['gps_tx', 'gps_rx']);
-    if ('battery' in pins && !adc(pins.battery))
-      no('adc', 'GPIO ' + pins.battery + ' cannot measure a voltage, so it cannot show the battery level. Only GPIO 26, 27 and 28 can.', ['battery']);
-
-    out.pins = pins;
-    out.used = D.signals.filter(function (s) { return needs[s] && s in pins; });
-    out.free = HEADER.filter(function (g) { return !at(g).length; });
-    out.moves = D.signals.filter(function (s) { return s in pins && pins[s] !== base[s]; }).map(function (s) { return [s, pins[s]]; });
-    out.notes = D.notes.filter(function (n) {
-      return n['if'].every(function (k) { return k.indexOf('board:') ? jobs[k] : k.slice(6) === board.id; });
-    }).map(function (n) { return n.text; });
-    out.ok = !out.problems.length;
-    return out;
-  }
-
-  // What to type on the device. Only commands of the released version.
-  function commands(choice, res) {
-    var screen = choice.parts.filter(function (id) { return PART[id].job === 'screen'; })[0];
-    return ['d1 display ' + screen]
-      .concat(res.moves.map(function (m) { return 'd1 pins set ' + m[0] + ' ' + m[1]; }))
-      .concat(['d1 pins check', 'd1 service restart']);
-  }
-
-  // What to buy, each thing once, and what the things with a known price come to.
-  function shopping(choice) {
-    var seen = {}, list = [], low = 0, high = 0, open = 0;
-    var from = [BOARD[choice.board]].concat(choice.parts.map(function (id) { return PART[id]; }), [{ buy: D.base }]);
-    from.forEach(function (f) {
-      f.buy.forEach(function (b) {
-        if (seen[b.name]) return;
-        seen[b.name] = 1;
-        list.push(b);
-        if (b.price) { low += b.low; high += b.high; } else open++;
-      });
-    });
-    return { list: list, low: low, high: high, open: open };
-  }
-
-  // ---- the choice in the address ----------------------------------------------------
-  // #board=pico2_w&parts=ssd1309,ec11,cc1101&pins=led:2. It stays in the browser: the part after # is never sent.
-
-  function starter() {
-    return { board: D.boards[0].id, parts: D.jobs.filter(function (j) { return j.required; }).map(function (j) { return first(j.slug).id; }), pins: {} };
-  }
-  function first(job) { return D.parts.filter(function (p) { return p.job === job; })[0]; }
-  function inOrder(ids) { return D.parts.filter(function (p) { return ids.indexOf(p.id) >= 0; }).map(function (p) { return p.id; }); }
-
-  function toLink(c) {
-    var pins = Object.keys(c.pins).map(function (s) { return s + ':' + c.pins[s]; });
-    return '#board=' + c.board + '&parts=' + inOrder(c.parts).join(',') + (pins.length ? '&pins=' + pins.join(',') : '');
-  }
-  // Gives the choice, and whether something in the link had to be left out.
-  function fromLink(hash) {
-    var c = starter(), odd = false, q = {};
-    hash.replace(/^#/, '').split('&').forEach(function (kv) {
-      var i = kv.indexOf('='), v;
-      if (i < 1) return;
-      try { v = decodeURIComponent(kv.slice(i + 1)); } catch (e) { odd = true; return; }
-      q[kv.slice(0, i)] = v;
-    });
-    if ('board' in q) { if (Object.prototype.hasOwnProperty.call(BOARD, q.board)) c.board = q.board; else odd = true; }
-    (q.parts || '').split(',').forEach(function (id) {
-      if (!id) return;
-      if (!Object.prototype.hasOwnProperty.call(PART, id)) { odd = true; return; }
-      var had = c.parts.filter(function (o) { return PART[o].job === PART[id].job; })[0];
-      if (had && !JOB[PART[id].job].required) odd = true;               // two for one job: the last one stays
-      c.parts = c.parts.filter(function (o) { return o !== had; }).concat(id);
-    });
-    c.parts = inOrder(c.parts);
-    (q.pins || '').split(',').forEach(function (kv) {
-      if (!kv) return;
-      var m = /^(\w+):(\d{1,2})$/.exec(kv);
-      var fits = m && D.signals.indexOf(m[1]) >= 0 && movable(m[1]) && c.parts.some(function (id) { return PART[id].pins.indexOf(m[1]) >= 0; });
-      if (fits) c.pins[m[1]] = +m[2]; else odd = true;
-    });
-    return { choice: c, odd: odd };
-  }
-
-  window.D1Parts = { data: D, solve: solve, commands: commands, shopping: shopping, movable: movable, toLink: toLink, fromLink: fromLink, starter: starter };
-
-  // ---- the page -----------------------------------------------------------------------
 
   var app = document.getElementById('d1p');
-  if (!app) return;
   var docs = app.getAttribute('data-docs'), NS = 'http://www.w3.org/2000/svg';
   var state, odd = false;
 
@@ -245,9 +50,10 @@
     }
     put('d1p-boards', D.boards.filter(function (b) { return b.runs; }).map(board));
     put('d1p-others', D.boards.filter(function (b) { return !b.runs; }).map(board));
+    put('d1p-next', D.next || []);
     put('d1p-sets', D.sets.map(function (s) {
       return el('button.d1p-set', { type: 'button', 'data-set': s.id, on: { click: function () {
-        state.parts = inOrder(starter().parts.concat(s.parts));
+        state.parts = setParts(s).parts;
         state.pins = {};
         changed();
       } } }, el('b', {}, s.title), el('small', {}, s.text));
@@ -257,14 +63,41 @@
     }));
   }
 
+  // A set with the controls that are chosen now.
+  function setParts(s) {
+    var own = state.parts.filter(function (id) { return PART[id].job === 'input'; });
+    return B.most(starter().parts.filter(function (id) { return PART[id].job !== 'input'; }).concat(own), s.parts);
+  }
+
+  // The two kinds of controls, as small pictures.
+  var ART = {
+    knob: [['circle', { cx: 32, cy: 32, r: 25, 'class': 'a-body' }], ['circle', { cx: 32, cy: 32, r: 17, 'class': 'a-part' }], ['path', { d: 'M32 19v9', 'class': 'a-line' }]],
+    dpad: [['path', { d: 'M24 7h16v17h17v16H40v17H24V40H7V24h17z', 'class': 'a-body' }], ['circle', { cx: 32, cy: 32, r: 7.5, 'class': 'a-red' }],
+      ['path', { d: 'M28.5 16l3.5-4 3.5 4zM28.5 48l3.5 4 3.5-4zM16 28.5L12 32l4 3.5zM48 28.5l4 3.5-4 3.5z', 'class': 'a-mark' }]]
+  };
+  function art(name) {
+    var svg = document.createElementNS(NS, 'svg');
+    function put(tag, a) {
+      var n = document.createElementNS(NS, tag);
+      Object.keys(a).forEach(function (k) { n.setAttribute(k, a[k]); });
+      svg.appendChild(n);
+    }
+    svg.setAttribute('viewBox', '0 0 112 64');
+    svg.setAttribute('aria-hidden', 'true');
+    ART[name].forEach(function (x) { put(x[0], x[1]); });
+    [18, 46].forEach(function (y) { put('circle', { cx: 91, cy: y, r: 10, 'class': 'a-body' }); put('circle', { cx: 91, cy: y, r: 6, 'class': 'a-part' }); });
+    return svg;
+  }
+
   function row(j) {
     var kinds = D.parts.filter(function (p) { return p.job === j.slug; }), several = kinds.length > 1;
     var small = el('small', { id: 'does-' + j.slug });
-    var title = several ? { screen: 'OLED screen', gps: 'GPS' }[j.slug] || j.label : kinds[0].title;
-    var kindsBox = several && el('span.d1p-kinds', { role: 'group', 'aria-label': 'Which ' + title }, kinds.map(function (p) {
-      return el('label', {}, el('input', { type: 'radio', name: 'd1p-' + j.slug, value: p.id, on: { change: function () { choose(j.slug, p.id); } } }), el('span', {}, p.pick));
+    var title = several ? { screen: 'OLED screen', input: 'Controls', gps: 'GPS' }[j.slug] || j.label : kinds[0].title;
+    var pics = several && kinds.every(function (p) { return ART[p.art]; });
+    var kindsBox = several && el('span.d1p-kinds' + (pics ? '.d1p-pics' : ''), { role: 'group', 'aria-label': 'Which ' + title }, kinds.map(function (p) {
+      return el('label', {}, el('input', { type: 'radio', name: 'd1p-' + j.slug, value: p.id, on: { change: function () { choose(j.slug, p.id); } } }), el('span', {}, pics && art(p.art), pics ? el('b', {}, p.pick) : p.pick, pics && D.next && !p.next && el('small', {}, 'Recommended for now')));
     }));
-    if (j.required) return el('div.d1p-row.d1p-fixed', { 'data-job': j.slug }, el('i', { 'aria-hidden': 'true' }), el('span.d1p-t', {}, el('b', {}, title), el('em', {}, 'always'), small, kindsBox));
+    if (j.required) return el('div.d1p-row.d1p-fixed', { 'data-job': j.slug }, el('i', { 'aria-hidden': 'true' }), el('span.d1p-t', {}, el('b', {}, title), el('em', {}, 'always'), small, kindsBox, j.slug === 'input' && D.next && el('span.d1p-next', { id: 'd1p-next-pick' }, D.next)));
     return el('div.d1p-part', { 'data-job': j.slug },
       el('label.d1p-row', {}, el('input', { type: 'checkbox', value: j.slug, on: { change: function (e) { choose(j.slug, e.target.checked ? kinds[0].id : null); } } }),
         el('span.d1p-t', {}, el('b', {}, title), small)), kindsBox);
@@ -283,11 +116,19 @@
       if (pick) pick.hidden = !on;
       $('does-' + j.slug).textContent = (on || kinds[0]).does;
     });
+    var leftOut = '';
     app.querySelectorAll('[data-set]').forEach(function (b) {
-      var s = D.sets.filter(function (x) { return x.id === b.getAttribute('data-set'); })[0];
-      var own = state.parts.filter(function (id) { return !JOB[PART[id].job].required; });
-      b.setAttribute('aria-pressed', String(own.length === s.parts.length && s.parts.every(has)));
+      var s = D.sets.filter(function (x) { return x.id === b.getAttribute('data-set'); })[0], m = setParts(s);
+      var own = function (ids) { return ids.filter(function (id) { return !JOB[PART[id].job].required; }).join(); };
+      var on = own(m.parts) === own(state.parts);
+      b.setAttribute('aria-pressed', String(on));
+      if (on && m.left.length) leftOut = 'The D-pad uses two more pins than the knob, so not everything fits. Left out: ' +
+        m.left.map(function (id) { return JOB[PART[id].job].the; }).join(', ') + '.';
     });
+    if ($('d1p-left-out').textContent !== leftOut) $('d1p-left-out').textContent = leftOut;
+    var pad = state.parts.some(function (id) { return PART[id].next; });
+    if ($('d1p-next-pick')) $('d1p-next-pick').classList.toggle('on', pad);
+    app.setAttribute('data-next', pad ? 'yes' : 'no');
   }
 
   // The Pico from above, with the pins of the chosen parts lit. The same drawing as in the wiring guide.
@@ -311,7 +152,7 @@
       var v = D.header[n], gpio = typeof v === 'number', sig = gpio ? by[v] : null, kind, role = '';
       if (gpio) {
         kind = sig ? D.kind[sig] || 'io' : 'none';
-        if (sig) role = sig === 'sda' || sig === 'scl' ? (has('pn532') ? D.role[sig] : 'Screen: ' + sig.toUpperCase()) : D.role[sig];
+        if (sig) role = sig === 'sda' || sig === 'scl' ? (has('pn532') ? D.role[sig] : 'Screen: ' + sig.toUpperCase()) : role1(sig);
         else if (res.free.indexOf(v) >= 0) { kind = 'free'; role = 'free'; }
       } else {
         kind = { GND: 'gnd', '3V3': 'v3', VBUS: 'v5' }[v] || 'none';
@@ -329,6 +170,12 @@
     function at1(g) { return D.signals.filter(function (x) { return res.pins[x] === g; }).length < 2; }
     for (var i = 0; i < 20; i++) { one(i + 1, true, top + i * row); one(40 - i, false, top + i * row); }
     return svg;
+  }
+
+  // What a wire is for, in two words. OK on a D-pad is the wire of a knob's press.
+  function role1(sig) {
+    var own = state.parts.map(function (id) { return PART[id]; }).filter(function (p) { return p.roles && p.roles[sig]; })[0];
+    return own ? own.roles[sig] : D.role[sig] || sig;
   }
 
   function where(sig, res) {
@@ -350,15 +197,17 @@
       })))));
   }
 
+  function picked() { var by = {}; state.parts.forEach(function (id) { by[PART[id].job] = PART[id]; }); return by; }
+
   function pinSelect(sig, res) {
     var usual = solve({ board: state.board, parts: state.parts, pins: {} }).pins[sig];
     function set(e) {
       if (+e.target.value === usual) delete state.pins[sig]; else state.pins[sig] = +e.target.value;
       changed();
     }
-    return el('label.d1p-move', {}, el('span', {}, D.role[sig] || sig), el('select', { id: 'mv-' + sig, on: { change: set } }, HEADER.map(function (g) {
+    return el('label.d1p-move', {}, el('span', {}, role1(sig)), el('select', { id: 'mv-' + sig, on: { change: set } }, HEADER.map(function (g) {
       var here = res.pins[sig] === g, who = D.signals.filter(function (s) { return s !== sig && res.pins[s] === g; })[0];
-      return el('option', { value: g, selected: here }, 'GPIO ' + g + ', pin ' + headerPin(g) + (g === usual ? ' (usual)' : who ? ' (taken: ' + the(who).replace(/^the |^an? /, '') + ')' : ' (free)'));
+      return el('option', { value: g, selected: here }, 'GPIO ' + g + ', pin ' + headerPin(g) + (g === usual ? ' (usual)' : who ? ' (taken: ' + the(who, picked()).replace(/^the |^an? /, '') + ')' : ' (free)'));
     })));
   }
 
@@ -393,12 +242,15 @@
     put('d1p-say', [el('strong', {}, say), ' ', res.ok ? short : null]);
     put('d1p-bar-t', [el('strong', {}, say), ' ', el('span', {}, res.ok ? short : 'See why.')]);
 
+    var moved = Object.keys(state.pins).length > 0;
     put('d1p-why', res.ok ? [] : [res.problems.map(function (p) { return el('p', {}, p.text); }),
       el('button.btn.btn-ghost', { type: 'button', on: { click: function () {
-        if (board.runs) state.pins = {}; else state.board = D.boards[0].id;
+        if (!board.runs) state.board = D.boards[0].id;
+        else if (moved) state.pins = {};
+        else state.parts = inOrder(state.parts.filter(function (id) { return PART[id].job !== 'input'; }).concat(starter().parts.filter(function (id) { return PART[id].job === 'input'; })));
         changed();
         $('d1p-say').focus();
-      } } }, board.runs ? 'Put the pins back' : 'Use a Pico 2 W instead')]);
+      } } }, !board.runs ? 'Use a Pico 2 W instead' : moved ? 'Put the pins back' : 'Use the knob instead')]);
     $('d1p-why').hidden = res.ok;
     put('d1p-notes', res.ok ? res.notes.map(function (n) { return el('li', {}, n); }) : []);
     $('d1p-notes').hidden = !res.ok || !res.notes.length;
@@ -416,9 +268,10 @@
         el('summary', {}, 'Use another pin'), p.pins.filter(movable).map(function (s) { return pinSelect(s, res); })));
     }) : []);
     $('d1p-rest').hidden = !res.ok;
+    app.querySelectorAll('[data-try]').forEach(function (a) { a.hidden = !res.ok; a.href = a.getAttribute('data-try') + toLink(state); });
     if (res.ok) {
       put('d1p-cmds', commands(state, res).join('\n'));
-      var vibeOnly = res.moves.some(function (m) { return m[0] === 'vibe'; }) && !has('motor');
+      var vibeOnly = !res.next && res.moves.some(function (m) { return m[0] === 'vibe'; }) && !has('motor');
       put('d1p-cmds-note', vibeOnly ? 'The pin for a vibration motor moves too, although you did not pick one. Otherwise the software would still use the battery\u2019s pin for it.' : '');
       put('d1p-before', picked.filter(function (p) { return p.before; }).map(function (p) { return [el('h3', {}, p.title), before(p)]; }));
       put('d1p-buy', buy.list.map(function (b) {
@@ -436,7 +289,7 @@
 
   function wiringText() {
     var res = solve(state);
-    return [BOARD[state.board].title + ', Phylax D1 ' + D.version, ''].concat(state.parts.map(function (id) {
+    return [BOARD[state.board].title + ', Phylax D1 ' + (res.next ? 'with a D-pad. ' + D.next : D.version), ''].concat(state.parts.map(function (id) {
       var p = PART[id];
       return p.title + '\n' + p.wires.map(function (w) {
         var to = where(w[1], res);
