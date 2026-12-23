@@ -3,7 +3,7 @@
 Wi-Fi is on the Pico 2 W, so these apps need no extra parts. They are all in the **Wireless** folder. The board uses
 the 2.4 GHz band.
 
-{{status:board|Scanning and joining run on a Pico 2 W from a terminal, and LAN has run from the D1's screen. The other screens here are tested on a computer.}}
+{{status:board|Scanning, joining and LAN have run on a Pico 2 W, from the D1's own screen. Wardrive is tested on a computer.}}
 
 ## Join a network
 
