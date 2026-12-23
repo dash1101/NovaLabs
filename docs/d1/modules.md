@@ -1,6 +1,7 @@
 # All parts at a glance
 
-These are all the parts that Phylax D1 1.9.0 supports. Add them one at a time, in any order.
+These are all the parts that Phylax D1 1.9.0 supports. Add them one at a time, in any order. The
+[part picker](https://phylaxlabs.app/d1-parts) shows if the ones you want fit together.
 
 | Part | What it does | Wires | Free pins it needs |
 |---|---|---|---|

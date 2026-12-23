@@ -1,7 +1,8 @@
 # Pin maps
 
 Every pin of every board, in one place. Building your first one? [Wire it up](build.md) shows the same pins on a
-picture, and each [part](modules.md) has its own page.
+picture, and each [part](modules.md) has its own page. The [part picker](https://phylaxlabs.app/d1-parts) lists only the pins of
+the parts you choose.
 
 On a Pico 2 W, the screen goes on GPIO 0 and 1, and the GPS on GPIO 4 and 5. Older MicroPython builds used the other
 pair (screen on 4 and 5, GPS on 0 and 1).

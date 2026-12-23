@@ -18,6 +18,11 @@
         "text": "Its real software, running in your browser."
       },
       {
+        "href": "site:d1-parts.html",
+        "title": "Pick your Phylax D1 parts",
+        "text": "Choose the parts and get the wiring and a shopping list."
+      },
+      {
         "href": "site:d2-sim/",
         "title": "Try the Phylax D2",
         "text": "An early version of its screens, running in your browser."

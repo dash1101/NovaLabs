@@ -3,6 +3,8 @@
 Start small: the screen, the knob and two buttons. Get those working, then add one part at a time. If
 something goes wrong, you will know which part did it.
 
+Want a wiring list of just your own parts? The [part picker](https://phylaxlabs.app/d1-parts) makes one.
+
 > **Unplug the USB cable before you move a wire.** Check the wiring once more before you plug it back in.
 
 ## Know your board

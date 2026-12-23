@@ -13,7 +13,8 @@ These prices are a guide, gathered in July 2026, in US dollars, before shipping 
 sold by hundreds of shops and prices vary a lot. AliExpress or eBay is often a third of the price of a hobby
 shop, with a wait of 2 to 4 weeks.
 
-Not sure yet? The [simulator](https://phylaxlabs.app/d1-sim) is free.
+Not sure yet? The [simulator](https://phylaxlabs.app/d1-sim) is free. And the
+[part picker](https://phylaxlabs.app/d1-parts) adds up the parts you choose and shows where each wire goes.
 
 ## Essentials
 
