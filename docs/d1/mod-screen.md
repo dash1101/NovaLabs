@@ -57,4 +57,4 @@ If the screen is found but shows nothing, go back to the test above.
 ## Good to know
 
 - The software looks for the screen at address 0x3C, and then at 0x3D. You do not have to set that.
-- It shares its two data wires with the [NFC reader](mod-nfc.md).
+- If you add an [NFC reader](mod-nfc.md), it shares the screen's two data wires.

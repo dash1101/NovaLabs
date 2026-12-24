@@ -334,6 +334,65 @@ class Picker(unittest.TestCase):
         self.page.click("[data-set=starter]")
         self.assertEqual(self.page.inner_text("#d1p-before"), "")
 
+    def test_the_card_reader_is_a_choice(self):
+        """No set but the one with everything has a reader, the recommended list does not count one, and it can be added to each."""
+        reader = {p["id"] for p in self.data["parts"] if p["job"] == "nfc"}
+        self.assertTrue(reader)
+        for s in self.data["sets"]:
+            self.assertEqual(bool(reader & set(s["parts"])), s["id"] == "all", s["id"])
+            self.assertNotRegex(s["text"], "(?i)nfc|card")
+            for i in reader:
+                parts = ["ssd1309", "ec11"] + [p for p in s["parts"] if p not in reader]
+                with_it, without = self.solve([{"board": "pico2_w", "parts": p, "pins": {}} for p in (parts + [i], parts)])
+                self.assertTrue(with_it[0] and without[0], s["id"])
+        rows, _ = d1_parts.bom()
+        lists = {r["list"] for n, r in rows.items() if "PN532" in n}
+        self.assertEqual(lists, {"Everything else"})
+        pg = self.page
+        pg.goto("about:blank"); pg.goto(self.url)
+        before = pg.inner_text("#d1p-total")
+        for s in ("starter", "radios"):
+            pg.click("[data-set=%s]" % s)
+            self.assertFalse(pg.is_checked("input[type=checkbox][value=nfc]"), s)
+            self.assertNotIn("PN532", pg.inner_text("#d1p-result"))
+            self.assertIn("Screen: SDA", pg.inner_text("#d1p-svg") or pg.text_content("#d1p-svg"))
+        pg.click("[data-set=starter]"); pg.check("input[type=checkbox][value=nfc]")
+        self.assertIn("Screen, NFC: SDA", pg.text_content("#d1p-svg"))
+        self.assertIn("Tried with newer software", pg.inner_text("#w-pn532"))
+        for fact in ("150 times out of 150", "4 to 5 seconds", "cannot imitate a MIFARE Classic card", "copies that perform badly"):
+            self.assertIn(fact, pg.inner_text("#w-pn532"))
+        self.assertNotEqual(pg.inner_text("#d1p-total"), before)
+        self.assertEqual(self.errors, [])
+
+    def test_a_second_reader_is_one_more_entry(self):
+        """A made-up reader on the radios' wires, put into the page's data: the row turns into a choice, and the pins know who shares them."""
+        extra = dict(self.part["pn532"], id="other", pick="Other", title="Another reader", short="Another reader", pins=["spi_sck", "spi_mosi", "spi_miso", "sd_cs"],
+                     wires=[["SCK", "spi_sck", ""], ["MOSI", "spi_mosi", ""], ["MISO", "spi_miso", ""], ["CS", "sd_cs", ""]])
+        data = dict(self.data, parts=self.data["parts"] + [extra])
+        old, new = d1_parts.page_json(self.data), d1_parts.page_json(data)
+        pg = self.chrome.new_page()
+
+        def swap(route):
+            r = route.fetch()
+            text = r.text()
+            self.assertEqual(text.count(old), 1)
+            route.fulfill(response=r, body=text.replace(old, new))
+        pg.route("**/d1-parts.html", swap)
+        pg.goto(self.url)
+        row = pg.locator("#d1p-groups [data-job=nfc]")
+        self.assertIn("NFC reader", row.inner_text())
+        self.assertFalse(row.locator(".d1p-kinds").is_visible())
+        pg.check("input[type=checkbox][value=nfc]")
+        self.assertEqual(row.locator(".d1p-kinds label").all_inner_texts(), ["PN532", "Other"])
+        self.assertIn("Screen, NFC: SDA", pg.text_content("#d1p-svg"))
+        pg.check("input[value=other]")
+        self.assertIn("parts=ssd1309,ec11,other", pg.evaluate("location.hash"))
+        self.assertIn("Screen: SDA", pg.text_content("#d1p-svg"))
+        self.assertEqual(pg.locator("#w-pn532").count(), 0)
+        pg.uncheck("input[type=checkbox][value=nfc]")
+        self.assertNotIn("other", pg.evaluate("location.hash"))
+        pg.close()
+
     def test_words(self):
         with open(d1_parts.WORDS, encoding="utf-8") as f:
             words = f.read()

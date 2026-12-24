@@ -137,6 +137,13 @@ and `--parts-ref` naming the released commit, set `dpad_next` to `""`, take `"ne
 `"version"` there, and build. The rules change by themselves then: from that version on the software can be told which parts are
 missing, so their pins are free in every build. The D-pad's pins are in `docs/d1/wiring.md`, in a table of their own.
 
+The card reader is optional: no set but "One of everything" has it, and `bom.md` lists it under "Everything else". Another reader is one
+more entry in `parts` of `site/data/d1-parts.json`, once the package's table has a driver for it and `WIRES` has its wires. Give it a `pick`
+(the word on its button) and a `buy` of its own with a price, as the 1.3 inch screen has, so that the totals do not count two readers. The
+picker then offers a choice between them. `{{status:newer}}` in `mod-nfc.md` says that the results are from software nobody can install yet:
+when that version is released, make it `board`, and change the same words in `intro.md`, `modules.md`, `status.md`, `flipper-map.md`,
+`site/pages/d1.html`, `site/pages/d1-parts.html` and `site/data/d1.json` (look for "newer").
+
 `--rpcortex`, `--packages`, `--parts-ref` and `--released-ref` name other places and branches. A new part also needs its words in
 `site/data/d1-parts.json` and its wires in `WIRES`; the build stops until it has them. A page of its own style names it with
 `styles:` at the top of the page.

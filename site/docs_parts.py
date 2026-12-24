@@ -24,6 +24,8 @@ ROOT = os.path.dirname(HERE)
 STATUS = {
     "board": ("ok", "Works on a real board", "It has run on a Pico 2 W with this software."),
     "desk": ("wait", "Not tried on a board yet", "The software is written and tested on a computer. It has not been tried with the real part wired up yet."),
+    # the part ran, but not yet with the version people can install; "board" once that one is out
+    "newer": ("wait", "Tried with newer software", "It has run on a Pico 2 W with software that is newer than version 1.9.0 and that you cannot install yet. We have not measured it with 1.9.0."),
     "detect": ("wait", "Only sees a signal today", "It can tell that the part is working. It cannot learn, decode or send a remote yet."),
 }
 

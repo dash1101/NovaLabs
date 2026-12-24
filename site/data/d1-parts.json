@@ -30,7 +30,7 @@
   "buy_notes": {"2 antennas": "One for each radio. The price is for two."},
   "sets": [
     {"id": "starter", "title": "Starter", "text": "The screen and the controls", "parts": []},
-    {"id": "radios", "title": "Starter and radios", "text": "Adds NFC, sub-GHz and LoRa", "parts": ["pn532", "cc1101", "sx1276"]},
+    {"id": "radios", "title": "Starter and radios", "text": "Adds sub-GHz and LoRa", "parts": ["cc1101", "sx1276"]},
     {"id": "all", "title": "One of everything", "text": "Leaves no pin free", "parts": ["pn532", "cc1101", "sx1276", "vs1838b", "ds1990", "neo-m8n", "dht11", "microsd", "piezo", "motor", "led", "divider"]}
   ],
   "base": ["Breadboard and jumper wires"],
@@ -51,8 +51,8 @@
       "roles": {"enc_sw": "D-pad OK"}, "status": {"tone": "wait", "head": "Not tried on a board yet", "text": "The software for it is written and tested on a computer. Nobody has wired one up yet."},
       "buy": [{"name": "5-way switch", "what": "5 push buttons, or one 5-way navigation switch module", "price": "$1 to $2", "low": 1, "high": 2, "when": "December 2026", "find": "5-way navigation switch module"}, "2 push buttons"],
       "tips": ["You do not need resistors for these.", "A small four-legged button has its legs joined in pairs. If it seems to be pressed all the time, turn it a quarter turn.", "On a 5-way module, SET and RST are two more buttons. You can use them for Back and Home. If the module has a VCC pin, give it 3V3, never 5 V."]},
-    "pn532": {"short": "NFC reader", "title": "NFC reader (PN532)", "does": "Reads tap cards and tags.", "volts": "3.3 V", "wires": ["nfc"], "guide": "mod-nfc", "buy": ["PN532 NFC module"],
-      "tips": ["Set the two tiny switches on the module to I2C first. It only looks at them when it gets power.", "SDA and SCL go to the same two pins as the screen. That is right: they share them.", "Metal behind the module makes it read worse."]},
+    "pn532": {"short": "NFC reader", "title": "NFC reader (PN532)", "pick": "PN532", "does": "Reads tap cards and tags, and saves them.", "volts": "3.3 V", "wires": ["nfc"], "guide": "mod-nfc", "buy": ["PN532 NFC module"],
+      "tips": ["Hold the card still. On our breadboard, a card that lay still was found 150 times out of 150, and reading and saving a whole MIFARE Classic 1K took about 4 to 5 seconds.", "It reads and saves only. It cannot imitate a MIFARE Classic card.", "Elechouse, the maker of the common red board, warns of copies that perform badly.", "Set the two tiny switches on the module to I2C first. It only looks at them when it gets power.", "SDA and SCL go to the same two pins as the screen. That is right: they share them.", "Metal behind the module makes it read worse."]},
     "cc1101": {"short": "Sub-GHz radio", "title": "Sub-GHz radio (CC1101)", "does": "Records your own simple remotes and sends them again.", "volts": "3.3 V, never 5 V", "wires": ["cc1101"], "guide": "mod-subghz", "buy": ["CC1101 module", "2 antennas"],
       "tips": ["Connect the antenna before you send anything. Sending without one can damage the radio.", "Module and antenna are made for one band. Buy both for the same one.", "Remotes with a changing code, like most car keys, will not work. That is by design."]},
     "sx1276": {"short": "LoRa radio", "title": "LoRa radio (SX1276)", "does": "Sends short messages a long way, to a second device like it.", "volts": "3.3 V, never 5 V", "wires": ["lora"], "guide": "mod-lora",

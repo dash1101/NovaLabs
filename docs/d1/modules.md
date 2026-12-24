@@ -9,7 +9,7 @@ These are all the parts that Phylax D1 1.9.0 supports. Add them one at a time, i
 | [Knob and buttons](mod-knob.md) | Controls everything | 9 | None. It is part of the basic build. |
 | [Sub-GHz radio (CC1101)](mod-subghz.md) | Records and replays remotes | 7 | None |
 | [LoRa (SX1276)](mod-lora.md) | Sends short messages far | 7 | None |
-| [NFC reader (PN532)](mod-nfc.md) | Reads tap cards | 4 | None |
+| [NFC reader (PN532)](mod-nfc.md) | Reads and saves tap cards. Optional, and not in the recommended parts. | 4 | None |
 | [Infrared receiver](mod-ir.md) | Sees a remote's signal | 3 | None |
 | [GPS](mod-gps.md) | Position and time | 4 | None |
 | [microSD card](mod-sd.md) | Opens files | 6 | None |
@@ -20,8 +20,8 @@ These are all the parts that Phylax D1 1.9.0 supports. Add them one at a time, i
 
 "None" means the part already has its own place in the pin map.
 
-> **Tried on a board so far:** the screen and the knob. The software for all the other parts is written and tested on a
-> computer. The parts themselves have not been tried with it on a real board yet. If you try one,
+> **Tried on a board so far:** the screen and the knob, and the NFC reader with software newer than 1.9.0. The software for all the
+> other parts is written and tested on a computer. Those parts have not been tried with it on a real board yet. If you try one,
 > [tell us how it went](https://phylaxlabs.app/contact).
 
 ## How to add a part

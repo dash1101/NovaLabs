@@ -61,8 +61,8 @@ That is enough for a first start. Next: [install the software](install.md).
 Come back here once the screen works. Each part has [its own page](modules.md) with its wires and a
 test. Two groups of parts share wires, and that is how it should be:
 
-- **The screen and the NFC reader** share GPIO 0 and 1. Both wires of the NFC reader go to the same places as
-  the screen's.
+- **The screen and the NFC reader**, if you add one, share GPIO 0 and 1. Both data wires of the reader go to the same places
+  as the screen's.
 - **The CC1101, the LoRa radio and the card slot** share GPIO 16, 18 and 19. Each one also has a wire of its
   own, called CS, that tells it when it is being spoken to.
 

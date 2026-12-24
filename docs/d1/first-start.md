@@ -71,4 +71,4 @@ If the hour is wrong, change **Timezone** on the same screen. To join Wi-Fi by i
 ## Next
 
 - [Find your way around](controls.md): the controls, the home screen and typing.
-- [Add a part](modules.md): a radio, NFC, GPS and more.
+- [Add a part](modules.md): a radio, GPS, an NFC reader and more.

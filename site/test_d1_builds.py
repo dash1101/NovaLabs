@@ -158,6 +158,13 @@ class Builds(sim.Run):
         self.has(["ssd1309", "ec11"])
         knob = self.controls_row()
 
+        # The recommended set has no card reader, and the software says so by itself.
+        p.goto("about:blank"); p.goto(self.base + "d1-parts.html"); p.click("[data-set=radios]")
+        want = self.link(["ssd1309", "ec11", "cc1101", "sx1276"])
+        self.ok(p.evaluate("location.hash") == want, "the recommended set: " + p.evaluate("location.hash"))
+        self.device(want)
+        self.has(["ssd1309", "ec11", "cc1101", "sx1276"], what="the recommended set")
+
         # From the picker to the simulator, a restart, and back, with the choice kept each time.
         p.goto(self.base + "d1-parts.html")
         p.check("input[value=sh1106]"); p.check("input[value=dpad]")
