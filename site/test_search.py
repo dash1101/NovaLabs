@@ -53,6 +53,8 @@ def main():
     url = "http://127.0.0.1:%d/" % server.server_port
     with open(os.path.join(ROOT, "site", "data", "d2_features.json"), encoding="utf-8") as f:
         groups = json.load(f)["groups"]
+    for g in groups:
+        g["features"] = [x for x in g["features"] if not x.get("newer")]                  # those wait for the next simulator
     cards = sum(len(g["features"]) for g in groups)
 
     with sync_playwright() as p:
