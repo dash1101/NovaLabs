@@ -1,6 +1,6 @@
 {
   "name": "Phylax",
-  "formerly": "formerly NovaLabs",
+  "formerly": "",
   "status": {
     "text": "",
     "tone": "warn",
@@ -9,21 +9,16 @@
   },
   "nav": [
     {
-      "label": "Projects",
-      "href": "index.html#projects"
+      "label": "Phylax D",
+      "href": "d.html",
+      "key": "d",
+      "also": [
+        "d1",
+        "d2"
+      ]
     },
     {
-      "label": "Phylax D1",
-      "href": "d1.html",
-      "key": "d1"
-    },
-    {
-      "label": "Phylax D2",
-      "href": "d2.html",
-      "key": "d2"
-    },
-    {
-      "label": "Guides",
+      "label": "Docs",
       "href": "docs/index.html",
       "key": "docs"
     },
@@ -60,7 +55,7 @@
       "href": "d2.html"
     },
     {
-      "label": "Guides",
+      "label": "Docs",
       "href": "docs/index.html"
     },
     {
