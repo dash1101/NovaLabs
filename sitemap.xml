@@ -2,7 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://phylaxlabs.app/</loc></url>
   <url><loc>https://phylaxlabs.app/compare</loc></url>
-  <url><loc>https://phylaxlabs.app/contact</loc></url>
   <url><loc>https://phylaxlabs.app/d1</loc></url>
   <url><loc>https://phylaxlabs.app/d1-parts</loc></url>
   <url><loc>https://phylaxlabs.app/d1-sim</loc></url>
@@ -59,6 +58,7 @@
   <url><loc>https://phylaxlabs.app/docs/d2/software</loc></url>
   <url><loc>https://phylaxlabs.app/donate</loc></url>
   <url><loc>https://phylaxlabs.app/privacy</loc></url>
+  <url><loc>https://phylaxlabs.app/socials</loc></url>
   <url><loc>https://phylaxlabs.app/terms</loc></url>
   <url><loc>https://phylaxlabs.app/want</loc></url>
 </urlset>

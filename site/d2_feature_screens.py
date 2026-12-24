@@ -8,7 +8,7 @@
     ... site/d2_feature_screens.py --sheet a.png    all of them on one picture as well
 
 The features are in site/data/d2_features.json, and site/d2_feature_scenes.js has the keys that lead to each one. The
-panel's own pixels go into img/d2/features/<id>.webp, lossless. A scene that no longer finds its way is named, its old
+panel's own pixels go into img/d2/features/<id>.webp, and in the D2's light mode into <id>-light.webp, lossless. A scene that no longer finds its way is named, its old
 picture stays, and the exit code is 1. After it: look at the pictures, then python3 site/build.py.
 """
 import argparse
@@ -26,7 +26,7 @@ import d2_screens
 ROOT = d2_screens.ROOT
 OUT = os.path.join(ROOT, "img", "d2", "features")
 
-TAKE = """async (name) => {
+TAKE = """async ([name, light]) => {
   const L = await import('/js/d2-live.js'), S = (await import('/site/d2_feature_scenes.js')).SCENES;
   if (!S[name]) return { failed: 'site/d2_feature_scenes.js has no scene of this name' };
   let d;
@@ -35,13 +35,14 @@ TAKE = """async (name) => {
   try {
     window.mod ||= L.module('/d2-sim/');
     d = await L.Device.on('/d2-sim/', await window.mod);
+    if (light) { d.sim.sim_setting_put(11, 1); await d.wait(600); }          // SET_LIGHT in d2data.h
     await S[name](d);
     return out();
   } catch (e) { return Object.assign(d ? out() : {}, { failed: String(e.message || e) }); }
 }"""
 
 
-def take(names, sim, chrome):
+def take(names, sim, chrome, light=False):
     """[(name, picture or None, title, why it failed or None)] of these scenes, from the simulator in the folder `sim`."""
     from PIL import Image
     from playwright.sync_api import sync_playwright
@@ -54,7 +55,7 @@ def take(names, sim, chrome):
         pg = b.new_page()
         pg.goto("http://127.0.0.1:%d/robots.txt" % server.server_port)
         for n in names:
-            r = pg.evaluate(TAKE, n)
+            r = pg.evaluate(TAKE, [n, light])
             im = None
             if r.get("picture"):
                 im = Image.frombytes("RGBA", (320, 240), base64.b64decode(r["picture"])).convert("RGB")
@@ -78,6 +79,8 @@ def main():
         feats = {x["id"]: x for g in json.load(f)["groups"] for x in g["features"]}
     names, bad = a.only or list(feats), 0
     shots = take(names, None if a.newer else a.sim, a.chrome)
+    if not a.newer:
+        shots += [(n + "-light", im, title, why) for n, im, title, why in take(names, a.sim, a.chrome, True)]
     if a.sheet:
         d2_screens.sheet(a.sheet, [(n + (" FAILED" if why else ""), im) for n, im, _, why in shots if im])
     for n, im, title, why in shots:
@@ -98,7 +101,7 @@ def main():
         os.makedirs(OUT, exist_ok=True)
         with open(os.path.join(OUT, n + ".webp"), "wb") as o:
             o.write(to.getvalue())
-        print("%-12s %-20s %5.1f KB" % (n, title, len(to.getvalue()) / 1024))
+        print("%-18s %-20s %5.1f KB" % (n, title, len(to.getvalue()) / 1024))
     return 1 if bad else 0
 
 

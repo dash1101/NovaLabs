@@ -3,7 +3,7 @@
 One entry in there is one card. Its fields:
 
     id      also the card's address, d2-features#id, the name of its scene in site/d2_feature_scenes.js, and of its
-            picture, img/d2/features/<id>.webp (site/d2_feature_screens.py takes them)
+            pictures, img/d2/features/<id>.webp and <id>-light.webp for the light theme (site/d2_feature_screens.py takes them)
     name    short
     line    one plain sentence about what it does for you
     alt     what the picture shows
@@ -69,8 +69,9 @@ def problems():
         if x["id"] in seen or x["id"] in {"g-" + o["id"] for o in groups}:
             bad("this id is there twice")
         seen.add(x["id"])
-        if not os.path.exists(os.path.join(ROOT, PICTURES, x["id"] + ".webp")):
-            bad("there is no picture %s%s.webp: run site/d2_feature_screens.py --only %s" % (PICTURES, x["id"], x["id"]))
+        for kind in ("", "-light"):
+            if not os.path.exists(os.path.join(ROOT, PICTURES, x["id"] + kind + ".webp")):
+                bad("there is no picture %s%s%s.webp: run site/d2_feature_screens.py --only %s" % (PICTURES, x["id"], kind, x["id"]))
         if x["id"] not in scenes:
             bad("site/d2_feature_scenes.js has no scene for it")
         if "open" in x and x["open"] not in names:
@@ -78,7 +79,7 @@ def problems():
         if "press" in x and x["press"] not in buttons and not x.get("newer"):
             bad("the simulator's page has no button %r" % x["press"])
     for f in sorted(os.listdir(os.path.join(ROOT, PICTURES))) if os.path.isdir(os.path.join(ROOT, PICTURES)) else []:
-        if f[:-5] not in seen:
+        if re.sub(r"(-light)?\.webp$", "", f) not in seen:
             out.append("%s%s belongs to no feature" % (PICTURES, f))
     return out
 
@@ -93,18 +94,23 @@ def hint(x):
 
 
 def card(x, root):
-    path = PICTURES + x["id"] + ".webp"
-    full = os.path.join(ROOT, path)
-    w, h = picture_size(full) if os.path.exists(full) else (320, 240)
+    # one for each theme: the hidden one is lazy, so it is not fetched
+    pics = ""
+    for kind, cls in (("", "on-dark-only"), ("-light", "on-light-only")):
+        path = PICTURES + x["id"] + kind + ".webp"
+        full = os.path.join(ROOT, path)
+        w, h = picture_size(full) if os.path.exists(full) else (320, 240)
+        pics += ('<img class="%s" src="%s%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async">'
+                 % (cls, root, path, w, h, html.escape(x["alt"], quote=True)))
     about = '<span class="vh">: %s</span>' % html.escape(x["name"])
     links = '<a href="%sd2-sim/%s">Try it%s</a>' % (root, "?open=" + x["open"] if x.get("open") else "", about)
     if x.get("guide"):
         name, _, frag = x["guide"].partition("#")
         links += '<a href="%sdocs/d2/%s.html%s">Guide%s</a>' % (root, name, "#" + frag if frag else "", about)
     tip = '<p class="f-tip">%s</p>' % hint(x) if hint(x) else ""
-    return ('<li class="f-card" id="%s"><div class="f-pic"><img src="%s%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"></div>'
+    return ('<li class="f-card" id="%s"><div class="f-pic">%s</div>'
             '<div class="f-txt"><h3>%s</h3><p>%s</p></div><div class="f-go"><div>%s</div>%s</div></li>'
-            % (x["id"], root, path, w, h, html.escape(x["alt"], quote=True), html.escape(x["name"]), html.escape(x["line"]), links, tip))
+            % (x["id"], pics, html.escape(x["name"]), html.escape(x["line"]), links, tip))
 
 
 def blocks(root):
