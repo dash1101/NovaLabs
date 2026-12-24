@@ -109,7 +109,16 @@ function recall() {
 let picked = false, given = 0;                     // given: what the page last put
 const siteLight = () => (document.documentElement.dataset.theme === 'light' ? 1 : 0);
 function follow() { if (!sim || picked) return; given = siteLight(); if (sim.sim_setting(SET_LIGHT) !== given) sim.sim_setting_put(SET_LIGHT, given); }
-document.addEventListener('themechange', follow);
+// One of two may have a look of its own, 'dark' or 'light': the case and the screen. '' follows the page, as at first.
+let look = '';
+function wearIt() {
+  const root = document.documentElement, to = look || window.siteTheme?.theme || 'dark';
+  if (root.dataset.theme !== to) { root.dataset.theme = to; document.dispatchEvent(new Event('themechange')); }
+  if (window.frameElement) window.frameElement.style.colorScheme = look;       // else the browser puts a sheet behind a frame of the other kind
+}
+const setLook = (v) => { look = v === 'light' || v === 'dark' ? v : ''; picked = false; wearIt(); follow(); };
+document.addEventListener('themechange', () => { wearIt(); follow(); });
+if (AS) { try { setLook(new URLSearchParams(parent.location.search).get(AS === 1 ? 'left' : 'right')); } catch { /* somebody else's page around it */ } }
 function remember() {
   if (AS) return;                                  // two on a page are not the one somebody has set up
   try { localStorage.setItem(KEEP, JSON.stringify({ theme: sim.sim_setting(SET_THEME), upright: sim.sim_setting(SET_UPRIGHT), light: picked ? sim.sim_setting(SET_LIGHT) : undefined })); } catch { /* not kept */ }
@@ -398,6 +407,7 @@ const TRY = {
   game: async (d) => { await d.open('Apps', 'Signal Stack'); await d.sleep(400); await d.tap(OK, 300); },
   shell: async (d) => { await d.open('Tools', 'Shell'); await d.sleep(300); await d.type(canRun ? 'cd\nls\nps\n' : 'ls\nps\necho hello\n'); },
   web: async (d) => { await d.open('Apps', 'Browser'); await d.sleep(500); await d.row('https://lakes.example/heron.html'); await d.tap(OK, 1500); for (let i = 0; i < 9; i++) await d.tap(DOWN, 420); },
+  weather: async (d) => { await d.open('Apps', 'Weather'); await d.sleep(2600); await d.tap(DOWN, 500); await d.tap(OK, 1200); for (let i = 0; i < 8; i++) await d.tap(RIGHT, 260); await d.sleep(900); await d.tap(BACK, 500); await d.tap(UP, 400); await d.tap(LEFT, 400); await d.tap(OK, 900); await d.tap(OK, 300); },
   store: async (d) => {
     await d.open('Tools', 'App Store');
     const item = () => text(sim.sim_item()), title = () => text(sim.sim_title());
@@ -414,6 +424,14 @@ const TRY = {
     await d.open('Tools', 'Shell'); await d.sleep(300); await d.type('calc 6*7\n');
   },
   switch: async (d) => { await d.open('Wireless', 'Sub-GHz'); await d.sleep(1300); if (d.alive()) setRadios(false); await d.sleep(3400); if (d.alive()) setRadios(true); },
+  friend: async (d) => {                         // Juniper shares where she is and walks; then the map, at her, and the way there
+    if (!radios) setRadios(true);
+    await d.open('Messages'); await d.row('Juniper'); await d.tap(OK, 700);
+    if (!d.alive()) return;
+    sim.sim_friend(1); await d.sleep(2600); await d.tap(UP, 700); await d.tap(OK, 1800);
+    if (!d.alive() || text(sim.sim_title()) !== 'Maps') return;
+    await d.sleep(2200); await d.tap(OK, 700); await d.tap(OK, 1500); if (d.alive() && text(sim.sim_title()) === 'Person') await d.tap(OK, 300);
+  },
   gps: async (d) => { await d.open('Sensors', 'GPS'); await d.sleep(1700); await d.tap(RIGHT, 200); },
   drive: async (d) => { await d.open('Apps', 'Maps'); await d.sleep(900); await d.tap(OK, 500); for (let i = 0; i < 5; i++) await d.tap(RIGHT, 170); await d.tap(OK, 500); await d.row('Wardrives'); await d.tap(OK, 700); await d.row('sample-drive-1.wigle.csv'); await d.tap(OK, 600); await d.tap(RIGHT, 300); await d.tap(OK, 600); },
 };
@@ -491,7 +509,7 @@ addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() =>
 const AT = {
   wifi: ['Wireless', 'Wi-Fi'], bluetooth: ['Wireless', 'Bluetooth'], subghz: ['Wireless', 'Sub-GHz'], lora: ['Wireless', 'LoRa'],
   nfc: ['Wireless', 'NFC'], '125khz': ['Wireless', '125 kHz'], infrared: ['Wireless', 'Infrared'], messages: ['Messages'],
-  maps: ['Apps', 'Maps'], browser: ['Apps', 'Browser'], notes: ['Apps', 'Notes'], stack: ['Apps', 'Signal Stack'],
+  maps: ['Apps', 'Maps'], browser: ['Apps', 'Browser'], weather: ['Apps', 'Weather'], notes: ['Apps', 'Notes'], stack: ['Apps', 'Signal Stack'],
   gps: ['Sensors', 'GPS'], wardrive: ['Sensors', 'Wardrive'], battery: ['Sensors', 'Battery'],
   files: ['Tools', 'Files'], store: ['Tools', 'App Store'], shell: ['Tools', 'Shell'], tailnet: ['Tools', 'Tailnet'], capture: ['Tools', 'Capture'],
   settings: ['System', 'Settings'], tasks: ['System', 'Task Manager'], about: ['System', 'About'], quick: [],
@@ -542,7 +560,7 @@ try {
   // for two.js: her files, and frames in; `out` is set by it
   const files = () => { const n = sim.sim_give(); return new Uint8Array(sim.memory.buffer, sim.sim_wire(), n).slice(); };
   const air = (bytes, us) => coming.push({ bytes, left: us / 1000 });
-  window.d2 = { files, air, out: null, row, run, sound, sim, text, canRun, startOs, get os() { return os; }, down, up, arm, flip, setRadios, view };
+  window.d2 = { look: setLook, files, air, out: null, row, run, sound, sim, text, canRun, startOs, get os() { return os; }, down, up, arm, flip, setRadios, view };
 } catch (err) {
   wait.textContent = location.protocol === 'file:' ? 'Open this page from a web server: python3 -m http.server' : 'This browser cannot run it.';
   console.error(err);
