@@ -3,7 +3,8 @@
 
     python3 site/d2_model.py                      the model, from ../hardware/phylax-d2/case
     python3 site/d2_model.py --case DIR           the model, from another case folder (a new design)
-    python3 site/d2_model.py --stills             the model, then the stills in img/d2/render/
+    python3 site/d2_model.py --stills --keep DIR  the model, then Cycles renders of it with a solid case, in DIR
+                                                  (the site's own stills: site/tour_stills.py)
 
 The model on the site today is the intro film's exterior (the chosen layout, concept A0C, with soft edges
 and metallic red controls) over the case's internals:
@@ -210,10 +211,10 @@ GROUND = (11, 11, 13)              # the page colour the stills are laid on
 
 
 def encode_stills(work):
-    """PNG renders (transparent film) -> laid on the page colour -> img/d2/render/<name>-<w>.{avif,webp,jpg}
-    (og: img/d2/render/og-1200.jpg, for the card)."""
+    """PNG renders (transparent film) -> laid on the page colour -> <name>-<w>.{avif,webp,jpg} beside them. The case is solid
+    in these; the site shows it see-through."""
     from PIL import Image
-    dst = os.path.join(ROOT, "img", "d2", "render")
+    dst = work
     for name, widths in STILLS.items():
         raw = os.path.join(work, "still_%s.png" % name)
         if not os.path.exists(raw):
@@ -222,7 +223,7 @@ def encode_stills(work):
         bg = Image.new("RGBA", im.size, GROUND + (255,))
         src = os.path.join(work, "flat_%s.png" % name)
         Image.alpha_composite(bg, im).convert("RGB").save(src)
-        if name == "og":                  # the picture for the link-preview card, site/og-d2.html
+        if name == "og":
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", "scale=1200:-2:flags=lanczos", "-q:v", "2",
                             os.path.join(dst, "og-1200.jpg")], check=True)
             continue
@@ -234,7 +235,7 @@ def encode_stills(work):
                                                                             base + ".webp"], check=True)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src] + sc + ["-c:v", "libaom-av1", "-still-picture", "1",
                            "-crf", "20", "-cpu-used", "4", "-pix_fmt", "yuv444p10le", base + ".avif"], check=True)
-        print("img/d2/render/%s-*: %s" % (name, ", ".join(str(w) for w in widths)))
+        print("%s-*: %s" % (name, ", ".join(str(w) for w in widths)))
 
 
 # ===================================================================================== Blender side

@@ -29,7 +29,7 @@ The D2 is designed and not built yet, so parts can still change.
   TI's reference design, joined to one antenna by an RF switch.
 - **LoRa:** an SX1276 on 868/915 MHz (915 MHz in the US) with its own antenna, so the mesh keeps listening
   during sub-GHz work.
-- **NFC:** an ST25R3916, the same NFC chip as the Flipper Zero. It reads, writes and emulates
+- **NFC:** an ST25R3916, the same NFC chip as the Flipper Zero. It is designed to read and write
   NFC-A, B, F and V cards and tags, ISO 15693 included, with its antenna inside the back of the
   case. It replaced the PN532 from earlier drafts.
 - **125 kHz read, write and emulate:** a front end that copies the Flipper Zero's, with the RP2350's PIO

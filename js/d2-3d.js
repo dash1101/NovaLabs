@@ -31,12 +31,17 @@ const PANEL = ['panel', 'retainer'];
 const CELL = ['cell', 'cell_foam'];
 const BACKIN = ['nfc', 'coil', 'motor', 'wifi'];
 const BACK = ['back', 'screw_H1', 'screw_H2', 'screw_H3', 'screw_H4', 'screw_S1', 'screw_S2', 'screw_S3'];
-// the antennas come off whenever a chapter looks closer or the case opens; and taken apart, the shells
-// are smoked glass
-const WHIPS_OFF = [0, 0, -0.07], SMOKED = { front_shell: 0.5, back: 0.62 };
-// The light theme dresses the same model: a frosted case you can half see into, white antennas and near-black
-// letters, by the names of the model's materials. The keys, the red rings and everything inside stay as they are.
-const FROST = { color: 0xe9ebef, rough: 0.4, op: 0.66 }, SHELLS = { front_shell: 1, back: 1 }, FROSTED = { front_shell: 0.62, back: 0.75 };
+// the antennas come off whenever a chapter looks closer or the case opens
+const WHIPS_OFF = [0, 0, -0.07], SHELLS = { front_shell: 1, back: 1 };
+// The case is see-through in both themes: smoked in the dark one, frosted in the light one. apart: how much of a shell
+// is left when the device is taken apart. edge: the color and the weight of the plastic where it turns away from the
+// eye; smoke catches the light there, frost gets darker. shine: how far a reflection covers what lies behind it.
+const CASE = {
+  dark: { color: 0x101216, rough: 0.16, op: 0.5, apart: { front_shell: 0.5, back: 0.75 }, edge: [0x7a828f, 0.9, 1.1], shine: 1 },
+  light: { color: 0xe9ebef, rough: 0.4, op: 0.66, apart: { front_shell: 0.62, back: 0.75 }, edge: [0xabadb0, 1, 0.45], shine: 0 }
+};
+// The light theme also has white antennas and near-black letters, by the names of the model's materials. The keys,
+// the red rings and everything inside stay as they are.
 const LIGHT = {
   ant_rubber: { color: 0xf1f2f4, rough: 0.5 }, ant_nut: { color: 0xc3c7ce, rough: 0.35 },
   case: { color: 0xe4e6ea, rough: 0.5 },
@@ -125,16 +130,21 @@ function addRim(mat, u) {
   mat.customProgramCacheKey = function () { return 'd2rim'; };
 }
 
-// frosted plastic looks thicker, and a little darker, where it turns away from the eye; uEdge 0 leaves it as it was
+// see-through plastic looks thicker where it turns away from the eye, and what it reflects is as bright as on a solid case
 function addEdge(mat, u) {
   mat.onBeforeCompile = function (sh) {
-    sh.uniforms.uEdge = u;
-    sh.fragmentShader = 'uniform float uEdge;\n' + sh.fragmentShader.replace(
+    sh.uniforms.uEdge = u.edge; sh.uniforms.uEdgeColor = u.color; sh.uniforms.uShine = u.shine;
+    sh.fragmentShader = 'uniform vec2 uEdge;\nuniform vec3 uEdgeColor;\nuniform float uShine;\n' + sh.fragmentShader.replace(
       '#include <normal_fragment_maps>',
       '#include <normal_fragment_maps>\n' +
-      'float edgeF = uEdge * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 1.8);\n' +
-      'diffuseColor.rgb *= 1.0 - 0.5 * edgeF;\n' +
-      'diffuseColor.a = mix(diffuseColor.a, min(1.0, diffuseColor.a * 1.45), edgeF);');
+      'float edgeF = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 1.8);\n' +
+      'diffuseColor.rgb = mix(diffuseColor.rgb, uEdgeColor, uEdge.x * edgeF);\n' +
+      'diffuseColor.a = mix(diffuseColor.a, min(1.0, diffuseColor.a * (1.0 + uEdge.y)), edgeF);').replace(
+      '#include <opaque_fragment>',
+      'vec3 shineC = reflectedLight.directSpecular + reflectedLight.indirectSpecular;\n' +
+      'float shineA = uShine * clamp(max(shineC.r, max(shineC.g, shineC.b)) * 1.6, 0.0, 1.0) * opacity;\n' +
+      'diffuseColor.a = diffuseColor.a + (1.0 - diffuseColor.a) * shineA;\n' +
+      '#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = function () { return 'd2edge'; };
 }
@@ -214,7 +224,7 @@ export function mount(box, opt) {
   const centre = new THREE.Vector3(), restBox = new THREE.Box3();
   let view = VIEWS.home, chapter = null, apart = false, killed = false, spinAz = 0;
   let screenWant = 'home', screenHave = 'home';
-  const veils = [], edge = { value: 0 };
+  const veils = [], edge = { edge: { value: new THREE.Vector2() }, color: { value: new THREE.Color() }, shine: { value: 0 } };
   const texCache = {};
   let running = false, visible = true, raf = 0, last = 0, lastInput = 0, frameSkip = false;
   let drag = null, inertia = 0, manual = false, vnow = 0;
@@ -301,15 +311,15 @@ export function mount(box, opt) {
 
   // dress the model for the page's theme: any time, also in the middle of a move
   function dress() {
-    const light = theme === 'light';
+    const light = theme === 'light', shell = CASE[theme];
     lights();
-    edge.value = light ? 1 : 0;
+    edge.color.value.set(shell.edge[0]); edge.edge.value.set(shell.edge[1], shell.edge[2]); edge.shine.value = shell.shine;
     Object.keys(parts).forEach(function (k) {
       parts[k].mats.forEach(function (mat) {
         const was = mat.userData.dark;
         let to = light && LIGHT[mat.name];
         if (to && to.part && to.part !== k) to = null;
-        if (light && mat.name === 'case' && SHELLS[k]) to = FROST;
+        if (mat.name === 'case' && SHELLS[k]) to = shell;
         if (to) mat.color.set(to.color); else mat.color.copy(was.color);
         mat.roughness = to ? to.rough : was.rough;
         mat.userData.op = to && to.op ? to.op : was.op;
@@ -317,8 +327,8 @@ export function mount(box, opt) {
         mat.needsUpdate = true;
       });
     });
-    veils.forEach(function (o) { o.renderOrder = light ? 2 : 0; });
-    Object.keys(parts).forEach(function (k) { if (apart && SMOKED[k]) { const p = parts[k]; (p.pending || {}).op = p.op.t = (light ? FROSTED : SMOKED)[k]; } });
+    veils.forEach(function (o) { o.renderOrder = 2; });
+    Object.keys(SHELLS).forEach(function (k) { if (apart && parts[k]) { const p = parts[k]; (p.pending || {}).op = p.op.t = shell.apart[k]; } });
   }
 
   // where every part goes for a view
@@ -328,7 +338,7 @@ export function mount(box, opt) {
     Object.keys(parts).forEach(function (k) {
       const p = parts[k];
       if (k === 'antennas' && !(v.whips && !apart)) out[k] = { off: new THREE.Vector3().fromArray(WHIPS_OFF), op: 0 };
-      else if (m === 'explode') out[k] = { off: p.explode.clone(), op: (theme === 'light' ? FROSTED : SMOKED)[k] || 1 };
+      else if (m === 'explode') out[k] = { off: p.explode.clone(), op: CASE[theme].apart[k] || 1 };
       else if (m[k]) out[k] = { off: new THREE.Vector3(0, m[k][0] * MM, 0), op: m[k][1] };
       else out[k] = { off: new THREE.Vector3(), op: 1 };
     });
@@ -536,7 +546,7 @@ export function mount(box, opt) {
       p.node.position.set(p.base.x + p.off[0].v, p.base.y + p.off[1].v + press, p.base.z + p.off[2].v);
       const op = p.op.v, show = op > 0.01;
       if (p.node.visible !== show) p.node.visible = show;
-      if (SHELLS[k]) veils.forEach(function (o) { if (o.userData.inPart === k) o.userData.depth.visible = theme === 'light' && op > 0.3; });
+      if (SHELLS[k]) veils.forEach(function (o) { if (o.userData.inPart === k) o.userData.depth.visible = op > 0.3; });
       p.mats.forEach(function (mat) {
         const tr = op < 0.995 || mat.userData.blend;
         if (mat.transparent !== tr) { mat.transparent = tr; mat.depthWrite = !tr; mat.needsUpdate = true; }

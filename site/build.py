@@ -207,6 +207,12 @@ class Site:
             link = ' <a href="%s">%s</a>' % (resolve(s["link"], root), s.get("link_text", "More"))
         return '<div class="statusbar" data-tone="%s">%s%s</div>' % (s.get("tone", "warn"), s["text"], link)
 
+    def mark(self, root, w, h):
+        """The Phylax mark, for a dark ground and for a light one. Every page's come from here."""
+        return ('<img class="lockup on-dark-only" src="%simg/brand/lockup-v2.svg" alt="%s" width="%d" height="%d">'
+                '<img class="lockup on-light-only" src="%simg/brand/lockup-v2-dark.svg" alt="%s" width="%d" height="%d" loading="lazy">'
+                % (root, self.site["name"], w, h, root, self.site["name"], w, h))
+
     def nav(self, active, root):
         links = ""
         for n in self.site["nav"]:
@@ -216,11 +222,10 @@ class Site:
         links += '<a class="ext" href="%s" target="_blank" rel="noopener">%s</a>' % (e["href"], e["label"])
         formerly = '<small class="formerly">%s</small>' % self.site["formerly"] if self.site.get("formerly") else ""
         return ('<header class="nav"><div class="wrap nav-in">'
-                '<a class="brand" href="%s"><img class="lockup on-dark-only" src="%simg/brand/lockup-v2.svg" alt="%s" width="85" height="40">'
-                '<img class="lockup on-light-only" src="%simg/brand/lockup-v2-dark.svg" alt="%s" width="85" height="40" loading="lazy">%s</a>'
+                '<a class="brand" href="%s">%s%s</a>'
                 '<button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>'
                 '<nav id="menu" class="menu" aria-label="Main">%s</nav>%s</div></header>'
-                % (root, root, self.site["name"], root, self.site["name"], formerly, links, theme_button()))
+                % (root, self.mark(root, 85, 40), formerly, links, theme_button()))
 
     def moved(self):
         """The notice for visitors the old domain redirected here (?from=novalabs); ds/ds.js shows it."""
@@ -242,10 +247,9 @@ class Site:
             ext = ' target="_blank" rel="noopener"' if n["href"].startswith("http") else ""
             links += '<a href="%s"%s>%s</a>' % (resolve(n["href"], root), ext, n["label"])
         return ('<footer class="foot"><div class="wrap foot-in">'
-                '<a class="brand" href="%s"><img class="wordmark on-dark-only" src="%simg/brand/wordmark-v2.svg" alt="%s" width="88" height="31">'
-                '<img class="wordmark on-light-only" src="%simg/brand/wordmark-v2-dark.svg" alt="%s" width="88" height="31" loading="lazy"></a>'
+                '<a class="brand" href="%s">%s</a>'
                 '<div class="foot-links">%s</div><small>%s</small></div></footer>'
-                % (root, root, self.site["name"], root, self.site["name"], links, self.site["copyright"]))
+                % (root, self.mark(root, 76, 36), links, self.site["copyright"]))
 
     def page(self, meta, body, root):
         title = meta.get("window_title") or (meta["title"] if meta["title"] == self.site["name"]
@@ -478,7 +482,7 @@ def check(out_dir, written):
     for old, new in load("site.json").get("redirects", {}).items():
         if new + ".html" not in pages or old in pages:
             problems.append("site.json: the old address %s forwards to %s, which is not a page" % (old, new))
-    problems += guide_pages().notice_problems(pages)
+    problems += guide_pages().notice_problems(pages) + mark_problems(out_dir)
     ids = {p: set(re.findall(r'\bid="([^"]+)"', t)) for p, t in pages.items()}
     for p, text in pages.items():
         if "{{" in text:
@@ -508,6 +512,29 @@ def check(out_dir, written):
                 problems.append("%s: %s=%s does not exist" % (p, attr, url))
             elif frag and target in ids and frag not in ids[target]:
                 problems.append("%s: %s has no #%s" % (p, target, frag))
+    return problems
+
+
+def mark_problems(out_dir):
+    """There is one Phylax mark, drawn in img/brand/profile-v2.svg, with "hylax" tucked under the P's spark. Every copy
+    has that drawing in it (site/brand_icons.py makes them; the simulator's come with it), and nothing shows the
+    older wordmark, where the letters stand beside the P."""
+    problems = []
+
+    def read(rel):
+        with open(os.path.join(out_dir, rel), encoding="utf-8") as f:
+            return f.read()
+    drawing = re.search(r'fill="url\(#bg\)"/>\s*(.*?)\s*</svg>', read("img/brand/profile-v2.svg"), re.S).group(1)
+    for rel in ("img/brand/lockup-v2.svg", "img/brand/lockup-v2-dark.svg", "img/brand/profile-v2-circle.svg", "logo.svg",
+                "favicon.svg", "d2-sim/phylax.svg", "d2-sim/phylax-dark.svg"):
+        dark = drawing.replace('fill="#ffffff"', 'fill="#0b0c0f"')
+        if (dark if "-dark" in rel else drawing) not in read(rel):
+            problems.append("%s is not the mark of img/brand/profile-v2.svg" % rel)
+    for dp, dirs, files in os.walk(out_dir):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("site", "vendor", "img")]
+        for f in files:
+            if f.endswith((".html", ".css", ".js")) and re.search(r"wordmark[\w-]*\.(svg|png)", read(os.path.join(dp, f))):
+                problems.append("%s shows the old wordmark; the mark is img/brand/lockup-v2.svg" % os.path.relpath(os.path.join(dp, f), out_dir))
     return problems
 
 

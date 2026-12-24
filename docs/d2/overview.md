@@ -31,7 +31,7 @@ The D1 runs on a Raspberry Pi Pico 2 W. Some features cannot be met on that hard
 | 125 kHz | no | read, write and emulate |
 | GPS | optional add-on | built in |
 | Memory | 520 KB of RAM | 520 KB of RAM, plus 8 MB of PSRAM |
-| NFC | PN532: read and save | ST25R3916: read, write and emulate |
+| NFC | PN532: read and save | ST25R3916: designed to read and write |
 | Turning the radios off | Wi-Fi and Bluetooth, in software (Incognito) | every radio, with a switch |
 | Audio | buzzer | built-in speaker and microphone: voice memos over LoRa, with push-to-talk planned |
 | Both cores | yes (RPCortex v2) | yes |
