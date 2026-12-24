@@ -32,9 +32,9 @@
       "href": "index.html#about"
     },
     {
-      "label": "Contact",
-      "href": "contact.html",
-      "key": "contact"
+      "label": "Socials",
+      "href": "socials.html",
+      "key": "socials"
     },
     {
       "label": "Donate",
@@ -64,8 +64,8 @@
       "href": "docs/index.html"
     },
     {
-      "label": "Contact",
-      "href": "contact.html"
+      "label": "Socials &amp; contact",
+      "href": "socials.html"
     },
     {
       "label": "Donate",
@@ -94,6 +94,7 @@
     "button": "Got it"
   },
   "redirects": {
+    "contact.html": "socials",
     "docs/novad1-bom.html": "docs/d1/bom",
     "docs/novad1-flipper-map.html": "docs/d1/flipper-map",
     "docs/novad1-radio.html": "docs/d1/radio",
