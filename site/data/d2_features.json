@@ -101,6 +101,16 @@
      "then": "Contacts",
      "guide": "people#contact-pictures",
      "words": "photo avatar portrait contacts people"
+    },
+    {
+     "id": "person",
+     "name": "Each friend, your way",
+     "line": "Make somebody a favorite, mute them, choose how often they may ring you, or block them.",
+     "alt": "Juniper's page: switches for Favorite, May ring me and Mute rings",
+     "open": "messages",
+     "then": "open Juniper and press Right",
+     "guide": "people#messages",
+     "words": "favorite mute block contact settings per person read receipts limit rename"
     }
    ]
   },
@@ -116,6 +126,15 @@
      "alt": "A street map of a park in Honolulu with a blue dot in it",
      "open": "maps",
      "words": "map navigation street offline openstreetmap location position tracker"
+    },
+    {
+     "id": "mapget",
+     "name": "More street maps",
+     "line": "Designed to fetch the street map of a place over Wi-Fi and keep it on the memory card.",
+     "alt": "A list of street maps with their sizes, each with a Get button",
+     "open": "maps",
+     "then": "press OK, then Settings and Street maps",
+     "words": "download map region state offline openstreetmap data"
     },
     {
      "id": "search",
@@ -167,7 +186,7 @@
      "line": "Designed to show where you are, how high up, and which satellites it hears, and to keep a track of your walk.",
      "alt": "A circle with nine satellites, six of them in use",
      "open": "gps",
-     "words": "satellite position coordinates latitude longitude altitude track log tracker"
+     "words": "satellite position coordinates latitude longitude altitude track log tracker track log"
     },
     {
      "id": "drives",
@@ -208,7 +227,7 @@
      "alt": "Two weather sensors with their temperature, humidity and battery",
      "open": "weather",
      "then": "press OK on Outside",
-     "words": "temperature humidity thermometer acurite weather station 433 rtl_433"
+     "words": "temperature humidity thermometer acurite weather station 433 rtl_433 log table"
     },
     {
      "id": "listen",
@@ -228,7 +247,7 @@
      "open": "settings",
      "then": "Radio rules",
      "guide": "first-setup#only-the-united-states",
-     "words": "fcc legal law region bands transmit united states limits"
+     "words": "fcc legal law region bands transmit united states limits region country"
     }
    ]
   },
@@ -408,12 +427,30 @@
      "words": "tailscale vpn remote access ssh server computer"
     },
     {
+     "id": "ssh",
+     "name": "Log in from a computer",
+     "line": "Designed to let you use the D2's command line from your own computer over SSH. Off until you set a password for it.",
+     "alt": "The Lock page with the switch Computers may log in",
+     "open": "settings",
+     "then": "open Lock",
+     "guide": "lock#let-a-computer-log-in",
+     "words": "ssh remote terminal login network console"
+    },
+    {
      "id": "store",
      "name": "App Store",
      "line": "Find and install more programs on the device itself.",
      "alt": "A list of packages: tailnet, httpd, backup",
      "open": "store",
      "words": "apps packages install download pkg software"
+    },
+    {
+     "id": "plugins",
+     "name": "Apps from other people",
+     "line": "The D2 is designed to run small apps that anybody can write, next to the ones that come with it.",
+     "alt": "The App Store with the tab Apps: Messages, Maps, Browser and Weather",
+     "open": "store",
+     "words": "plugin plugins extension develop write app sdk wasm program third party community"
     }
    ]
   },
@@ -440,6 +477,15 @@
      "words": "file rename delete move organize"
     },
     {
+     "id": "usb",
+     "name": "More than a charging port",
+     "line": "The USB-C port is planned to act as a drive, as a security key, or as a keyboard that types your scripts, on computers you may use.",
+     "alt": "The file hello-world.txt, a BadUSB script of six lines, with the button Run it",
+     "open": "files",
+     "then": "open BadUSB",
+     "words": "usb badusb ducky keyboard script security key u2f fido mass storage flash drive"
+    },
+    {
      "id": "pictures",
      "name": "Pictures",
      "line": "Look at photos in JPEG, PNG, GIF and BMP, and go close.",
@@ -460,7 +506,7 @@
     {
      "id": "shell",
      "name": "Shell",
-     "line": "RPCortex's own command line, right on the device.",
+     "line": "RPCortex's own command line, right on the device: files, networks, programs and more.",
      "alt": "The Shell after two commands, uptime and ps",
      "open": "shell",
      "words": "terminal command line console rpcortex ssh commands"
@@ -508,6 +554,17 @@
      "words": "pin password code passcode security unlock"
     },
     {
+     "id": "autolock",
+     "name": "Locks by itself",
+     "line": "Pick how many minutes it may lie there before it asks for your code.",
+     "alt": "The Lock page: locked with a PIN, and Lock by itself after some minutes",
+     "open": "settings",
+     "then": "open Lock and set a PIN",
+     "guide": "lock",
+     "words": "auto lock timeout minutes screen off pin",
+     "newer": true
+    },
+    {
      "id": "notices",
      "name": "Notifications on the lock screen",
      "line": "See who wrote and when, and never what they said.",
@@ -549,12 +606,12 @@
     {
      "id": "computers",
      "name": "Trusted computers",
-     "line": "Choose which computers may ask to use the D2, and remove one at any time.",
+     "line": "Choose which computers may ask to use its radios or unlock it, and remove one at any time.",
      "alt": "Two trusted computers, one of them connected now",
      "open": "settings",
      "then": "Computers",
      "guide": "backup#trusted-computers",
-     "words": "pc laptop usb studio pair trust computer cable"
+     "words": "pc laptop usb studio pair trust computer cable unlock ask permission radio studio"
     },
     {
      "id": "backup",
@@ -565,6 +622,14 @@
      "then": "Backup",
      "guide": "backup#back-up",
      "words": "restore save copy encrypted sd card"
+    },
+    {
+     "id": "updates",
+     "name": "Signed updates",
+     "line": "Designed to take updates over Wi-Fi or USB, and to check that each one is really from us before it is used.",
+     "alt": "The About page: the versions of RPCortex and PhylaxUI, the chip, the memory and the address",
+     "open": "about",
+     "words": "update upgrade firmware version signature about legal ota system"
     },
     {
      "id": "reset",
@@ -590,7 +655,17 @@
      "alt": "Two sliders and twelve small tiles over the home screen",
      "open": "quick",
      "guide": "first-setup#the-keys",
-     "words": "control center settings volume brightness toggle shortcut"
+     "words": "control center settings volume brightness toggle shortcut sound output speaker headphones"
+    },
+    {
+     "id": "helpkeys",
+     "name": "The keys here",
+     "line": "Not sure what a key does? The last button of the quick panel shows the keys of the page you are on.",
+     "alt": "A list of keys over the home screen: OK opens it, Back goes up one level, and more",
+     "open": "quick",
+     "then": "press the question mark",
+     "guide": "first-setup#the-keys",
+     "words": "help shortcuts buttons controls hint question mark"
     },
     {
      "id": "openapps",
@@ -612,12 +687,12 @@
     {
      "id": "quiet",
      "name": "Quiet hours",
-     "line": "Pick the hours when it stays silent. Alerts wait in their list.",
+     "line": "Silent now with Do not disturb, or by itself at the hours you pick. Alerts wait in their list.",
      "alt": "Quiet hours, switched on, from 22:00 to 07:00",
      "open": "settings",
      "then": "Sound",
      "guide": "everyday#sounds-and-menu-clicks",
-     "words": "do not disturb dnd mute silent night sleep"
+     "words": "do not disturb dnd mute silent night sleep do not disturb dnd"
     },
     {
      "id": "clock",
@@ -659,6 +734,15 @@
      "open": "battery",
      "then": "go right",
      "words": "charge health capacity cycles power"
+    },
+    {
+     "id": "powermenu",
+     "name": "Power menu",
+     "line": "Hold Power for deep sleep, a restart, safe mode or an SOS. It tells you first what would close.",
+     "alt": "The power menu: Deep sleep, Standby, Restart, Safe mode and SOS",
+     "press": "Hold the power button",
+     "guide": "everyday#the-power-menu",
+     "words": "off shut down turn off sleep restart reboot power button"
     },
     {
      "id": "saver",
@@ -737,13 +821,22 @@
      "words": "ringtone sound notification tone music ring"
     },
     {
+     "id": "feel",
+     "name": "A click, a tap, a light",
+     "line": "Designed to answer your keys and tell you news with a soft click, a light tap and a small light. Each has its own switch.",
+     "alt": "Settings with switches for vibration and the status light",
+     "open": "settings",
+     "guide": "everyday#sounds-and-menu-clicks",
+     "words": "haptic vibration motor led status light menu clicks sound feedback motion animation"
+    },
+    {
      "id": "setup",
      "name": "First setup",
      "line": "A few plain questions at the first start, and you are ready to go.",
      "alt": "The setup asks: How should it look?",
      "press": "Set it up from the start",
      "guide": "first-setup",
-     "words": "start begin welcome configure new"
+     "words": "start begin welcome configure new name time zone region"
     },
     {
      "id": "tour",
