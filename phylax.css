@@ -714,6 +714,7 @@ a.contact-card .more { margin-top: auto; padding-top: 12px; }
 /* the front page of the guides */
 .g-front { max-width: 900px; }
 .g-front .lede { margin: 8px 0 26px; }
+.fcc-note + .vh + .g-path { margin-top: 24px; }
 .g-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: s; }
 .g-path a { display: block; height: 100%; padding: 16px 18px; border: 1px solid var(--line-hi); border-radius: 14px; background: var(--ink-2); color: var(--text); text-decoration: none; }
 .g-path a:hover { border-color: var(--red-line); background: var(--ink-3); }
