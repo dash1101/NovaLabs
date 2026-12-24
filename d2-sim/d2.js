@@ -26,6 +26,7 @@ async function load() {
     web_open: (p, n) => net.open(dec.decode(new Uint8Array(sim.memory.buffer, p, n))),
     web_read: (p, cap) => net.read(new Uint8Array(sim.memory.buffer, p, cap)),
     web_close: () => net.close(),
+    now: () => performance.now(), date: (zone) => zone ? -new Date().getTimezoneOffset() : Date.now(),
     mic: (open) => sound?.mic(open) } };
   // WASI, answered with nothing: there are no files here and no console.
   for (const i of WebAssembly.Module.imports(mod)) if (i.module !== 'd2') (imports[i.module] ||= {})[i.name] = () => 0;
