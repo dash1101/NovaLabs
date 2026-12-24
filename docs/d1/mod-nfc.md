@@ -2,7 +2,23 @@
 
 NFC is the short-range radio in tap cards, key tags and phone stickers. With a **PN532** module you can see what kind of card you have, and save what is on it.
 
-{{status:desk}}
+The reader is optional. The recommended parts do without it, and you can add it at any time.
+
+{{status:newer}}
+
+## What to expect
+
+We measured this on our own breadboard in December 2026, with that newer software:
+
+- **Finding a card:** a card that lay still on the reader was found 150 times out of 150.
+- **Reading and saving:** a whole MIFARE Classic 1K card with well-known keys takes about 4 to 5 seconds.
+- **Hold the card still for all of that time.** A card that moves may be read only in part, or not at all.
+- **It reads and saves, and that is all.** It cannot imitate a MIFARE Classic card, so it does not replace the card.
+
+## Before you buy one
+
+Elechouse, the maker of the common red board, warns that there are copies which perform badly.
+Buy from a shop that takes parts back.
 
 ## Set the switches first
 
@@ -35,10 +51,10 @@ You see the card's number, called the UID, and what kind of card it is.
 
 ## Save a card
 
-**Dump & save** reads the memory as well, and writes a file. Keep the card still until it says **Saved**. A big card takes a while.
+**Dump & save** reads the memory as well, and writes a file. Keep the card still until it says **Saved**.
 
-- **NTAG and Mifare Ultralight** tags are read in full.
-- **Mifare Classic** cards are locked in blocks. The app tries the well-known factory keys. Blocks with another key stay
+- **NTAG and MIFARE Ultralight** tags are read in full.
+- **MIFARE Classic** cards are locked in blocks. The app tries the well-known factory keys. Blocks with another key stay
   unread, and the file marks them with `??`.
 - **Other cards**, such as bank cards, only give their number.
 
@@ -46,7 +62,7 @@ The files are in `/nova/codes/nfc`, with names like `card_04a1b2c3.nfc`. It is t
 
 ## What it cannot do
 
-- It cannot write to a card, and it cannot pretend to be one.
+- It cannot write to a card, and it cannot imitate one.
 - The app has no list of saved cards. Look in **Files**.
 - It cannot read 125 kHz fobs, the older kind of building key. That is a different radio.
 
@@ -56,4 +72,4 @@ Only read cards that are yours.
 
 - **no reader**: check the switches, then the wires. Unplug the board after you change a switch, because the PN532 only looks at them when it
   gets power.
-- **No card**: hold it flat and closer. Metal behind the module makes it worse.
+- **No card**, or only part of it was read: lay the card flat on the reader and do not move it. Metal behind the module makes it worse.

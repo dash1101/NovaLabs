@@ -6,8 +6,8 @@ part that is not there is simply marked as missing.
 | Build | What you get | Rough cost |
 |---|---|---|
 | **Essentials** | The screen, the knob, Wi-Fi, Bluetooth and all the tools | **{{total:Essentials}}** |
-| **Recommended** | Adds the sub-GHz radio, LoRa and NFC | **{{total:Recommended}}** |
-| **Everything** | Adds GPS, sensors, a card slot, a battery and more | **{{total:Everything else}}** |
+| **Recommended** | Adds the sub-GHz radio and LoRa | **{{total:Recommended}}** |
+| **Everything** | Adds an NFC reader, GPS, sensors, a memory card slot, a battery and more | **{{total:Everything else}}** |
 
 Each line includes the ones above it, and adds up the prices in the lists below. These parts have no price here and
 are not counted: {{unpriced}}.
@@ -47,7 +47,6 @@ The radios. Add them one at a time, in any order.
 |---|---|---|---|
 | **CC1101 module** for your band | [Recording and replaying remotes](mod-subghz.md) | $2 to $5 | Search `CC1101 433MHz module` |
 | **SX1276 LoRa module** for your band | [Long-range messages](mod-lora.md). You need two devices. | $5 to $7 | Search `SX1276 LoRa module 915MHz` |
-| **PN532 NFC module** | [Reading tap cards](mod-nfc.md) | $3 to $6 | Search `PN532 NFC module V3` |
 | **2 antennas**, matched to your bands | One for each radio. **Not optional.** | $2 to $5 | Search `433MHz SMA antenna` |
 
 > **Buy the antennas with the radios.** Sending without an antenna can damage the radio.
@@ -64,12 +63,18 @@ A radio module and its antenna are made for one band. Buy both for the same one.
 The popular LoRa module **Ra-02 only covers 410 to 525 MHz**. It is right for 433 MHz and does not work on
 868 or 915 MHz.
 
+### An NFC reader, if you want one
+
+Reading tap cards takes one more part, so it is a choice of its own and not in the recommended list. The Phylax D1
+works with the **PN532**, which is in the next list. [NFC reader](mod-nfc.md) says what it can do and what it cannot, so read that first.
+
 ## Everything else
 
 Pick what you like.
 
 | Part | What it is for | Price | Where |
 |---|---|---|---|
+| **PN532 NFC module** | [Reading tap cards](mod-nfc.md) | $3 to $6 | Search `PN532 NFC module V3` |
 | **NEO-M8N GPS module**, or the cheaper NEO-6M | [Position and time](mod-gps.md) | $8 to $10 | Search `NEO-M8N GPS module` |
 | **microSD module** (SPI) and a card of up to 32 GB | [Opening files from a card](mod-sd.md) | $1 to $3 | Search `microSD card module SPI` |
 | **DHT11** | [Temperature and humidity](mod-dht11.md) | up to $3 | Search `DHT11 module` |
@@ -108,7 +113,8 @@ Older parts lists mention them, but version 1.9.0 has no use for them:
 
 - **Almost every part runs on 3.3 V.** Putting 5 V on a 3.3 V part can break it. The microSD module is the usual
   exception, because many of them want 5 V.
-- **The PN532 has two tiny switches** that must be set to I2C. A module without them may not do I2C at all.
+- **If you buy a PN532**, take one with two tiny switches, and set them to I2C. A module without them may not do I2C at all.
+  There are copies of the common red board that perform badly, and its maker, Elechouse, warns about them.
 - **The OLED must be the I2C kind**, with four pins. The same screen is also sold with seven pins, for SPI, and
   that one does not work here.
 - **Check your local radio rules** before you buy a radio that sends.

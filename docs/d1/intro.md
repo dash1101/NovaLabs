@@ -1,6 +1,6 @@
 # What the Phylax D1 is
 
-The Phylax D1 is a pocket tool for the signals around you: radio remotes, tap cards, Wi-Fi, Bluetooth
+The Phylax D1 is a pocket tool for the signals around you: radio remotes, Wi-Fi, Bluetooth
 and GPS. You build it yourself, from small ready-made parts around a Raspberry Pi Pico 2 W. It has a
 small screen, a knob and two buttons.
 
@@ -18,8 +18,9 @@ around before you buy anything.
 - **Wi-Fi and Bluetooth** are on the Pico 2 W itself. You can scan, join a network, look for a lost
   gadget, or play music to a Bluetooth speaker. No extra parts.
 - **Radio parts** add more. A CC1101 records and replays your own remotes. An SX1276 sends short
-  messages a long way. A PN532 reads tap cards.
-- **Small parts** add the rest: GPS, temperature, a card slot, a buzzer, a battery.
+  messages a long way.
+- **Small parts** add the rest: GPS, temperature, a memory card slot, a buzzer, a battery.
+- **A card reader** is a choice of its own. A PN532 [reads and saves tap cards](mod-nfc.md).
 - **Tools** need nothing at all: two-factor codes, a timer, files, scripts, and a script typist for USB.
 
 You can start with the screen and the knob, and add one part at a time.
@@ -27,7 +28,7 @@ You can start with the screen and the knob, and add one part at a time.
 ## Is it finished?
 
 It works, and it is still growing. The screen and the knob have run on a real board, and so have the Pico's Wi-Fi and Bluetooth. The
-add-on parts are written and tested on a computer, and trying each one on a real board comes next. Every
+add-on parts are written and tested on a computer, and trying each one on a real board comes next. The NFC reader has run on one, with software newer than 1.9.0. Every
 page here says which is which. [What works today](status.md) has the full list.
 
 ## What you need

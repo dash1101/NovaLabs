@@ -12,7 +12,7 @@ Do you have a Flipper Zero, or files made for one? This is what works on the Phy
 | `.ir` (TV remotes) | Not yet | Not yet |
 
 Put them in the [right folder](files.md), and they show up in the app. The formats are tested on a computer against known
-files. They have not been through a real radio or reader yet.
+files. They have not been through a real radio yet. Saving a card from a real reader works, with software newer than 1.9.0.
 
 ## Side by side
 
@@ -20,7 +20,7 @@ files. They have not been through a real radio or reader yet.
 |---|---|---|
 | **What it is** | A kit you build from parts | A finished device |
 | **Sub-GHz** | With a CC1101. Fixed codes. | Built in |
-| **NFC** | With a PN532. Reads and saves. | Built in. Reads, writes and emulates. |
+| **NFC** | With a PN532, which is optional. Reads and saves. | Built in. Reads, writes and emulates. |
 | **125 kHz fobs** | No | Built in |
 | **Infrared** | Only sees a signal today | Built in. Learns and sends. |
 | **Wi-Fi** | Built in | With an add-on |

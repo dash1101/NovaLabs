@@ -198,7 +198,7 @@ The names are the same on every board. This is where each one goes on the part:
 
 | Part | Its pins |
 |---|---|
-| Screen and NFC reader | SDA to `sda`, SCL to `scl` |
+| Screen, and the NFC reader if you add one | SDA to `sda`, SCL to `scl` |
 | CC1101 | SCK to `spi_sck`, MOSI to `spi_mosi`, MISO to `spi_miso`, CSN to `cc_cs`, GDO0 to `cc_gdo0` |
 | SX1276 | SCK to `spi_sck`, MOSI to `spi_mosi`, MISO to `spi_miso`, NSS to `sx_cs`, RST to `sx_rst` |
 | microSD | SCK to `spi_sck`, MOSI to `spi_mosi`, MISO to `spi_miso`, CS to `sd_cs` |

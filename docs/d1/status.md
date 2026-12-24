@@ -33,7 +33,7 @@ tests, but nobody has tried it with the real part wired up yet. It may well work
 |---|---|---|
 | [CC1101](mod-subghz.md) | Record, replay and save fixed-code remotes | On a computer |
 | [SX1276](mod-lora.md) | Send and receive short messages | On a computer |
-| [PN532](mod-nfc.md) | Read cards, and save their memory | On a computer |
+| [PN532](mod-nfc.md), optional | Read cards, and save their memory | On a board, with software newer than 1.9.0 |
 | [GPS](mod-gps.md) | Position, waypoints, set the clock | On a computer |
 | [microSD](mod-sd.md) | Open files. It cannot write to the card. | On a computer |
 | [DHT11](mod-dht11.md) | Temperature and humidity | On a computer |

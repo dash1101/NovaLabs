@@ -92,7 +92,7 @@
   function row(j) {
     var kinds = D.parts.filter(function (p) { return p.job === j.slug; }), several = kinds.length > 1;
     var small = el('small', { id: 'does-' + j.slug });
-    var title = several ? { screen: 'OLED screen', input: 'Controls', gps: 'GPS' }[j.slug] || j.label : kinds[0].title;
+    var title = several ? { screen: 'OLED screen', input: 'Controls', nfc: 'NFC reader', gps: 'GPS' }[j.slug] || j.label : kinds[0].title;
     var pics = several && kinds.every(function (p) { return ART[p.art]; });
     var kindsBox = several && el('span.d1p-kinds' + (pics ? '.d1p-pics' : ''), { role: 'group', 'aria-label': 'Which ' + title }, kinds.map(function (p) {
       return el('label', {}, el('input', { type: 'radio', name: 'd1p-' + j.slug, value: p.id, on: { change: function () { choose(j.slug, p.id); } } }), el('span', {}, pics && art(p.art), pics ? el('b', {}, p.pick) : p.pick, pics && D.next && !p.next && el('small', {}, 'Recommended for now')));
@@ -152,7 +152,7 @@
       var v = D.header[n], gpio = typeof v === 'number', sig = gpio ? by[v] : null, kind, role = '';
       if (gpio) {
         kind = sig ? D.kind[sig] || 'io' : 'none';
-        if (sig) role = sig === 'sda' || sig === 'scl' ? (has('pn532') ? D.role[sig] : 'Screen: ' + sig.toUpperCase()) : role1(sig);
+        if (sig) role = sig === 'sda' || sig === 'scl' ? shared(sig) : role1(sig);
         else if (res.free.indexOf(v) >= 0) { kind = 'free'; role = 'free'; }
       } else {
         kind = { GND: 'gnd', '3V3': 'v3', VBUS: 'v5' }[v] || 'none';
@@ -170,6 +170,12 @@
     function at1(g) { return D.signals.filter(function (x) { return res.pins[x] === g; }).length < 2; }
     for (var i = 0; i < 20; i++) { one(i + 1, true, top + i * row); one(40 - i, false, top + i * row); }
     return svg;
+  }
+
+  // The two data wires of the screen: who else is on them.
+  function shared(sig) {
+    return ['Screen'].concat(state.parts.map(function (id) { return PART[id]; }).filter(function (p) { return p.job !== 'screen' && p.pins.indexOf(sig) >= 0; })
+      .map(function (p) { return JOB[p.job].label; })).join(', ') + ': ' + sig.toUpperCase();
   }
 
   // What a wire is for, in two words. OK on a D-pad is the wire of a knob's press.

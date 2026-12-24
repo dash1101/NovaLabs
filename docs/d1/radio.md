@@ -45,7 +45,7 @@ Your own device can be noticed too:
 
 ## The radios you add
 
-The CC1101, the LoRa radio and the NFC reader are separate, and each hears only its own band.
+The CC1101, the LoRa radio and the optional NFC reader are separate, and each hears only its own band.
 
 | Radio | Band | Good for |
 |---|---|---|

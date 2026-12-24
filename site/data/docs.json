@@ -66,7 +66,7 @@
         {
           "id": "modules",
           "title": "Add a part",
-          "text": "Radios, NFC, GPS and more, one at a time."
+          "text": "Radios, GPS, an NFC reader and more, one at a time."
         }
       ],
       "groups": [
@@ -224,7 +224,7 @@
             {
               "id": "mod-nfc",
               "nav": "NFC reader (PN532)",
-              "desc": "Read tap cards and tags, and save what is on them.",
+              "desc": "An optional reader for tap cards and tags: what it can do, and what it cannot.",
               "words": "pn532 rfid card tag mifare ntag 13.56 dump uid dip switch"
             },
             {

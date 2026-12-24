@@ -336,8 +336,8 @@
               "status": "hw"
             },
             {
-              "text": "NFC: read, dump and save cards",
-              "status": "hw"
+              "text": "NFC, with an optional reader: read and save cards (it ran on a real board with software newer than 1.9.0)",
+              "status": "done"
             },
             {
               "text": "Wi-Fi scan of every network, and a WiGLE wardrive",
@@ -369,7 +369,7 @@
               "status": "part"
             },
             {
-              "text": "Trying the add-on radios on a board: the screen and the knob work, and the radio modules are not wired up yet",
+              "text": "Trying the add-on radios on a board: the screen, the knob and the NFC reader work, and the sub-GHz and LoRa modules are still to be tried",
               "status": "part"
             },
             {

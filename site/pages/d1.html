@@ -9,7 +9,7 @@ path: d1.html
   <div>
     <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Phylax D1</div>
     <h1>A multi-tool you build yourself.</h1>
-    <p class="lede">A pocket tool for sub-GHz radio, LoRa, NFC, infrared, <span class="nw">Wi-Fi</span> and Bluetooth. You build it around a Raspberry Pi <span class="nw">Pico 2 W</span> from modules anyone can buy. It runs RPCortex, and the Phylax D1 itself is a free RPCortex package.</p>
+    <p class="lede">A pocket tool for sub-GHz radio, LoRa, infrared, <span class="nw">Wi-Fi</span> and Bluetooth, with a card reader if you want one. You build it around a Raspberry Pi <span class="nw">Pico 2 W</span> from modules anyone can buy. It runs RPCortex, and the Phylax D1 itself is a free RPCortex package.</p>
     <div class="pills" style="margin-top:22px"><span class="pill ok"><i></i>Usable today</span><span class="pill idle"><i></i>Kit prototype</span><span class="pill idle"><i></i>Off-the-shelf modules</span></div>
     <div class="actions">
       <a class="btn btn-primary" href="#progress">Build progress &middot; {{d1_pct_d1}}%</a>
@@ -33,7 +33,7 @@ path: d1.html
     <p>What&rsquo;s left is mostly software. The screen and the knob work on a real board today. The radio apps are written and tested on a computer, and the next job is trying them with the modules wired up. The hardware ideas that didn&rsquo;t fit went into the <a href="{{root}}d2.html">Phylax D2</a>.</p></div>
   <div class="cap-grid">
     <div class="cap"><span class="cap-glyph" aria-hidden="true">RF</span><div><strong>Sub-1&nbsp;GHz RF</strong><span class="d">Capture, save and replay with a CC1101</span></div></div>
-    <div class="cap"><span class="cap-glyph" aria-hidden="true">NFC</span><div><strong>NFC</strong><span class="d">Read, dump and save cards with a PN532</span></div></div>
+    <div class="cap"><span class="cap-glyph" aria-hidden="true">NFC</span><div><strong>NFC, if you add it</strong><span class="d">Reads and saves tap cards with an optional PN532</span></div></div>
     <div class="cap"><span class="cap-glyph" aria-hidden="true">IR</span><div><strong>Infrared</strong><span class="d">Spots a remote&rsquo;s signal now; learning and replaying it come next</span></div></div>
     <div class="cap"><span class="cap-glyph" aria-hidden="true">GPS</span><div><strong>LoRa &amp; GPS</strong><span class="d">Short long-range messages, your position, and Wi-Fi surveys</span></div></div>
     <div class="cap"><span class="cap-glyph" aria-hidden="true">HID</span><div><strong>BadUSB / HID</strong><span class="d">Types a saved script into a computer over USB</span></div></div>
@@ -72,7 +72,7 @@ path: d1.html
       <li><b>Raspberry Pi Pico 2 W</b><span>RP2350, two Cortex-M33 cores, Wi-Fi and Bluetooth</span></li>
       <li><b>CC1101 radio</b><span>Sub-GHz at 433&nbsp;MHz, on an SMA antenna</span></li>
       <li><b>SX1276 LoRa</b><span>A 915&nbsp;MHz module, the band for messages in the US. Buy the one for your region.</span></li>
-      <li><b>PN532 NFC</b><span>13.56&nbsp;MHz, reads through the back of the case</span></li>
+      <li><b>PN532 NFC, optional</b><span>13.56&nbsp;MHz card reader. The basic and recommended parts do without it.</span></li>
       <li><b>IR receiver</b><span>38&nbsp;kHz. It sees a remote&rsquo;s signal; the software cannot send yet</span></li>
       <li><b>EC11 encoder</b><span>Turn to move, press to choose</span></li>
       <li><b>Home and Back</b><span>6&nbsp;mm tact switches</span></li>
@@ -116,10 +116,10 @@ path: d1.html
     <p>The Phylax D1 without the part numbers. Questions about Phylax itself, and about using tools like this responsibly, are answered in the <a href="{{root}}d2.html#faq">Phylax D2 questions</a>.</p></div>
   <div class="faq-list">
     <details class="faq-q" id="faq-what"><summary>What is the Phylax D1?</summary><div class="faq-a">
-      <p>A pocket-sized tool for exploring the invisible signals around everyday things: remote controls, tap cards, TV remotes, Wi-Fi and Bluetooth. It isn&rsquo;t sold ready-made. It&rsquo;s a build-it-yourself project, put together from small ready-made parts around a Raspberry Pi Pico 2 W, a small, inexpensive computer board.</p></div></details>
+      <p>A pocket-sized tool for exploring the invisible signals around everyday things: remote controls, TV remotes, Wi-Fi and Bluetooth, and tap cards if you add a reader. It isn&rsquo;t sold ready-made. It&rsquo;s a build-it-yourself project, put together from small ready-made parts around a Raspberry Pi Pico 2 W, a small, inexpensive computer board.</p></div></details>
     <details class="faq-q" id="faq-does"><summary>What can it do?</summary><div class="faq-a">
-      <p>It&rsquo;s built to record the signal from your own remote controls, save it and play it back, to read tap cards and tags, and to send text messages over long distances with LoRa, a radio made for small messages. With an optional GPS part it knows where it is, and plugged into a computer it can act as a keyboard and type out a saved script, a common security test. What it records is saved on the board. Learning TV remotes comes next.</p>
-      <p>With the newest software, the screen, the knob, Wi-Fi and Bluetooth have run on a real board. The add-on radios are written and tested on a computer but not tried on hardware yet, and the <a href="#progress">build progress</a> shows where each one stands.</p></div></details>
+      <p>It&rsquo;s built to record the signal from your own remote controls, save it and play it back, and to send text messages over long distances with LoRa, a radio made for small messages. With an optional GPS part it knows where it is, with an optional card reader it reads tap cards and saves them, and plugged into a computer it can act as a keyboard and type out a saved script, a common security test. What it records is saved on the board. Learning TV remotes comes next.</p>
+      <p>With version 1.9.0, the screen, the knob, Wi-Fi and Bluetooth have run on a real board. The optional card reader has run on one too, with newer software. The add-on radios are written and tested on a computer but not tried on hardware yet, and the <a href="#progress">build progress</a> shows where each one stands.</p></div></details>
     <details class="faq-q" id="faq-software"><summary>What software does it run?</summary><div class="faq-a">
       <p>It runs RPCortex, the operating system Phylax makes for small boards: the software that runs the device, the way Windows runs a PC. The Phylax D1 itself is an app for RPCortex. It installs with one command and updates over Wi-Fi, and taking it off leaves an ordinary RPCortex board.</p></div></details>
     <details class="faq-q" id="faq-build"><summary>Is it hard to build?</summary><div class="faq-a">
