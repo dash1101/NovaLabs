@@ -459,6 +459,7 @@ const TRY = {
     await d.sleep(2200); await d.tap(OK, 700); await d.tap(OK, 1500); if (d.alive() && text(sim.sim_title()) === 'Person') await d.tap(OK, 300);
   },
   power: async (d) => { await d.hold(POWER, 900); },
+  santa: async () => { if (!radios) setRadios(true); sim.sim_santa(); },      // he rings in the Holiday theme; the rest is the visitor's
   sos: async () => { if (!radios) setRadios(true); sim.sim_sos(1); },      // Juniper's comes in; the rest is the visitor's
   gps: async (d) => { await d.open('Sensors', 'GPS'); await d.sleep(1700); await d.tap(RIGHT, 200); },
   pictures: async (d) => { await d.open('Tools', 'Files'); await d.sleep(500); await d.row('pictures'); await d.tap(OK, 500); await d.row('lagoon-evening.jpg'); await d.tap(OK, 400); await d.tap(OK, 2600); await d.tap(OK, 1500); await d.tap(OK, 1500); await d.tap(LEFT, 500); await d.tap(LEFT, 1500); await d.tap(BACK, 900); await d.tap(RIGHT, 1500); },
