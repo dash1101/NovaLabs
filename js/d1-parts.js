@@ -6,6 +6,7 @@
   var solve = B.solve, commands = B.commands, shopping = B.shopping, movable = B.movable, the = B.the;
   var toLink = B.toLink, fromLink = B.fromLink, starter = B.starter, inOrder = B.inOrder;
   var HEADER = D.header.filter(function (h) { return typeof h === 'number'; }).sort(function (a, b) { return a - b; });
+  var KEPT = 'kept by the software';
 
   var app = document.getElementById('d1p');
   var docs = app.getAttribute('data-docs'), NS = 'http://www.w3.org/2000/svg';
@@ -154,6 +155,8 @@
         kind = sig ? D.kind[sig] || 'io' : 'none';
         if (sig) role = sig === 'sda' || sig === 'scl' ? shared(sig) : role1(sig);
         else if (res.free.indexOf(v) >= 0) { kind = 'free'; role = 'free'; }
+        else if (res.kept[v]) { kind = 'kept'; role = 'for ' + keeper(res.kept[v]); }
+        else if (res.aside.indexOf(v) >= 0) { kind = 'kept'; role = KEPT; }
       } else {
         kind = { GND: 'gnd', '3V3': 'v3', VBUS: 'v5' }[v] || 'none';
         role = { '3V3': '3.3 V for the parts', VBUS: power['5V'] ? '5 V from USB' : '', VSYS: power.VSYS ? 'battery power in' : '' }[v] || '';
@@ -164,8 +167,8 @@
       var px = left ? 143 : 257, side = left ? 1 : -1, near = left ? 'start' : 'end', far = left ? 'end' : 'start';
       svg.appendChild(s('rect', { 'class': 'k-' + kind, x: px - 6, y: y - 6, width: 12, height: 12, rx: 3 }));
       svg.appendChild(s('text', { 'class': 'n', x: px + 12 * side, y: y + 4, 'text-anchor': near }, n));
-      svg.appendChild(s('text', { 'class': 'g' + (kind === 'none' ? ' d1p-off' : ''), x: px + 28 * side, y: y + 4, 'text-anchor': near }, gpio ? 'GP' + v : v));
-      if (role) svg.appendChild(s('text', { 'class': 'r' + (kind === 'free' ? ' f' : kind === 'bad' ? ' d1p-badt' : ''), x: px - 13 * side, y: y + 4, 'text-anchor': far }, role));
+      svg.appendChild(s('text', { 'class': 'g' + (kind === 'none' || kind === 'kept' ? ' d1p-off' : ''), x: px + 28 * side, y: y + 4, 'text-anchor': near }, gpio ? 'GP' + v : v));
+      if (role) svg.appendChild(s('text', { 'class': 'r' + (kind === 'free' ? ' f' : kind === 'kept' ? ' d1p-kept' : kind === 'bad' ? ' d1p-badt' : ''), x: px - 13 * side, y: y + 4, 'text-anchor': far }, role));
     }
     function at1(g) { return D.signals.filter(function (x) { return res.pins[x] === g; }).length < 2; }
     for (var i = 0; i < 20; i++) { one(i + 1, true, top + i * row); one(40 - i, false, top + i * row); }
@@ -177,6 +180,9 @@
     return ['Screen'].concat(state.parts.map(function (id) { return PART[id]; }).filter(function (p) { return p.job !== 'screen' && p.pins.indexOf(sig) >= 0; })
       .map(function (p) { return JOB[p.job].label; })).join(', ') + ': ' + sig.toUpperCase();
   }
+
+  // The part that a pin is kept for, when that part was not picked.
+  function keeper(sig) { return /^spi_/.test(sig) ? 'a radio or a card' : the(sig); }
 
   // What a wire is for, in two words. OK on a D-pad is the wire of a knob's press.
   function role1(sig) {
@@ -213,8 +219,15 @@
     }
     return el('label.d1p-move', {}, el('span', {}, role1(sig)), el('select', { id: 'mv-' + sig, on: { change: set } }, HEADER.map(function (g) {
       var here = res.pins[sig] === g, who = D.signals.filter(function (s) { return s !== sig && res.pins[s] === g; })[0];
-      return el('option', { value: g, selected: here }, 'GPIO ' + g + ', pin ' + headerPin(g) + (g === usual ? ' (usual)' : who ? ' (taken: ' + the(who, picked()).replace(/^the |^an? /, '') + ')' : ' (free)'));
+      var how = !who ? ' (free)' : res.kept[g] === who ? ' (kept for ' + keeper(who) + ')' : res.aside.indexOf(g) >= 0 ? ' (' + KEPT + ')'
+        : ' (taken: ' + the(who, picked()).replace(/^the |^an? /, '') + ')';
+      return el('option', { value: g, selected: here }, 'GPIO ' + g + ', pin ' + headerPin(g) + (g === usual ? ' (usual)' : how));
     })));
+  }
+
+  // Why a pin with nothing on it can still not be chosen.
+  function keptNote(res) {
+    return !res.next && el('p.d1p-keptnote', {}, 'Choose a pin that says free. Version ' + D.version + ' keeps the other ones for their own parts, also when you did not pick them.');
   }
 
   function badge(st) { return el('span.badge.' + (st.tone === 'ok' ? 'b-done' : 'b-part'), {}, st.head); }
@@ -234,7 +247,7 @@
       el('ul.d1p-tips', {}, p.tips.map(function (t) { return el('li', {}, t); })),
       p.status.text ? el('p.d1p-status', {}, p.status.text) : null,
       el('p.d1p-foot', {}, el('a', { href: docs + p.guide }, 'More about this part')),
-      own.length ? el('details', { id: 'mvd-' + p.id }, el('summary', {}, 'Use another pin'), own.map(function (s) { return pinSelect(s, res); })) : null);
+      own.length ? el('details', { id: 'mvd-' + p.id }, el('summary', {}, 'Use another pin'), own.map(function (s) { return pinSelect(s, res); }), keptNote(res)) : null);
   }
 
   function changed(quiet) {
@@ -243,10 +256,10 @@
     syncChoices();
     var res = solve(state), board = BOARD[state.board], buy = board.runs ? shopping(state) : null;
     var say = res.ok ? 'These parts fit together.' : 'This cannot work.';
-    var short = res.ok ? many(res.used.length, 'pin', 'pins') + ' used, ' + (res.free.length || 'none') + ' free. About ' + money(buy.low, buy.high) + '.' : '';
+    var cost = res.ok ? ' About ' + money(buy.low, buy.high) + '.' : '';
     app.setAttribute('data-ok', res.ok ? 'yes' : 'no');
-    put('d1p-say', [el('strong', {}, say), ' ', res.ok ? short : null]);
-    put('d1p-bar-t', [el('strong', {}, say), ' ', el('span', {}, res.ok ? short : 'See why.')]);
+    put('d1p-say', [el('strong', {}, say), ' ', res.ok ? B.count(res) + cost : null]);
+    put('d1p-bar-t', [el('strong', {}, say), ' ', el('span', {}, res.ok ? res.used.length + ' of ' + HEADER.length + ' pins used.' + cost : 'See why.')]);
 
     var moved = Object.keys(state.pins).length > 0;
     put('d1p-why', res.ok ? [] : [res.problems.map(function (p) { return el('p', {}, p.text); }),
@@ -271,7 +284,7 @@
       return p.pins.some(function (s) { return s in state.pins; });
     }).map(function (p) {
       return el('article.d1p-card.glass', {}, el('h3', {}, p.title), el('p.d1p-volts', {}, 'Choose a pin that is free.'), el('details', { id: 'mvd-' + p.id, open: true },
-        el('summary', {}, 'Use another pin'), p.pins.filter(movable).map(function (s) { return pinSelect(s, res); })));
+        el('summary', {}, 'Use another pin'), p.pins.filter(movable).map(function (s) { return pinSelect(s, res); }), keptNote(res)));
     }) : []);
     $('d1p-rest').hidden = !res.ok;
     app.querySelectorAll('[data-try]').forEach(function (a) { a.hidden = !res.ok; a.href = a.getAttribute('data-try') + toLink(state); });

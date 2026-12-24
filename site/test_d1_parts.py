@@ -65,7 +65,8 @@ class Picker(unittest.TestCase):
     def solve(self, choices):
         """The page's own rules, for many choices at once."""
         return self.page.evaluate("""cs => cs.map(c => { const r = D1Parts.solve(c);
-            return [r.ok, r.pins, r.problems, r.moves, r.ok ? D1Parts.commands(c, r) : [], r.free]; })""", choices)
+            return [r.ok, r.pins, r.problems, r.moves, r.ok ? D1Parts.commands(c, r) : [], r.free,
+                    {used: r.used, kept: r.kept, aside: r.aside, open: r.open, words: D1Parts.count(r)}]; })""", choices)
 
     def all_parts(self):
         ways = []
@@ -83,13 +84,14 @@ class Picker(unittest.TestCase):
         part's pins; the two that belong to no part stay taken."""
         return {s for i in choice["parts"] for s in self.part[i]["pins"]} | {"killsw", "ir_tx"}
 
-    def good(self, choice, pins, moves, cmds, free):
+    def good(self, choice, pins, moves, cmds, free, sums):
         """Everything that has to be true of a build the picker allows."""
         need = {s for i in choice["parts"] for s in self.part[i]["pins"]}
         self.assertTrue(need <= set(pins), "a wire without a pin: %s" % (need - set(pins)))
         self.assertEqual(len(set(pins.values())), len(pins), "a pin used twice: %s" % pins)
         self.assertTrue(set(pins.values()) <= HEADER, "a pin the board does not have: %s" % pins)
         self.assertEqual(set(free), HEADER - set(pins.values()))
+        self.adds_up(choice, need, pins, free, sums)
         pad = self.frees(choice)
         usual = {s: g for s, g in self.pad.items() if s in self.takes(choice)} if pad else self.usual
         d1 = "phylaxd1" if pad else "d1"
@@ -120,23 +122,66 @@ class Picker(unittest.TestCase):
         if not pad:
             self.assertFalse([c for c in cmds if " parts" in c or " input" in c], "a command the released version does not have")
 
+    def adds_up(self, choice, need, pins, free, sums):
+        """The numbers people see: used, open and kept by the software are all the pins there are, and none counts twice."""
+        used = {pins[s] for s in need}
+        kept, aside = {int(g) for g in sums["kept"]}, set(sums["aside"])
+        self.assertEqual(aside, {pins[s] for s in ("killsw", "ir_tx")}, choice)
+        self.assertEqual(sorted([*used, *kept, *free, *aside]), sorted(HEADER), choice)
+        self.assertEqual((len(sums["used"]), sums["open"]), (len(used), len(HEADER) - len(used) - len(aside)), choice)
+        self.assertTrue(all(pins[s] == int(g) and s not in need for g, s in sums["kept"].items()), choice)
+        self.assertEqual(sums["words"], "%d of %d pins used, %s open for more parts, %d kept by the software."
+                         % (len(used), len(HEADER), len(HEADER) - len(used) - len(aside) or "none", len(aside)))
+
     def test_every_board_and_part(self):
         combos, n, full = self.all_parts(), 0, 0
         self.assertGreater(len(combos), 20000)
         for b in self.data["boards"]:
             for at in range(0, len(combos), 4000):
                 cs = [{"board": b["id"], "parts": c, "pins": {}} for c in combos[at:at + 4000]]
-                for c, (ok, pins, problems, moves, cmds, free) in zip(cs, self.solve(cs)):
+                for c, (ok, pins, problems, moves, cmds, free, sums) in zip(cs, self.solve(cs)):
                     n += 1
                     fits = not self.frees(c) or len(self.takes(c)) <= len(HEADER)
                     full += b["runs"] and not fits
                     self.assertEqual(ok, b["runs"] and fits, "%s: %s" % (c, problems))
                     if ok:
-                        self.good(c, pins, moves, cmds, free)
+                        self.good(c, pins, moves, cmds, free, sums)
                     else:
                         self.assertTrue(problems and all(len(p["text"]) > 40 for p in problems), c)
         self.assertTrue(0 < full < 1500, full)
         print("\n  %d builds, %d with a D-pad and more parts than pins" % (n, full), file=sys.stderr)
+
+    def test_the_numbers_and_the_drawing_agree(self):
+        """What the sentence counts is what is drawn, and a pin that is kept says for what."""
+        pg = self.page
+        for link, words in (("#parts=ssd1309,ec11", "7 of 26 pins used, 17 open for more parts, 2 kept by the software."),
+                            ("#parts=ssd1309,ec11,cc1101,divider", None), ("#parts=ssd1309,dpad,led", None)):
+            pg.goto("about:blank"); pg.goto(self.url + link)
+            said = pg.inner_text("#d1p-say")
+            res = pg.evaluate("D1Parts.solve(D1Parts.fromLink(location.hash).choice)")
+            self.assertIn(words or "%d of 26 pins used, %d open" % (len(res["used"]), res["open"]), said)
+            role = pg.evaluate("""() => { const out = {}; let g = null;
+                document.querySelectorAll('#d1p-svg text').forEach(t => { if (t.classList.contains('g')) { g = t.textContent; out[g] = ''; }
+                    else if (t.classList.contains('r')) out[g] = t.textContent; }); return out; }""")
+            role = {int(k[2:]): v for k, v in role.items() if k.startswith("GP")}
+            waits = {g for g, v in role.items() if v.startswith("for ")}
+            self.assertEqual(waits, {int(g) for g in res["kept"]})
+            self.assertEqual({g for g, v in role.items() if v == "free"}, set(res["free"]))
+            self.assertEqual({g for g, v in role.items() if v == "kept by the software"}, set(res["aside"]))
+            self.assertEqual(len([v for v in role.values() if v]), 26)
+        pg.goto("about:blank"); pg.goto(self.url + "#parts=ssd1309,ec11,led")
+        pg.click("#mvd-led summary")
+        offers = dict(pg.evaluate("Array.from(document.querySelectorAll('#mv-led option'), o => [o.value, o.textContent])"))
+        self.assertIn("(kept for the GPS)", offers["4"])      # 1.9.0 cannot be told that there is none
+        self.assertIn("(kept by the software)", offers["8"])
+        self.assertIn("(free)", offers["2"])
+        self.assertIn("(taken: ", offers["14"])
+        for g, text in offers.items():
+            (ok, *_), = self.solve([{"board": "pico2_w", "parts": ["ssd1309", "ec11", "led"], "pins": {"led": int(g)}}])
+            self.assertEqual(ok, "(free)" in text or "(usual)" in text, text)
+        for s in self.data["sets"]:                          # what a set promises
+            (*_, sums), = self.solve([{"board": "pico2_w", "parts": ["ssd1309", "ec11"] + s["parts"], "pins": {}}])
+            self.assertEqual("no pin open" in s["text"], sums["open"] == 0, s["id"])
 
     def test_a_set_with_a_dpad(self):
         """A set takes the most that fits: only parts without a pin of their own are left out, and one less would do."""
@@ -195,10 +240,10 @@ class Picker(unittest.TestCase):
             cs.append({"board": "pico2_w", "parts": parts, "pins": {s: rnd.randrange(0, 31) for s in rnd.sample(own, rnd.randint(1, min(4, len(own))))}})
         seen, fine = {}, 0
         for at in range(0, len(cs), 4000):
-            for c, (ok, pins, problems, moves, cmds, free) in zip(cs[at:at + 4000], self.solve(cs[at:at + 4000])):
+            for c, (ok, pins, problems, moves, cmds, free, sums) in zip(cs[at:at + 4000], self.solve(cs[at:at + 4000])):
                 if ok:
                     fine += 1
-                    self.good(c, pins, moves, cmds, free)
+                    self.good(c, pins, moves, cmds, free, sums)
                     self.assertTrue(all(pins[s] == g for s, g in c["pins"].items()))
                 else:
                     self.assertTrue(problems and all(p["text"] and p["code"] for p in problems), c)
@@ -223,7 +268,7 @@ class Picker(unittest.TestCase):
 
     def test_battery_without_a_motor(self):
         """The software drives the motor's pin even when there is no motor, so it has to leave the battery's."""
-        (ok, pins, _, moves, cmds, _), = self.solve([{"board": "pico2_w", "parts": ["ssd1309", "ec11", "divider"], "pins": {}}])
+        (ok, pins, _, moves, cmds, *_), = self.solve([{"board": "pico2_w", "parts": ["ssd1309", "ec11", "divider"], "pins": {}}])
         self.assertTrue(ok)
         if self.data["says"]:                                # or it is told that there is none
             self.assertNotIn("vibe", pins)
