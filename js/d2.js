@@ -115,7 +115,7 @@
   if (window.ResizeObserver) new ResizeObserver(measure).observe(tour);
 
   if (railNav) new IntersectionObserver(function (e) {
-    railNav.classList.toggle('show', e[0].isIntersecting);
+    railNav.classList.toggle('show', e[e.length - 1].isIntersecting);
   }, { rootMargin: '-40% 0px -40% 0px' }).observe(tour);
 
   /* ---- where there is no 3D, the chapter's screen lies on the still, flat ---- */
@@ -235,7 +235,7 @@
     b.addEventListener('click', function () { if (viewer) viewer.zoom(b.getAttribute('data-z') === 'in' ? 1.5 : 1 / 1.5); });
   });
   var near = new IntersectionObserver(function (e) {
-    if (e[0].isIntersecting) { near.disconnect(); start(); }
+    if (e[e.length - 1].isIntersecting) { near.disconnect(); start(); }
   }, { rootMargin: '700px 0px' });
   near.observe(stage);
   on(reduce, function () { if (!reduce.matches) start(); });

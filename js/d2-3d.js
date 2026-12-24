@@ -735,7 +735,7 @@ export function mount(box, opt) {
   });
 
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
-    visible = es[0].isIntersecting;
+    visible = es[es.length - 1].isIntersecting;        // a busy page gets several at once, the newest last
     request();
   }).observe(box);
   document.addEventListener('visibilitychange', request);
