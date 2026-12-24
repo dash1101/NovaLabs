@@ -578,6 +578,11 @@ a.contact-card { display: flex; flex-direction: column; min-width: 0; }
 a.contact-card h3 { font-size: 1.12rem; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
 a.contact-card p { margin: 0; }
 a.contact-card .more { margin-top: auto; padding-top: 12px; }
+/* The email card has a button beside its link, not inside it. */
+.contact-mail { position: relative; display: grid; min-width: 0; }
+.contact-mail a.contact-card { padding-bottom: 78px; }
+.contact-mail .btn { position: absolute; left: 24px; bottom: 20px; }
+.contact-mail .btn[hidden] { display: none; }
 
 /* ---- the donate page ---- */
 .give { align-content: start; }
