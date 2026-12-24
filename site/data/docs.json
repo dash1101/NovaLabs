@@ -26,6 +26,11 @@
         "href": "site:d2-sim/",
         "title": "Try the Phylax D2",
         "text": "An early version of its screens, running in your browser."
+      },
+      {
+        "href": "site:d2-features.html",
+        "title": "What the Phylax D2 can do",
+        "text": "Every feature on a card of its own, with a picture."
       }
     ]
   },

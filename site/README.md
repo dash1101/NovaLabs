@@ -29,6 +29,8 @@ A build fails on a broken link, a missing anchor, or a `{{placeholder}}` left un
 | The small screens | `python3 site/d1_screens.py` (a Python with playwright) takes the Phylax D1 page's from the simulator into `img/d1/sim/`; with `--guides` and the module of the version they are about, the guides' |
 | The part picker (`d1-parts.html`) | words: `site/data/d1-parts.json`; rules and address: `js/d1-build.js`, which the simulator uses too; page: `js/d1-parts.js`; looks: `css/d1-parts.css`. Pins, parts and prices are never typed there, see "The part picker" |
 | A Phylax D1 render | `img/d1/render/`: each render in AVIF, WebP and JPEG at a few widths, made from the case model's `preview/photo_*.png`. The numbered dots on the Phylax D1 page and the round crops on the Phylax D2 page are positions in the exploded render, as fractions of its width and height |
+| The Phylax D2's features page (`d2-features.html`) | One entry per card in `site/data/d2_features.json`, see "Add a feature to the D2's features page" |
+| The search in the nav | `site/site_search.py` makes `docs/search.json`; `js/search.js` looks through it in the page. More words for a page: `site/data/search.json`; for a guide: `site/data/docs.json`; for a feature: its `words` |
 | The brand mark, favicon and profile pictures | There is one mark: the big P with its red spark, "hylax" set smaller, tucked under the spark beside the P's stem, and three red bars under the whole word, light to deep: #fca5a5, #ef4444, #b91c1c. The letters are Bricolage Grotesque 700, outlined and slanted 13 degrees. Its drawing is in `img/brand/profile-v2.svg`, and `site/brand_icons.py` (a Python with playwright) makes everything else from it: `img/brand/lockup-v2.svg`, `lockup-v2-dark.svg` with near-black letters for light grounds, `logo.svg`, `favicon.svg` on a charcoal tile and `img/brand/apple-touch-icon.png`. The nav and the footer both get theirs from `Site.mark()` in `site/build.py`, and the link-preview cards use the lockup. The build stops when a copy, the simulator's included, is not that drawing, or when a page shows the older wordmark |
 | Older brand files | `img/brand/wordmark*` has "hylax" beside the P instead of under it, and `wordmark.svg`, `profile.svg` and `profile-circle.svg` are the v1 look. No page uses them, and none may: they are kept only because older promo material names them. The profile pictures in use are `profile-v2*`: square, round, and `profile-v2-circle-preview.png` to see the crop. Everything in them sits inside 84% of the inscribed circle |
 | Look and feel | `ds/` (shared with rpc.phylaxlabs.app, see `ds/README.md`) and `phylax.css` |
@@ -100,6 +102,24 @@ list of headings and the search follow from that. A link to another guide is wri
 A line of its own such as `{{wires:cc1101}}`, `{{status:desk}}` or `{{screens:ble|A caption}}` puts in a piece from
 `site/docs_parts.py`; the top of that file lists them. When a part has run on a real board, change its status line,
 `docs/d1/status.md` and `docs/d1/modules.md`.
+
+**Add a feature to the D2's features page.** Add an entry to a group in `site/data/d2_features.json` (`site/d2_features.py` says what each field
+is), and the keys that lead to its picture to `site/d2_feature_scenes.js`, under the same id. Then take the picture and build:
+
+```
+<a Python with playwright and Pillow> site/d2_feature_screens.py --only <id>
+python3 site/build.py
+```
+
+The count, the buttons and the search follow. The build stops when a picture is missing, or when `open`, `press` or `guide` leads nowhere.
+`open` is a name of the table `AT` in `d2-sim/d2.js`: only those apps can be opened from an address.
+
+After a new `d2-sim/` has come in, run `site/d2_feature_screens.py` without `--only` to take them all again, look at them (`--sheet FILE`), and run it
+once with `--newer`: it names what is marked `"newer": true` and is in the simulator now, so that the mark can go. `--sim` takes the pictures from an
+export that is not on the site yet. No picture may show how long a battery lasts.
+
+**The search.** There is one, for the whole site. The other site has its own box for the guides, from `site/shared_guides.py`; here `build.py` puts a
+button in its place that opens the search in the nav. A page with `noindex: 1` at its top is not in it. `site/test_search.py` tries it in a browser.
 
 **Rename or remove a guide.** Add its old address to `redirects` in `site.json`. The build checks that every old
 address forwards to a page that exists.

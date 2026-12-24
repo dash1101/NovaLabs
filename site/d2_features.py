@@ -88,7 +88,7 @@ def hint(x):
     if x.get("press"):
         return "There, press &ldquo;%s&rdquo;%s" % (html.escape(x["press"]), ", then %s" % html.escape(x["then"]) if x.get("then") else "")
     if x.get("then"):
-        return ("Then %s" if x.get("open") else "There: %s") % html.escape(x["then"])
+        return ("Then: %s" if x.get("open") else "There: %s") % html.escape(x["then"])
     return ""
 
 

@@ -234,7 +234,7 @@
       if (u.pathname === location.pathname && u.hash.length > 1) setTimeout(function () {      // on this very page: the keyboard goes along
         var to = document.getElementById(decodeURIComponent(u.hash.slice(1)));
         if (to) { if (!to.hasAttribute('tabindex')) { to.tabIndex = -1; to.style.outline = 'none'; } to.focus({ preventScroll: true }); }
-      }, 0);
+      }, 80);                                                       // after the page has shown it (js/d2-features.js)
     });
     // no key of the search reaches the page under it: the simulators listen for them
     box.addEventListener('keydown', function (e) {
