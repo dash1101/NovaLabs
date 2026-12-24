@@ -41,9 +41,9 @@ export const SCENES = {
     loop: async (d) => { await d.wait(2400); await d.tap(OK, 3600); await d.tap(OK, 4200); }
   },
   lora: { go: async (d) => { await d.open('Wireless', 'LoRa'); await d.wait(2200); }, loop: (d) => d.wait(45000) },
-  nfc: {
-    go: async (d) => { await d.open('Wireless', 'NFC'); await d.wait(3400); },
-    loop: async (d) => { await d.wait(2600); await d.tap(RIGHT, 500); await d.tap(RIGHT, 900); await d.tap(OK, 4200); }      // the card's details
+  nfc: {                                                          // reads a card, then opens and closes its details
+    go: async (d) => { await d.open('Wireless', 'NFC'); await d.wait(3400); await d.tap(RIGHT, 500); await d.tap(RIGHT, 700); },
+    loop: async (d) => { await d.wait(2200); await d.tap(OK, 4200); await d.tap(OK, 2400); }
   },
   lf: tag(1),
   ibutton: tag(2),
