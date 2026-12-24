@@ -61,6 +61,7 @@ export const SCENES = {
   // Cards and remotes
   nfc: async (d) => { await d.open('Wireless', 'NFC'); await d.wait(900); },
   lf: async (d) => { await d.open('Wireless', '125 kHz'); await d.wait(3400); await times(d, RIGHT, 3); await d.tap(OK, 700); },
+  lfwrite: async (d) => { await d.open('Wireless', '125 kHz'); await d.wait(3400); await times(d, RIGHT, 2); await d.tap(OK, 700); },
   ibutton: async (d) => { await d.open('Wireless', 'NFC'); await d.tap(RIGHT, 300); await d.tap(RIGHT, 900); },
   remote: async (d) => { await d.open('Wireless', 'Infrared'); await d.wait(400); if (d.item() === 'Record') await d.tap(DOWN); await d.tap(OK, 1200); d.expect('Remote'); },
   learn: async (d) => { await d.open('Wireless', 'Infrared'); await d.wait(400); await d.tap(UP); await d.tap(OK, 600); await d.type('Lamp\n', 60); await d.wait(900); },
@@ -87,8 +88,9 @@ export const SCENES = {
   // Security and safety
   lock: async (d) => { await setting(d, 'Lock', 'Lock'); await d.tap(OK, 900); d.expect('PIN'); },
   autolock: async (d) => {
+    has(d, 'sim_button');
     await setting(d, 'Lock', 'Lock'); await d.tap(OK, 900); d.expect('PIN');
-    for (let i = 0; i < 2; i++) { await d.type('246810', 90); await times(d, DOWN, 2); await d.tap(RIGHT, 300); await d.tap(OK, 1500); }      // its own OK: a keyboard's Enter does not count there
+    for (let i = 0; i < 2; i++) { await d.type('246810', 90); await times(d, DOWN, 2); await d.tap(RIGHT, 300); d.sim.sim_button(OK, 1); await d.tap(OK, 1500); d.sim.sim_button(OK, 0); }      // the button of the case: RPCortex wants to see that one pressed
     d.expect('Lock'); await d.row('Lock by itself'); await d.wait(400);
   },
   notices: async (d) => { await d.tap(POWER, 700); if (d.sim.sim_says) d.sim.sim_says(); else d.sim.sim_friend(1); await d.wait(3200); await d.tap(RIGHT, 900); await d.tap(DOWN, 900); if (d.item() !== 'Juniper') throw new Error('no list on the lock screen'); },
@@ -102,7 +104,7 @@ export const SCENES = {
   reset: async (d) => { await setting(d, 'Factory reset', 'Factory reset'); },
   // Everyday
   quick: async (d) => { await d.hold(HOME, 620); await d.wait(700); },
-  helpkeys: async (d) => { await d.hold(HOME, 620); await d.wait(600); await times(d, DOWN, 3); await times(d, RIGHT, 5); await d.tap(OK, 900); },
+  helpkeys: async (d) => { await d.hold(HOME, 620); await d.wait(600); await times(d, DOWN, 3); await times(d, RIGHT, 5); await d.tap(OK, 900); d.expect('Home'); },
   openapps: async (d) => {
     await d.open('Apps', 'Clock'); await d.tap(RIGHT); await d.tap(DOWN); await d.tap(OK, 500); await d.tap(HOME, 700);
     await d.open('Apps', 'Notes'); await d.wait(400); await d.tap(HOME, 700);

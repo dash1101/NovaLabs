@@ -118,6 +118,10 @@ After a new `d2-sim/` has come in, run `site/d2_feature_screens.py` without `--o
 once with `--newer`: it names what is marked `"newer": true` and is in the simulator now, so that the mark can go. `--sim` takes the pictures from an
 export that is not on the site yet. No picture may show how long a battery lasts.
 
+**Is everything the D2 has on its page?** `site/data/d2_coverage.json` names the card for each screen, menu entry, setting, theme, tone, or the
+reason why there is none. `python3 site/test_d2_features.py --ui <os/apps/phylaxd2> --software <SOFTWARE.md>` reads the
+interface's code and fails for anything that is not in that list (what is only planned is in `site-cards.json` beside `SOFTWARE.md`). Run it when a new `d2-sim/` comes in.
+
 **The search.** There is one, for the whole site. The other site has its own box for the guides, from `site/shared_guides.py`; here `build.py` puts a
 button in its place that opens the search in the nav. A page with `noindex: 1` at its top is not in it. `site/test_search.py` tries it in a browser.
 

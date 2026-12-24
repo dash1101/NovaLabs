@@ -1,7 +1,8 @@
 {
  "about": "Words people may search for that are not on a page, by the page's address. An object instead of words is a page that site/build.py does not make.",
  "words": {
-  "index": "home start phylax novalabs projects about who",
+  "index": "home start phylax novalabs project about who",
+  "d": "d devices projects products hardware gadgets d1 d2 which one choose line",
   "d1": "nova d1 kit diy build pico breadboard multi-tool",
   "d2": "nova d2 handheld device walkie talkie flipper zero price cost buy when release date kickstarter battery screen case",
   "d2-features": "features list everything what can it do apps functions overview",
@@ -13,6 +14,14 @@
   "privacy": "data tracking cookies policy counter",
   "terms": "legal conditions license rules",
   "want": "buy order waitlist sign up preorder price notify news",
+  "docs": {
+   "u": "../docs/",
+   "t": "Docs: all the guides",
+   "n": "Docs: all the guides",
+   "in": "",
+   "d": "Every guide for the Phylax D1, the Phylax D2 and RPCortex.",
+   "k": "docs guides guide documentation manual help how to tutorial"
+  },
   "d2-sim": {
    "u": "../d2-sim/",
    "t": "Try the Phylax D2",

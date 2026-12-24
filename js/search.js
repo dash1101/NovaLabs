@@ -7,7 +7,7 @@
   var btn = document.querySelector('.find');
   if (!btn || !window.fetch || !window.HTMLDialogElement || !btn.getAttribute('data-index')) return;
   var home = new URL(btn.getAttribute('data-index'), document.baseURI);
-  var KINDS = { feature: 'Phylax D2 features', page: 'Pages', guide: 'Guides', part: 'Phylax D1 parts' };
+  var KINDS = { feature: 'Phylax D2 features', page: 'Pages', guide: 'Docs', part: 'Phylax D1 parts' };
   var TRY = ['Messages', 'GPS', 'Remote', 'Walkie talkie', 'Install', 'SOS'];
   var pages = null, loading = null, vocab = null, at = -1, box, input, list, say;
 
@@ -38,7 +38,7 @@
   var SMALL = /^(an?|the|is|are|am|my|me|it|its|to|do|does|did|how|what|why|where|when|which|can|cant|i|im|in|on|of|for|and|or|with|this|that|be|not|use|phylax)$/;
 
   function words(q) {
-    var w = flat(q).replace(/[^\w.+#\/ -]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1 || /\d/.test(w); });
+    var w = flat(q).replace(/[^\w.+#\/ -]+/g, ' ').split(/\s+/).filter(function (w, i, all) { return w.length > 1 || /\d/.test(w) || (w && all.join('').length === 1); });
     // "sub ghz", "i button", "blue tooth": written as one word here
     for (var i = 0; i + 1 < w.length; i++) if (w[i].length > 1 && w[i + 1].length > 2 && vocab[w[i] + w[i + 1]]) w.splice(i, 2, w[i] + w[i + 1]);
     var some = w.filter(function (x) { return !SMALL.test(x); });
@@ -169,7 +169,7 @@
     none();
     list.textContent = '';
     list.hidden = true;
-    if (!q) { say.textContent = ''; box.insertBefore(empty('Pages, guides, features and parts. For example:'), body); return; }
+    if (!q) { say.textContent = ''; box.insertBefore(empty('Pages, docs, features and parts. For example:'), body); return; }
     if (!pages) {
       load().then(function () {
         if (pages) show();

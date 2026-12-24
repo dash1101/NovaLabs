@@ -330,6 +330,15 @@
      "words": "rfid badge fob em4100 low frequency lf card"
     },
     {
+     "id": "lfwrite",
+     "name": "Write a blank tag",
+     "line": "Designed to save the number of your own 125 kHz fob to a blank tag, and to read it back to be sure.",
+     "alt": "Writing a 125 kHz tag: hold a blank one to the back",
+     "open": "125khz",
+     "then": "press Write",
+     "words": "rfid t5577 copy badge fob spare em4100 125 khz"
+    },
+    {
      "id": "ibutton",
      "name": "iButton",
      "line": "Designed to read the small metal keys that you touch to two pads on the edge.",
@@ -428,8 +437,8 @@
     },
     {
      "id": "ssh",
-     "name": "Log in from a computer",
-     "line": "Designed to let you use the D2's command line from your own computer over SSH. Off until you set a password for it.",
+     "name": "SSH from a computer",
+     "line": "Designed to let you use the D2's command line from your own computer. Off until you switch it on.",
      "alt": "The Lock page with the switch Computers may log in",
      "open": "settings",
      "then": "open Lock",
@@ -479,7 +488,7 @@
     {
      "id": "usb",
      "name": "More than a charging port",
-     "line": "The USB-C port is planned to act as a drive, as a security key, or as a keyboard that types your scripts, on computers you may use.",
+     "line": "The USB-C port is designed to also be a drive, a security key, or a keyboard that types your scripts, on computers you may use.",
      "alt": "The file hello-world.txt, a BadUSB script of six lines, with the button Run it",
      "open": "files",
      "then": "open BadUSB",
@@ -560,7 +569,6 @@
      "alt": "The Lock page: locked with a PIN, and Lock by itself after some minutes",
      "open": "settings",
      "then": "open Lock and set a PIN",
-     "guide": "lock",
      "words": "auto lock timeout minutes screen off pin",
      "newer": true
     },
@@ -713,10 +721,10 @@
     {
      "id": "notes",
      "name": "Notes",
-     "line": "Write a list or a thought, kept as a plain text file.",
+     "line": "Write a list or a thought, kept as a plain text file. Designed to take a real keyboard as well.",
      "alt": "A packing list",
      "open": "notes",
-     "words": "text write memo todo list editor"
+     "words": "text write memo todo list editor usb bluetooth keyboard typing"
     },
     {
      "id": "calculator",

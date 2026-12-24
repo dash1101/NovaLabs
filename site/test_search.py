@@ -21,6 +21,8 @@ FINDS = {
     "walkie talkie": "Messages", "remote": "remote", "wifi": "Wi-Fi", "wi-fi": "Wi-Fi", "wi fi": "Wi-Fi", "tracker": "Offline maps",
     "sos": "SOS", "mesages": "Messages", "blutooth": "Bluetooth", "sub ghz": "Sub-GHz", "how do I install": "Install", "forcast": "Weather",
     "battery": "Battery", "privacy": "Privacy", "dht11": "DHT11", "emergancy": "SOS", "calculater": "Calculator", "pdf": "PDFs",
+    "contact": "Socials", "email": "Socials", "support": "Socials", "guides": "Docs", "docs": "Docs", "projects": "Phylax D", "D": "Phylax D",
+    "ssh": "SSH from a computer", "badusb": "charging port", "do not disturb": "Quiet hours", "features": "features",
 }
 
 
@@ -79,6 +81,7 @@ def main():
         g = page("d1")
         ok("the index is not read before the search is opened", not any("search.json" in u for u in asked))
         g.focus(".menu a:nth-child(2)")
+        was = g.inner_text(".menu a:nth-child(2)")
         g.keyboard.press("/")
         ok("/ opens it, with the keys in the field", g.evaluate(is_open) and g.evaluate(focus) == "s-q", g.evaluate(focus))
         ok("/ is not typed into it", g.input_value("#s-q") == "")
@@ -92,7 +95,7 @@ def main():
         ok("Up from the first goes to the last", g.get_attribute("#s-hit-%d" % (n - 1), "aria-selected") == "true")
         g.keyboard.press("Escape")
         ok("one Escape closes it", not g.evaluate(is_open))
-        ok("the focus is back on the link it was on", g.evaluate("() => document.activeElement.textContent") == "Phylax D1", g.evaluate(focus))
+        ok("the focus is back on the link it was on", g.evaluate("() => document.activeElement.textContent") == was, g.evaluate(focus))
         g.keyboard.press("Control+k")
         ok("Ctrl K opens it", g.evaluate(is_open))
         g.click(".s-top button")

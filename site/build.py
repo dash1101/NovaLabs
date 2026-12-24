@@ -236,7 +236,7 @@ class Site:
     def nav(self, active, root):
         links = ""
         for n in self.site["nav"]:
-            cur = ' aria-current="page"' if n.get("key") and n["key"] == active else ""
+            cur = ' aria-current="page"' if n.get("key") and n["key"] == active else ' aria-current="true"' if active and active in n.get("also", []) else ""
             links += '<a href="%s"%s>%s</a>' % (resolve(n["href"], root), cur, n["label"])
         e = self.site["external"]
         links += '<a class="ext" href="%s" target="_blank" rel="noopener">%s</a>' % (e["href"], e["label"])
