@@ -2,9 +2,10 @@
 // Everything that looks like the device's software is in d2-sim.wasm; nothing is drawn here.
 
 import { voice } from './voice.js';
+import { sites } from './web.js';
 
 const UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3, OK = 4, HOME = 5, BACK = 6, POWER = 7;
-const SET_VIBRATE = 2, SET_THEME = 7, SET_UPRIGHT = 8;       // d2data.h
+const SET_VIBRATE = 2, SET_THEME = 7, SET_UPRIGHT = 8, SET_LIGHT = 11;       // d2data.h
 const $ = (id) => document.getElementById(id);
 const device = $('device'), stage = $('stage'), lcd = $('lcd'), dpad = $('dpad'), wait = $('wait');
 const ctx = lcd.getContext('2d', { alpha: false });
@@ -22,6 +23,9 @@ async function load() {
   const imports = { d2: { ask: (p, n) => os?.postMessage({ ask: dec.decode(new Uint8Array(sim.memory.buffer, p, n)) }), keys: (p, n) => os?.postMessage({ keys: new Uint8Array(sim.memory.buffer, p, n).slice() }),
     random: (p, n) => crypto.getRandomValues(new Uint8Array(sim.memory.buffer, p, n)),
     air: (p, n, us) => window.d2?.out?.(new Uint8Array(sim.memory.buffer, p, n).slice(), us),
+    web_open: (p, n) => net.open(dec.decode(new Uint8Array(sim.memory.buffer, p, n))),
+    web_read: (p, cap) => net.read(new Uint8Array(sim.memory.buffer, p, cap)),
+    web_close: () => net.close(),
     mic: (open) => sound?.mic(open) } };
   // WASI, answered with nothing: there are no files here and no console.
   for (const i of WebAssembly.Module.imports(mod)) if (i.module !== 'd2') (imports[i.module] ||= {})[i.name] = () => 0;
@@ -30,6 +34,7 @@ async function load() {
   return inst.exports;
 }
 const dec = new TextDecoder(), enc = new TextEncoder();
+const net = sites({ fetch: (...a) => fetch(...a), onLine: () => navigator.onLine !== false });      // for the browser on the D2
 const text = (at) => { const m = new Uint8Array(sim.memory.buffer); let e = at; while (m[e]) e++; return new TextDecoder().decode(m.subarray(at, e)); };
 
 // --- RPCortex, under the interface --------------------------------------------------------------------
@@ -94,15 +99,20 @@ function setClock() {
   sim.sim_clock(d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getDay(), d.getHours(), d.getMinutes(), d.getSeconds(), -d.getTimezoneOffset());
 }
 
-// --- what is kept: the theme, and how it is held -----------------------------------------------
+// --- what is kept: the theme, light or dark, and how it is held --------------------------------
+// Light or dark follows the site's own button (ds/theme-head.js) until somebody picks one on the device.
 // A browser may refuse storage, or throw when it is only looked at. Then nothing is kept.
 const KEEP = 'phylax-d2';
 function recall() {
   try { const v = JSON.parse(localStorage.getItem(KEEP)); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
 }
+let picked = false, given = 0;                     // given: what the page last put
+const siteLight = () => (document.documentElement.dataset.theme === 'light' ? 1 : 0);
+function follow() { if (!sim || picked) return; given = siteLight(); if (sim.sim_setting(SET_LIGHT) !== given) sim.sim_setting_put(SET_LIGHT, given); }
+document.addEventListener('themechange', follow);
 function remember() {
   if (AS) return;                                  // two on a page are not the one somebody has set up
-  try { localStorage.setItem(KEEP, JSON.stringify({ theme: sim.sim_setting(SET_THEME), upright: sim.sim_setting(SET_UPRIGHT) })); } catch { /* not kept */ }
+  try { localStorage.setItem(KEEP, JSON.stringify({ theme: sim.sim_setting(SET_THEME), upright: sim.sim_setting(SET_UPRIGHT), light: picked ? sim.sim_setting(SET_LIGHT) : undefined })); } catch { /* not kept */ }
 }
 
 // --- the case, turned with the picture -----------------------------------------------------------
@@ -188,7 +198,7 @@ function around() {
   if (sim.sim_os_again()) startOs();
   const want = sim.sim_file_want();
   if (want && !fetching) mapFile(text(want));
-  if (sim.sim_kept() !== kept) { kept = sim.sim_kept(); remember(); }
+  if (sim.sim_kept() !== kept) { kept = sim.sim_kept(); if (sim.sim_setting(SET_LIGHT) !== given) picked = true; remember(); }
 }
 
 function tick(now) {
@@ -336,6 +346,7 @@ async function run(btn, steps) {
   stopShow();
   const me = ++show_no;
   showing = btn; btn.setAttribute('aria-pressed', true);
+  sim.sim_tour(0);                                         // a tour somebody left standing would lie over it
   device.classList.remove('ask');
   const alive = () => me === show_no;
   const hold = async (seen, ms) => { if (!alive()) return; const k = arm(seen); down(k); await sleep(ms); if (alive()) up(k); };
@@ -361,6 +372,7 @@ async function run(btn, steps) {
 }
 
 const TRY = {
+  tour: async (d) => { await d.open(); if (d.alive()) sim.sim_tour(1); },        // the visitor does the rest: five steps on the device's own screen
   subghz: async (d) => { await d.open('Wireless', 'Sub-GHz'); await d.sleep(1400); await d.tap(OK, 2400); await d.tap(OK, 300); },
   nfc: async (d) => { await d.open('Wireless', 'NFC'); await d.sleep(2500); await d.tap(RIGHT, 300); await d.tap(OK, 1800); await d.tap(OK, 200); },
   messages: async (d) => { await d.open('Messages'); await d.row('Juniper'); await d.tap(OK, 800); await d.tap(OK, 600); await d.type('See you at the bridge.\n'); },
@@ -385,6 +397,7 @@ const TRY = {
   },
   game: async (d) => { await d.open('Apps', 'Signal Stack'); await d.sleep(400); await d.tap(OK, 300); },
   shell: async (d) => { await d.open('Tools', 'Shell'); await d.sleep(300); await d.type(canRun ? 'cd\nls\nps\n' : 'ls\nps\necho hello\n'); },
+  web: async (d) => { await d.open('Apps', 'Browser'); await d.sleep(500); await d.row('https://lakes.example/heron.html'); await d.tap(OK, 1500); for (let i = 0; i < 9; i++) await d.tap(DOWN, 420); },
   store: async (d) => {
     await d.open('Tools', 'App Store');
     const item = () => text(sim.sim_item()), title = () => text(sim.sim_title());
@@ -402,6 +415,7 @@ const TRY = {
   },
   switch: async (d) => { await d.open('Wireless', 'Sub-GHz'); await d.sleep(1300); if (d.alive()) setRadios(false); await d.sleep(3400); if (d.alive()) setRadios(true); },
   gps: async (d) => { await d.open('Sensors', 'GPS'); await d.sleep(1700); await d.tap(RIGHT, 200); },
+  drive: async (d) => { await d.open('Apps', 'Maps'); await d.sleep(900); await d.tap(OK, 500); for (let i = 0; i < 5; i++) await d.tap(RIGHT, 170); await d.tap(OK, 500); await d.row('Wardrives'); await d.tap(OK, 700); await d.row('sample-drive-1.wigle.csv'); await d.tap(OK, 600); await d.tap(RIGHT, 300); await d.tap(OK, 600); },
 };
 for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('click', (e) => {
   if (!sim) return;
@@ -422,6 +436,43 @@ for (const [id, what] of [['micyes', 'mic'], ['micsample', 'sample'], ['micno', 
 $('sound').addEventListener('click', (e) => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); $('soundword').textContent = on ? 'Tones on' : 'Tones off'; sound?.loud(on); if (e.detail) e.currentTarget.blur(); });
 for (const w of ['pointerdown', 'keydown']) addEventListener(w, () => sound?.hear(), { passive: true });
 
+// --- a wardrive from this computer, and one back to it. Nothing leaves the page. -----------------------------------
+const OWN = { idle: $('ownsaid')?.textContent };
+const own = (t, bad = false) => { $('ownsaid').textContent = t || OWN.idle; $('ownsaid').classList.toggle('bad', bad); };
+async function bring(file) {
+  if (!sim) return;
+  if (file.size > 4e6) return own('That file is too long: 1 MB at most, about 8,000 lines.', true);
+  let bytes = new Uint8Array(await file.arrayBuffer());
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {                // WiGLE's app packs what it exports
+    try {
+      const r = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(), parts = []; let n = 0;
+      for (;;) { const { done, value } = await r.read(); if (done) break; parts.push(value); if ((n += value.length) > 1e6) { r.cancel(); break; } }
+      bytes = new Uint8Array(n); n = 0; for (const p of parts) { bytes.set(p, n); n += p.length; }
+    } catch { return own('That packed file could not be opened.', true); }
+  }
+  const name = new TextEncoder().encode(file.name.slice(0, 200) + '\0'), at = sim.sim_file_room(name.length + bytes.length);
+  if (!at) return own('There is no memory for it.', true);
+  const m = new Uint8Array(sim.memory.buffer, at, name.length + bytes.length); m.set(name); m.set(bytes, name.length);
+  const r = sim.sim_bring(at, name.length, bytes.length);
+  if (r) { sim.sim_file_drop(at); return own(['', 'That is not a WiGLE file or a GPS track.', 'That file is too long: 1 MB at most, about 8,000 lines.', 'One at a time, please.'][r], true); }
+  stopShow(); own('Reading it in this page.');
+  while (sim.sim_bringing() >= 0) await sleep(60);
+  sim.sim_file_drop(at); await sleep(600);
+  own(sim.sim_brought() ? `${file.name} is on the map. It has not left this page.` : 'It could not be kept: the pretend chip is full. A shorter file may fit.', !sim.sim_brought());
+}
+$('ownfile')?.addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) bring(f); });
+$('ownlabel')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); $('ownfile').click(); } });
+$('ownsave')?.addEventListener('click', async (e) => {
+  if (e.detail) e.currentTarget.blur();
+  if (!sim) return;
+  sim.sim_fetch(); let n = -1;
+  for (let i = 0; i < 100 && (n = sim.sim_fetched()) < 0; i++) await sleep(60);
+  if (n <= 0) return own('That drive could not be read.', true);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([new Uint8Array(sim.memory.buffer, sim.sim_fetched_at(), n).slice()], { type: 'text/csv' })); a.download = text(sim.sim_fetched_name());
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  own(`${a.download}: made up, like all the simulator hears. Please do not upload it to WiGLE.`);
+});
+
 $('flip').addEventListener('click', (e) => {
   if (e.detail) e.currentTarget.blur();
   if (!sim) return;
@@ -433,6 +484,33 @@ $('v1').addEventListener('click', () => view(1));
 $('life').addEventListener('click', () => { view(1, true); device.scrollIntoView({ block: 'center' }); });
 let sized = 0;
 addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() => { if (scale === 1) view(1, life); }, 200); });
+
+// --- opened at an app, from the address: ?open=maps ---------------------------------------------------
+// Only the names in this table do anything. The way there is by the names on the screen, as somebody
+// with the keys would go, only at once; where one is not found, the home screen is as good a start as any.
+const AT = {
+  wifi: ['Wireless', 'Wi-Fi'], bluetooth: ['Wireless', 'Bluetooth'], subghz: ['Wireless', 'Sub-GHz'], lora: ['Wireless', 'LoRa'],
+  nfc: ['Wireless', 'NFC'], '125khz': ['Wireless', '125 kHz'], infrared: ['Wireless', 'Infrared'], messages: ['Messages'],
+  maps: ['Apps', 'Maps'], browser: ['Apps', 'Browser'], notes: ['Apps', 'Notes'], stack: ['Apps', 'Signal Stack'],
+  gps: ['Sensors', 'GPS'], wardrive: ['Sensors', 'Wardrive'], battery: ['Sensors', 'Battery'],
+  files: ['Tools', 'Files'], store: ['Tools', 'App Store'], shell: ['Tools', 'Shell'], tailnet: ['Tools', 'Tailnet'], capture: ['Tools', 'Capture'],
+  settings: ['System', 'Settings'], tasks: ['System', 'Task Manager'], about: ['System', 'About'], quick: [],
+};
+const asked = AS ? null : new URLSearchParams(location.search).get('open');
+const way = asked !== null && Object.hasOwn(AT, asked) ? AT[asked] : null;
+function goThere() {
+  const pass = (ms) => { for (let t = 0; t < ms; t += 16) sim.sim_frame(16); };
+  const press = (k, ms, after) => { sim.sim_key(k, 1); pass(ms); sim.sim_key(k, 0); pass(after); };
+  pass(100);
+  if (asked === 'quick') { press(HOME, 620, 300); return; }
+  for (const name of way) {
+    const from = sim.sim_screen();
+    for (let i = 0; i < 14 && text(sim.sim_item()) !== name; i++) press(RIGHT, 48, 240);
+    if (text(sim.sim_item()) !== name) { press(HOME, 48, 300); return; }
+    press(OK, 48, 460);
+    if (sim.sim_screen() === from) return;
+  }
+}
 
 // --- go ---------------------------------------------------------------------------------------------------
 try {
@@ -448,9 +526,11 @@ try {
   if (canRun) sim.sim_os(STARTING);
   document.body.classList.add(canRun ? 'real' : 'samples');
   const v = AS ? {} : recall();
-  sim.sim_setting_put(SET_THEME, v.theme ?? 2)                        // red until one is chosen: THEME_FIRST;
+  sim.sim_setting_put(SET_THEME, v.theme ?? 2);                       // red until one is chosen: THEME_FIRST
+  if (v.light >= 0) { picked = true; sim.sim_setting_put(SET_LIGHT, v.light); } else follow();
   sim.sim_setting_put(SET_UPRIGHT, (v.upright ?? (!AS && tall.matches)) ? 1 : 0);        // a phone starts with the device's own shape
-  sim.sim_start(3, calm.matches ? 0 : 1, AS ? 0 : 1);
+  sim.sim_start(3, calm.matches ? 0 : 1, AS || way ? 0 : 1);
+  if (way) goThere();
   kept = sim.sim_kept();
   face(!!sim.sim_upright(), false);
   $('stamp').textContent = text(sim.sim_stamp());

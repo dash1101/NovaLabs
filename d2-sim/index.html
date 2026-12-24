@@ -100,6 +100,7 @@
   <section class="try" aria-labelledby="tryh">
     <h2 id="tryh">Things to try</h2>
     <div class="chips" id="chips">
+      <button type="button" data-try="tour">Take the short tour</button>
       <button type="button" data-try="subghz">Listen on 433 MHz</button>
       <button type="button" data-try="nfc">Read a card</button>
       <button type="button" data-try="messages">Write a message</button>
@@ -108,11 +109,18 @@
       <button type="button" data-try="ring">Ring a friend</button>
       <button type="button" data-try="remote">Use a remote</button>
       <button type="button" data-try="shell">Use the shell</button>
+      <button type="button" data-try="web">Read a web page</button>
       <button type="button" data-try="store" class="needsos">Install an app</button>
       <button type="button" data-try="tasks">Stop a stuck program</button>
       <button type="button" data-try="game">Play a game</button>
       <button type="button" data-try="switch">Cut the radios</button>
       <button type="button" data-try="gps">Find the satellites</button>
+      <button type="button" data-try="drive">See a wardrive on the map</button>
+    </div>
+    <div class="own">
+      <label class="flip" tabindex="0" id="ownlabel"><input type="file" id="ownfile" accept=".csv,.gz,.nmea,text/csv"><span>Open your own wardrive</span></label>
+      <button type="button" class="flip" id="ownsave"><span>Download the last drive</span></button>
+      <p class="small" id="ownsaid" role="status">A WiGLE file (.csv) or a GPS track (.nmea) from this computer, shown in Maps. It is read in this page only and never sent, and it is gone when the page is loaded again.</p>
     </div>
   </section>
 
@@ -130,12 +138,13 @@
         <div><dt><kbd>P</kbd></dt><dd>Power</dd></div>
         <div><dt><kbd>T</kbd></dt><dd>Turn it upright, or back</dd></div>
       </dl>
-      <p class="small">In messages and the shell, type.<span class="ifreal"> In the shell, Tab completes and Ctrl C stops.</span> On the device, Home and OK pressed together turn the screen, and Home and Back open Task Manager. The colors are in System, Settings, Theme.</p>
+      <p class="small">In messages and the shell, type.<span class="ifreal"> In the shell, Tab completes and Ctrl C stops.</span> On the device, Home and OK pressed together turn the screen, and Home and Back open Task Manager. The colors are in System, Settings, Theme. Light or dark follows this page's own button, until you choose on the device.</p>
     </div>
     <div>
       <h2>What is real here</h2>
-      <p>The interface is. It is the code written for the D2, built for a web page instead of a board. The radios are not: every network, card, signal and place on it is made up. So are the tailnet, what Wardrive hears, and the address in About.</p>
+      <p>The interface is. It is the code written for the D2, built for a web page instead of a board. The radios are not: every network, card, signal and place on it is made up. So are the tailnet, what Wardrive hears, and the address in About. The two sample drives and the walk in Maps never happened: their networks have made-up names on real streets.</p>
       <p>Messages, contacts, memos and rings run on the D2's own code: the encryption, the parts, the receipts and the speech codec are real. The people are made up, each with a pretend D2 in this page, and so is the radio between them: a message takes about as long as it would on the air. <a href="two.html">See two D2s talk to each other.</a> What you write and record stays in this page and is gone when it is loaded again.</p>
+      <p>The browser is the D2's own too: the same code reads and draws every page. Two made-up sites are in it and open without a network. Others come through your browser, which lets a web page read only sites that allow it: Wikipedia does, most do not, and the screen then says so. It keeps no cookies, and it stays out of your own network.</p>
       <p class="ifreal">RPCortex is real too, running under it in your browser. The Shell is its console, Files shows its files, Notes and the remotes are kept in them, and Task Manager lists what it is really running and stops it. The App Store reads the real package index and installs from it. Whatever has a WebAssembly build runs here. The rest is built for the device's chip and says so. Its storage is a pretend 2 MB chip that starts fresh when the page is loaded, so notes last until then, also when RPCortex is started again after it hung. The password is <b>demo</b>.</p>
       <p class="ifsamples">RPCortex itself is not running: this browser lacks something it needs. The files, the tasks, the shell and the store are samples, and nothing is installed.</p>
     </div>

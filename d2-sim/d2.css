@@ -195,6 +195,12 @@ html:has(.half), .half { background: transparent !important; overflow: hidden; }
 .try { position: relative; margin-top: 30px; text-align: center; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .chips button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line-hi); border-radius: 22px; background: var(--panel); font-weight: 500; font-size: 15px; cursor: pointer; transition: background .12s, border-color .12s; }
+.own { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; justify-content: center; margin-top: 18px; }
+.own .small { flex: 1 1 100%; margin: 0 auto; text-align: center; text-wrap: balance; }
+.own .small.bad { color: var(--red); }
+.own label { cursor: pointer; }
+.own input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.half .own { display: none; }
 .chips button:hover { background: var(--chip-hi); border-color: var(--chip-hi-line); }
 .chips button[aria-pressed="true"] { border-color: var(--red); background: var(--chip-on); }
 .notes { display: grid; grid-template-columns: 1.05fr 1.2fr 1.1fr; gap: 40px; margin-top: 46px; padding-top: 30px; border-top: 1px solid var(--line); color: var(--dim); font-size: 15px; }
