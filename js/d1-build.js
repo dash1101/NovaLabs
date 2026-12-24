@@ -41,7 +41,7 @@
 
   // choice: { board: id, parts: [part id], pins: { signal: GPIO chosen by hand } }
   function solve(choice) {
-    var board = BOARD[choice.board], out = { ok: false, problems: [], pins: {}, moves: [], none: [], used: [], free: [], notes: [], next: false };
+    var board = BOARD[choice.board], out = { ok: false, problems: [], pins: {}, moves: [], none: [], used: [], free: [], kept: {}, aside: [], open: 0, notes: [], next: false };
     function no(code, text, sigs) { out.problems.push({ code: code, text: text, signals: sigs || [] }); }
 
     if (!board) { no('board', 'The picker does not know this board.'); return out; }
@@ -135,6 +135,14 @@
     out.pins = pins;
     out.used = D.signals.filter(function (s) { return needs[s] && s in pins; });
     out.free = HEADER.filter(function (g) { return !at(g).length; });
+    // Every pin that is not used is one of three: free for anything, kept by the software for a part that was not picked
+    // (that part can still be added), or set aside for something that is no part here. Used, open and set aside make
+    // up the whole board.
+    Object.keys(pins).forEach(function (s) {
+      if (needs[s]) return;
+      if (OWNER[s]) out.kept[pins[s]] = s; else out.aside.push(pins[s]);
+    });
+    out.open = out.free.length + Object.keys(out.kept).length;
     out.moves = D.signals.filter(function (s) { return s in pins && pins[s] !== base[s]; }).map(function (s) { return [s, pins[s]]; });
     // Whose pins were given to somebody else: the software has to be told that those parts are not there.
     out.next = next;
@@ -148,6 +156,12 @@
     }).map(function (n) { return n.text; });
     out.ok = !out.problems.length;
     return out;
+  }
+
+  // The pins of a build that works, in words. The numbers add up to all the pins there are.
+  function count(res) {
+    return res.used.length + ' of ' + HEADER.length + ' pins used, ' + (res.open || 'none') + ' open for more parts' +
+      (res.aside.length ? ', ' + res.aside.length + ' kept by the software' : '') + '.';
   }
 
   // The most of `extra` that fits beside a screen and the controls: a D-pad leaves fewer pins than a knob. The parts
@@ -235,5 +249,5 @@
     return { choice: c, odd: odd };
   }
 
-  window.D1Parts = { data: D, part: PART, board: BOARD, job: JOB, the: the, inOrder: inOrder, solve: solve, most: most, commands: commands, shopping: shopping, movable: movable, toLink: toLink, fromLink: fromLink, starter: starter };
+  window.D1Parts = { data: D, part: PART, board: BOARD, job: JOB, the: the, inOrder: inOrder, solve: solve, count: count, most: most, commands: commands, shopping: shopping, movable: movable, toLink: toLink, fromLink: fromLink, starter: starter };
 })();

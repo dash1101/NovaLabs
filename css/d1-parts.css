@@ -64,7 +64,7 @@ label.d1p-row:hover { background: rgb(var(--hi) / .04); }
 #d1p-why { display: grid; gap: 12px; justify-items: start; }
 #d1p-notes { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--dim); font-size: .94rem; }
 #d1p-pic svg { max-width: 372px; }
-.pico .d1p-off { opacity: .55; } .pico .k-bad { fill: #ff5a5a; stroke: #fff; stroke-width: 2; } .pico .d1p-badt { fill: var(--red-hi); font-weight: 700; }
+.pico .d1p-off { opacity: .55; } .pico .k-kept { fill: none; stroke: #7fa98d; stroke-width: 1.2; stroke-dasharray: 2.2 1.8; } .pico .d1p-kept { fill: var(--faint); font-size: 10.5px; } .pico .k-bad { fill: #ff5a5a; stroke: #fff; stroke-width: 2; } .pico .d1p-badt { fill: var(--red-hi); font-weight: 700; }
 .d1p-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .d1p-bar { display: none; }
 
@@ -80,6 +80,7 @@ label.d1p-row:hover { background: rgb(var(--hi) / .04); }
 .d1p-foot { font-size: .95rem; }
 .d1p-card details { border-top: 1px solid var(--line); } .d1p-card summary { font-size: .95rem; padding-bottom: 4px; }
 .d1p-move { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 8px; font-size: .95rem; }
+.d1p-keptnote { margin: 10px 0 0; color: var(--dim); font-size: .9rem; }
 .d1p-move select { width: 100%; min-height: 44px; padding: 0 10px; font: 400 16px/1.2 var(--body); color: var(--text); background: var(--field); border: 1px solid var(--field-line); border-radius: 10px; }
 .d1p-pre { margin: 0 0 14px; padding: 16px 18px; background: var(--ink-0); border: 1px solid var(--line-hi); border-left: 3px solid var(--red); border-radius: 12px; overflow-x: auto; font: 400 14px/1.7 var(--mono); }
 .d1p-pre code { background: none; padding: 0; font-size: inherit; }

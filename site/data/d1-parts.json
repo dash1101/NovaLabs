@@ -31,7 +31,7 @@
   "sets": [
     {"id": "starter", "title": "Starter", "text": "The screen and the controls", "parts": []},
     {"id": "radios", "title": "Starter and radios", "text": "Adds sub-GHz and LoRa", "parts": ["cc1101", "sx1276"]},
-    {"id": "all", "title": "One of everything", "text": "Leaves no pin free", "parts": ["pn532", "cc1101", "sx1276", "vs1838b", "ds1990", "neo-m8n", "dht11", "microsd", "piezo", "motor", "led", "divider"]}
+    {"id": "all", "title": "One of everything", "text": "Leaves no pin open", "parts": ["pn532", "cc1101", "sx1276", "vs1838b", "ds1990", "neo-m8n", "dht11", "microsd", "piezo", "motor", "led", "divider"]}
   ],
   "base": ["Breadboard and jumper wires"],
   "parts": {
