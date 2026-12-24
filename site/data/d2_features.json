@@ -1,0 +1,783 @@
+{
+ "about": "The cards of the page d2-features. One entry is one card; site/README.md, \"Add a feature to the D2's features page\", says what goes in. newer: only in the D2's code, not in d2-sim/ of this site yet (never shown to visitors).",
+ "groups": [
+  {
+   "id": "messages",
+   "title": "Messages",
+   "text": "Keep in touch with people nearby, without a phone network or an account.",
+   "features": [
+    {
+     "id": "messages",
+     "name": "Messages",
+     "line": "Designed to send encrypted texts to people nearby over LoRa radio, with no cell signal and no internet.",
+     "alt": "The Messages page: a group called Night hike and two friends, each with their last message",
+     "open": "messages",
+     "guide": "people#messages",
+     "words": "text chat sms walkie talkie off grid offline encrypted lora mesh talk friends"
+    },
+    {
+     "id": "memo",
+     "name": "Voice memos",
+     "line": "Hold OK and talk, and your words are designed to go out as a short voice message.",
+     "alt": "A voice memo being recorded: its waveform and 2.9 seconds",
+     "press": "Record a memo",
+     "guide": "people#messages",
+     "words": "walkie talkie push to talk ptt voice audio record speak microphone message"
+    },
+    {
+     "id": "ring",
+     "name": "Ring a friend",
+     "line": "Makes a friend's D2 sound, to say: look at your D2.",
+     "alt": "Juniper's picture, large, and the words: Their D2 has it",
+     "press": "Ring a friend",
+     "guide": "people#messages",
+     "words": "walkie talkie page buzz alert find friend bell"
+    },
+    {
+     "id": "receipts",
+     "name": "See how far it got",
+     "line": "Every message says whether it is on its way, sent, delivered or not delivered.",
+     "alt": "A conversation with Juniper: the last message is marked Delivered",
+     "open": "messages",
+     "then": "open Juniper and write something",
+     "guide": "people#messages",
+     "words": "delivered receipt read status sent waiting check mark"
+    },
+    {
+     "id": "groups",
+     "name": "Private groups",
+     "line": "Write to up to eight people at once, and nobody is in a group before they say yes.",
+     "alt": "The group Night hike: encrypted, with three members",
+     "open": "messages",
+     "then": "open Night hike",
+     "guide": "people#groups-ask-first",
+     "words": "group chat encrypted invite members family team"
+    },
+    {
+     "id": "rooms",
+     "name": "Public rooms",
+     "line": "An open channel for everybody nearby, clearly marked as one that anyone can read.",
+     "alt": "The public room Trail, marked: anyone near can read it",
+     "open": "messages",
+     "then": "open Trail",
+     "guide": "people#groups-ask-first",
+     "words": "channel open group broadcast walkie talkie everyone"
+    },
+    {
+     "id": "pair",
+     "name": "Pair and compare",
+     "line": "Compare six digits on both screens, and you know that a contact is really your friend.",
+     "alt": "Six large digits, and the question whether both screens show the same",
+     "press": "Pair with somebody",
+     "guide": "people#compare-the-code",
+     "words": "contact verify trust key code add friend security"
+    },
+    {
+     "id": "touch",
+     "name": "Touch to pair",
+     "line": "Designed to swap contacts when two D2s are held back to back for three seconds.",
+     "alt": "Two D2s are to be held back to back; the page says what is shared and what never leaves",
+     "open": "messages",
+     "then": "Contacts, Touch to pair",
+     "guide": "people#add-somebody",
+     "words": "nfc tap contact add friend bump"
+    },
+    {
+     "id": "nearby",
+     "name": "Add over the radio",
+     "line": "Add somebody who is near but not beside you. They have to say yes.",
+     "alt": "The Nearby page: you are visible for ten minutes, and Wren is in reach",
+     "open": "messages",
+     "then": "Contacts, Add over the radio",
+     "guide": "people#add-somebody",
+     "words": "contact discover find people friend add"
+    },
+    {
+     "id": "faces",
+     "name": "Contact pictures",
+     "line": "Give each friend a picture. It stays on your D2 and is never sent.",
+     "alt": "The contact list: Birch and Juniper have pictures of their own",
+     "open": "messages",
+     "then": "Contacts",
+     "guide": "people#contact-pictures",
+     "words": "photo avatar portrait contacts people"
+    }
+   ]
+  },
+  {
+   "id": "maps",
+   "title": "Maps and GPS",
+   "text": "Know where you are, where your friends are, and how to get there.",
+   "features": [
+    {
+     "id": "maps",
+     "name": "Offline maps",
+     "line": "Towns and borders are on the device, and street maps come from the memory card, so it works without internet.",
+     "alt": "A street map of a park in Honolulu with a blue dot in it",
+     "open": "maps",
+     "words": "map navigation street offline openstreetmap location position tracker"
+    },
+    {
+     "id": "search",
+     "name": "Find a place",
+     "line": "Look for a town, a street or a park on your maps.",
+     "alt": "A search for Honolulu lists the city, the zoo and a park, each with its distance",
+     "open": "maps",
+     "then": "press OK, then Search",
+     "words": "map search address street town look up"
+    },
+    {
+     "id": "route",
+     "name": "The way there",
+     "line": "Works out a way on the map, on foot or by car, and shows the next turn.",
+     "alt": "A route to Waikiki Beach drawn on the map, with 0.2 miles to the next turn",
+     "open": "maps",
+     "then": "press OK, then Places, and choose one",
+     "words": "directions navigation route walk drive turn by turn"
+    },
+    {
+     "id": "places",
+     "name": "Saved places",
+     "line": "Keep the spots you want to find again: a camp, a car, a good view.",
+     "alt": "Three saved places, each with its distance and direction",
+     "open": "maps",
+     "then": "press OK, then Places",
+     "words": "bookmark waypoint favorite pin parking"
+    },
+    {
+     "id": "share",
+     "name": "Share your position",
+     "line": "Show one friend or a group where you are: once, for 15 minutes, for an hour, or until you stop.",
+     "alt": "The choices for sharing a position with Juniper, from once to until I stop",
+     "open": "messages",
+     "then": "open Juniper, go right, Share my position",
+     "words": "live location tracker tracking follow family where"
+    },
+    {
+     "id": "friend",
+     "name": "See a friend on the map",
+     "line": "When a friend shares their position, you see them move and can ask for the way to them.",
+     "alt": "Juniper's picture on the map, 0.3 miles away",
+     "press": "Find a friend on the map",
+     "words": "live location tracker tracking find friends where follow"
+    },
+    {
+     "id": "gps",
+     "name": "GPS",
+     "line": "Designed to show where you are, how high up, and which satellites it hears, and to keep a track of your walk.",
+     "alt": "A circle with nine satellites, six of them in use",
+     "open": "gps",
+     "words": "satellite position coordinates latitude longitude altitude track log tracker"
+    },
+    {
+     "id": "drives",
+     "name": "Drives on the map",
+     "line": "Opens your recorded drives and walks on the map, or files from WiGLE.",
+     "alt": "A recorded drive with 88 networks, sorted by how they are locked",
+     "press": "See a wardrive on the map",
+     "words": "wardrive wigle csv nmea track networks map import"
+    }
+   ]
+  },
+  {
+   "id": "radio",
+   "title": "Radio",
+   "text": "Hear what is in the air, and decide what goes out.",
+   "features": [
+    {
+     "id": "subghz",
+     "name": "Sub-GHz",
+     "line": "Designed to listen on 315, 433, 868 and 915 MHz, show a signal as it comes in, and record it.",
+     "alt": "433.92 MHz with a signal, drawn as a curve with two peaks",
+     "open": "subghz",
+     "words": "cc1101 remote radio signal spectrum 433 315 868 915 mhz listen record scanner rf"
+    },
+    {
+     "id": "lora",
+     "name": "LoRa",
+     "line": "See the band, the traffic, and which other devices the long-range radio hears.",
+     "alt": "The LoRa page: 902 to 915 MHz and three devices with their signal strength",
+     "open": "lora",
+     "guide": "mesh",
+     "words": "long range radio mesh sx1276 nodes signal meshtastic walkie talkie"
+    },
+    {
+     "id": "sensors",
+     "name": "Weather sensors",
+     "line": "Designed to pick up the outdoor sensors you already own and show their readings.",
+     "alt": "Two weather sensors with their temperature, humidity and battery",
+     "open": "weather",
+     "then": "press OK on Outside",
+     "words": "temperature humidity thermometer acurite weather station 433 rtl_433"
+    },
+    {
+     "id": "listen",
+     "name": "Listen only",
+     "line": "One switch keeps LoRa and sub-GHz from sending, while you still hear everything. An SOS still goes out.",
+     "alt": "The settings, with Listen only switched on",
+     "open": "settings",
+     "then": "Listen only",
+     "guide": "first-setup#listen-only",
+     "words": "silent passive transmit off receive quiet stealth"
+    },
+    {
+     "id": "rules",
+     "name": "Radio rules",
+     "line": "Shows for each band how the D2 may send in the United States.",
+     "alt": "A list of bands, each with its rule",
+     "open": "settings",
+     "then": "Radio rules",
+     "guide": "first-setup#only-the-united-states",
+     "words": "fcc legal law region bands transmit united states limits"
+    }
+   ]
+  },
+  {
+   "id": "wifi",
+   "title": "Wi-Fi and Bluetooth",
+   "text": "See the networks and devices around you.",
+   "features": [
+    {
+     "id": "wifi",
+     "name": "Wi-Fi scan",
+     "line": "Designed to find networks on 2.4 and 5 GHz, and show how strong each one is.",
+     "alt": "Seven Wi-Fi networks, each with its band and signal",
+     "open": "wifi",
+     "words": "wifi wi-fi wireless scan networks 5ghz 2.4ghz router analyzer"
+    },
+    {
+     "id": "network",
+     "name": "Look at a network",
+     "line": "See the channel, the security and the signal of one network, and join it.",
+     "alt": "The network home-net: 2.4 GHz, channel 6, WPA2",
+     "open": "wifi",
+     "then": "choose a network",
+     "words": "wifi join connect password channel wpa2 security signal"
+    },
+    {
+     "id": "bluetooth",
+     "name": "Bluetooth scan",
+     "line": "Designed to list the Bluetooth devices around you, both Low Energy and Classic.",
+     "alt": "Five Bluetooth devices, from headphones to a fitness band",
+     "open": "bluetooth",
+     "words": "ble bluetooth headphones beacon scan devices nearby"
+    },
+    {
+     "id": "signal",
+     "name": "Signal over time",
+     "line": "Follow one device's signal while you walk, and see when you get closer.",
+     "alt": "A Bluetooth beacon with its signal over the last 20 seconds as a curve",
+     "open": "bluetooth",
+     "then": "choose a device",
+     "words": "find lost device tracker beacon strength rssi locate bluetooth"
+    },
+    {
+     "id": "capture",
+     "name": "Packet capture",
+     "line": "Designed to record Wi-Fi packets to a file that you can open in Wireshark. For your own networks.",
+     "alt": "A capture on 5 GHz with more than 14,000 packets",
+     "open": "capture",
+     "words": "pcap wireshark sniffer monitor mode packets record wifi"
+    },
+    {
+     "id": "wardrive",
+     "name": "Wardriving",
+     "line": "Designed to note the networks you pass and where they are. It only listens.",
+     "alt": "A wardrive after 26 seconds: 20 new networks and 197 meters",
+     "open": "wardrive",
+     "words": "wigle war driving networks map gps log survey"
+    }
+   ]
+  },
+  {
+   "id": "cards",
+   "title": "Cards and remotes",
+   "text": "Read your own cards and keys, and keep your remotes in one place.",
+   "features": [
+    {
+     "id": "nfc",
+     "name": "NFC",
+     "line": "Designed to read a card or tag that you hold to the back, and show what kind it is.",
+     "alt": "The NFC page: Ready to read, hold a card or tag to the back",
+     "open": "nfc",
+     "words": "rfid card tag 13.56 mifare ntag scan badge"
+    },
+    {
+     "id": "lf",
+     "name": "125 kHz",
+     "line": "Designed to read older badges and key fobs, and show the number on them.",
+     "alt": "A badge that was read: its coding, its frequency and its card number",
+     "open": "125khz",
+     "words": "rfid badge fob em4100 low frequency lf card"
+    },
+    {
+     "id": "ibutton",
+     "name": "iButton",
+     "line": "Designed to read the small metal keys that you touch to two pads on the edge.",
+     "alt": "The iButton page: Ready to read, touch a key to the pads on the edge",
+     "open": "nfc",
+     "then": "go right twice",
+     "words": "dallas ds1990 1-wire onewire key metal"
+    },
+    {
+     "id": "remote",
+     "name": "Remotes",
+     "line": "Keep the remotes of your home on the screen. Designed to send over infrared, to a TV, a fan or a lamp.",
+     "alt": "A TV remote on the screen, with keys for power, volume and channels",
+     "open": "infrared",
+     "then": "open my-tv",
+     "words": "remote control tv infrared ir universal television fan"
+    },
+    {
+     "id": "learn",
+     "name": "Learn a remote",
+     "line": "Point your real remote at the D2, press a key, and the D2 is designed to remember it.",
+     "alt": "The Record page: Press a button of the real remote, aimed at the top edge",
+     "open": "infrared",
+     "then": "Record a remote",
+     "words": "record remote control infrared ir copy button learn"
+    },
+    {
+     "id": "layout",
+     "name": "Arrange a remote",
+     "line": "Move, resize, rename and color each key until the remote feels like yours.",
+     "alt": "The menu of one key: Move, Size, Rename, Color, Test, Remove",
+     "open": "infrared",
+     "then": "open my-tv, then Edit",
+     "words": "edit remote control keys customize buttons"
+    },
+    {
+     "id": "flipper",
+     "name": "Flipper Zero files",
+     "line": "Infrared remotes are kept in the Flipper Zero's file format, so you can bring yours along.",
+     "alt": "An infrared file in Files",
+     "open": "files",
+     "then": "Infrared",
+     "guide": "software",
+     "words": "flipper ir sub nfc import compatible format file"
+    }
+   ]
+  },
+  {
+   "id": "internet",
+   "title": "Internet",
+   "text": "For when there is Wi-Fi.",
+   "features": [
+    {
+     "id": "browser",
+     "name": "Browser",
+     "line": "Read articles and reference pages as clean text, with links and simple pictures.",
+     "alt": "An article about the gray heron in the browser",
+     "open": "browser",
+     "guide": "everyday#the-browser",
+     "words": "web internet page surf website read wikipedia"
+    },
+    {
+     "id": "scripts",
+     "name": "JavaScript (beta)",
+     "line": "Off until you switch it on. Some pages show more with it.",
+     "alt": "The browser's settings, with JavaScript off and a button to turn it on",
+     "open": "browser",
+     "then": "Browser settings, at the bottom",
+     "guide": "everyday#the-browser",
+     "words": "javascript js scripts web beta browser"
+    },
+    {
+     "id": "forecast",
+     "name": "Weather",
+     "line": "The forecast beside the readings of your own sensors, on one page.",
+     "alt": "The Weather page: 79 degrees outside, a sunny forecast and the next ten hours",
+     "open": "weather",
+     "words": "forecast rain temperature sun weather.gov storm warning"
+    },
+    {
+     "id": "hours",
+     "name": "Next hours",
+     "line": "Go through the day hour by hour, with temperature and rain.",
+     "alt": "A curve of the temperature, with thunderstorms and 70 percent rain at 18:00",
+     "open": "weather",
+     "then": "press OK on the hours",
+     "words": "forecast hourly rain temperature weather"
+    },
+    {
+     "id": "tailnet",
+     "name": "Tailnet",
+     "line": "Designed to reach your own computers from anywhere over your Tailscale network.",
+     "alt": "A sample network with a desk computer, a server and a workbench",
+     "open": "tailnet",
+     "words": "tailscale vpn remote access ssh server computer"
+    },
+    {
+     "id": "store",
+     "name": "App Store",
+     "line": "Find and install more programs on the device itself.",
+     "alt": "A list of packages: tailnet, httpd, backup",
+     "open": "store",
+     "words": "apps packages install download pkg software"
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "title": "Tools",
+   "text": "Files, programs, and what you plug in.",
+   "features": [
+    {
+     "id": "files",
+     "name": "Files",
+     "line": "A folder for each kind of file, on the D2 and on its memory card.",
+     "alt": "Folders for sub-GHz, infrared, NFC, 125 kHz and BadUSB",
+     "open": "files",
+     "words": "file manager folder storage sd card microsd browse"
+    },
+    {
+     "id": "tidy",
+     "name": "Tidy up",
+     "line": "Hold OK on a file to move, rename or delete it.",
+     "alt": "A small menu over a file: Move, Rename, Delete",
+     "open": "files",
+     "then": "hold OK on a file",
+     "words": "file rename delete move organize"
+    },
+    {
+     "id": "pictures",
+     "name": "Pictures",
+     "line": "Look at photos in JPEG, PNG, GIF and BMP, and go close.",
+     "alt": "A painted sunset over a lagoon with a sailboat",
+     "press": "Look at pictures",
+     "guide": "everyday#pictures",
+     "words": "photo image viewer jpeg png gif bmp zoom gallery"
+    },
+    {
+     "id": "pdf",
+     "name": "PDFs",
+     "line": "Read a PDF as text set for the small screen, and search in it.",
+     "alt": "The first page of a PDF about a weather station",
+     "press": "Read a PDF",
+     "guide": "everyday#pdfs",
+     "words": "pdf document reader manual book search"
+    },
+    {
+     "id": "shell",
+     "name": "Shell",
+     "line": "RPCortex's own command line, right on the device.",
+     "alt": "The Shell after two commands, uptime and ps",
+     "open": "shell",
+     "words": "terminal command line console rpcortex ssh commands"
+    },
+    {
+     "id": "tasks",
+     "name": "Task Manager",
+     "line": "See what is running and what it uses, and stop what is stuck.",
+     "alt": "A list of programs: one called counter uses 91 percent of the processor",
+     "press": "Stop a stuck program",
+     "words": "process cpu memory kill stop running programs"
+    },
+    {
+     "id": "addons",
+     "name": "Add-ons",
+     "line": "Designed to spot a sensor on the add-on socket and show its readings.",
+     "alt": "The Add-ons page: one sensor found, 21.1 degrees and 40.1 percent humidity",
+     "then": "Sensors, Add-ons",
+     "words": "i2c sensor socket expansion module aht20 sht4x temperature"
+    }
+   ]
+  },
+  {
+   "id": "safety",
+   "title": "Security and safety",
+   "text": "What protects you, your friends and what is on the device.",
+   "features": [
+    {
+     "id": "killswitch",
+     "name": "Radio switch",
+     "line": "A real switch on the case is designed to cut the power to every radio.",
+     "alt": "A note on the home screen: Radios off, cut off by the switch",
+     "press": "Cut the radios",
+     "guide": "first-setup#the-keys",
+     "words": "kill switch airplane mode off hardware privacy radio"
+    },
+    {
+     "id": "lock",
+     "name": "Lock",
+     "line": "A PIN or a password for the screen. Wrong tries have to wait longer and longer.",
+     "alt": "The page for a new PIN, with a pad of digits",
+     "open": "settings",
+     "then": "Lock",
+     "guide": "lock",
+     "words": "pin password code passcode security unlock"
+    },
+    {
+     "id": "notices",
+     "name": "Notifications on the lock screen",
+     "line": "See who wrote and when, and never what they said.",
+     "alt": "The lock screen's list: Juniper, a message, 12:04",
+     "press": "Look at the lock screen",
+     "guide": "lock#on-the-lock-screen",
+     "words": "notification lock screen privacy alerts preview",
+     "newer": true
+    },
+    {
+     "id": "sos",
+     "name": "SOS",
+     "line": "Asks people nearby who have a Phylax for help. It does not reach 911 or any emergency service, and nobody may receive it.",
+     "alt": "The SOS settings: who gets it, and the words that it reaches no emergency service",
+     "open": "settings",
+     "then": "SOS",
+     "guide": "people#sos",
+     "words": "emergency help distress safety panic siren alarm sos"
+    },
+    {
+     "id": "sosin",
+     "name": "When a friend sends an SOS",
+     "line": "It comes over whatever is open, with where they are, the way there, and a key to say you saw it.",
+     "alt": "An SOS from Juniper: 0.3 miles east, with the buttons Way there, I saw it and Write",
+     "press": "Get an SOS",
+     "guide": "people#sos",
+     "words": "emergency help distress safety siren sos receive friend"
+    },
+    {
+     "id": "safemode",
+     "name": "Safe mode",
+     "line": "Starts with the interface alone and every radio off, for when an app makes trouble.",
+     "alt": "The question whether to start in safe mode, and what stays off",
+     "press": "Hold the power button",
+     "then": "Safe mode",
+     "guide": "everyday#safe-mode",
+     "words": "troubleshoot recovery broken app start boot"
+    },
+    {
+     "id": "computers",
+     "name": "Trusted computers",
+     "line": "Choose which computers may ask to use the D2, and remove one at any time.",
+     "alt": "Two trusted computers, one of them connected now",
+     "open": "settings",
+     "then": "Computers",
+     "guide": "backup#trusted-computers",
+     "words": "pc laptop usb studio pair trust computer cable"
+    },
+    {
+     "id": "backup",
+     "name": "Backup",
+     "line": "Designed to keep your files, pictures and settings in one encrypted file on the memory card. Still being worked on.",
+     "alt": "The Backup page says what is in the file and what is never in it",
+     "open": "settings",
+     "then": "Backup",
+     "guide": "backup#back-up",
+     "words": "restore save copy encrypted sd card"
+    },
+    {
+     "id": "reset",
+     "name": "Factory reset",
+     "line": "Erases your messages, contacts, keys and files before you give the D2 away.",
+     "alt": "The Factory reset page says what goes and what stays",
+     "open": "settings",
+     "then": "Factory reset",
+     "guide": "backup#factory-reset",
+     "words": "erase wipe sell delete everything restore"
+    }
+   ]
+  },
+  {
+   "id": "everyday",
+   "title": "Everyday",
+   "text": "The small things you reach for all the time.",
+   "features": [
+    {
+     "id": "quick",
+     "name": "Quick panel",
+     "line": "Hold Home for volume, brightness and the switches you use most.",
+     "alt": "Two sliders and twelve small tiles over the home screen",
+     "open": "quick",
+     "guide": "first-setup#the-keys",
+     "words": "control center settings volume brightness toggle shortcut"
+    },
+    {
+     "id": "openapps",
+     "name": "Open apps",
+     "line": "Press Home twice to jump between what is open and what is still running.",
+     "alt": "Three open apps: a capture, a running stopwatch and Notes",
+     "then": "press Home twice",
+     "guide": "first-setup#the-keys",
+     "words": "multitasking switch recent apps background"
+    },
+    {
+     "id": "alerts",
+     "name": "Alerts",
+     "line": "What happened while you were away, in one list.",
+     "alt": "Two alerts: a message from Juniper and a note about the battery",
+     "then": "System, Alerts",
+     "words": "notifications history missed list"
+    },
+    {
+     "id": "quiet",
+     "name": "Quiet hours",
+     "line": "Pick the hours when it stays silent. Alerts wait in their list.",
+     "alt": "Quiet hours, switched on, from 22:00 to 07:00",
+     "open": "settings",
+     "then": "Sound",
+     "guide": "everyday#sounds-and-menu-clicks",
+     "words": "do not disturb dnd mute silent night sleep"
+    },
+    {
+     "id": "clock",
+     "name": "Clock and stopwatch",
+     "line": "The time in large digits, and a stopwatch that keeps running when you leave.",
+     "alt": "The clock: 12:04, Tuesday, December 22",
+     "then": "Apps, Clock",
+     "words": "time watch lap date stopwatch"
+    },
+    {
+     "id": "timer",
+     "name": "Timer",
+     "line": "Set it, do something else, and it tells you when the time is up.",
+     "alt": "A timer with 4 minutes and 20 seconds left",
+     "then": "Apps, Clock, Timer",
+     "words": "countdown alarm kitchen minutes"
+    },
+    {
+     "id": "notes",
+     "name": "Notes",
+     "line": "Write a list or a thought, kept as a plain text file.",
+     "alt": "A packing list",
+     "open": "notes",
+     "words": "text write memo todo list editor"
+    },
+    {
+     "id": "calculator",
+     "name": "Calculator",
+     "line": "Sums with brackets, and the last one stays in view.",
+     "alt": "18 times (4 plus 3) is 126",
+     "then": "Apps, Calculator",
+     "words": "math calc numbers sum"
+    },
+    {
+     "id": "battery",
+     "name": "Battery health",
+     "line": "See how much the battery still holds compared to when it was new.",
+     "alt": "Battery health: 99 percent of new, marked as an estimate",
+     "open": "battery",
+     "then": "go right",
+     "words": "charge health capacity cycles power"
+    },
+    {
+     "id": "saver",
+     "name": "Battery saver",
+     "line": "Dims the screen and does less in the background when the battery gets low.",
+     "alt": "A note on the home screen: Battery saver is on",
+     "press": "Run the battery low",
+     "words": "low power save energy charge",
+     "newer": true
+    },
+    {
+     "id": "standby",
+     "name": "Standby",
+     "line": "Designed to close everything but LoRa, so a message or a ring from a contact still wakes it.",
+     "alt": "The question whether to go to standby, and what still wakes it",
+     "press": "Wake it from Standby",
+     "guide": "everyday#the-power-menu",
+     "words": "sleep wake low power off power menu restart deep sleep",
+     "newer": true
+    }
+   ]
+  },
+  {
+   "id": "yours",
+   "title": "Make it yours",
+   "text": "Colors, sounds and the way you hold it.",
+   "features": [
+    {
+     "id": "themes",
+     "name": "Color themes",
+     "line": "Blue, red, pink, graphite and more. The whole interface changes as you go down the list.",
+     "alt": "The Theme page: nine themes, with Blue being tried on",
+     "open": "settings",
+     "then": "Theme",
+     "guide": "everyday#themes",
+     "words": "theme color colour skin look red blue purple"
+    },
+    {
+     "id": "light",
+     "name": "Light mode",
+     "line": "Dark ink on a light screen for bright places, always or by the clock.",
+     "alt": "The Apps page in light mode",
+     "open": "settings",
+     "then": "Light mode",
+     "guide": "everyday#themes",
+     "words": "light dark day night bright sunlight mode"
+    },
+    {
+     "id": "wallpaper",
+     "name": "Background pictures",
+     "line": "Put a picture behind the home screen and the lock screen, also one of your own.",
+     "alt": "The home screen with purple dunes behind it",
+     "open": "settings",
+     "then": "Home picture",
+     "guide": "everyday#themes",
+     "words": "wallpaper background picture photo home lock screen"
+    },
+    {
+     "id": "upright",
+     "name": "Upright",
+     "line": "Turn it and hold it like a pocket game. Every page is drawn for both ways.",
+     "alt": "The Apps page with the D2 held upright",
+     "open": "settings",
+     "then": "Upright",
+     "guide": "first-setup#the-questions",
+     "words": "rotate portrait vertical game boy orientation turn"
+    },
+    {
+     "id": "tones",
+     "name": "Your own tones",
+     "line": "Listen to each tone as you go down the list, and give a friend a different one.",
+     "alt": "A list of ringing sounds, with Lantern chosen",
+     "open": "settings",
+     "then": "Sound",
+     "guide": "everyday#sounds-and-menu-clicks",
+     "words": "ringtone sound notification tone music ring"
+    },
+    {
+     "id": "setup",
+     "name": "First setup",
+     "line": "A few plain questions at the first start, and you are ready to go.",
+     "alt": "The setup asks: How should it look?",
+     "press": "Set it up from the start",
+     "guide": "first-setup",
+     "words": "start begin welcome configure new"
+    },
+    {
+     "id": "tour",
+     "name": "A short tour",
+     "line": "Learn the keys in five small steps that you do yourself.",
+     "alt": "The first step of the tour: Press left or right",
+     "press": "Take the short tour",
+     "guide": "first-setup#the-questions",
+     "words": "tutorial help learn keys buttons how to"
+    }
+   ]
+  },
+  {
+   "id": "fun",
+   "title": "Games and fun",
+   "text": "For the bus stop and the holidays.",
+   "features": [
+    {
+     "id": "stack",
+     "name": "Signal Stack",
+     "line": "The built-in game: fill a row with signal packets to send it.",
+     "alt": "Signal Stack with a score of 75 and a few rows filled",
+     "open": "stack",
+     "words": "game play blocks puzzle arcade"
+    },
+    {
+     "id": "santa",
+     "name": "Holiday theme",
+     "line": "Snow behind the home screen, candy-cane buttons, and a ring from Santa.",
+     "alt": "Santa rings, in a frame of candy cane",
+     "press": "Santa rings",
+     "words": "christmas santa carol snow winter xmas theme"
+    }
+   ]
+  }
+ ]
+}

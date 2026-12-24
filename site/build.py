@@ -13,8 +13,10 @@ SOURCES
   site/data/donate.json the ways to give on the donate page; a card's button appears once it has a url
   site/data/d1.json     the Phylax D1 progress list and resource links
   site/data/d1-parts.json, d1-parts-table.json   the part picker; site/d1_parts.py says what comes from where
+  site/data/d2_features.json   the cards of the D2's features page (site/d2_features.py)
+  site/data/search.json words people search for, page by page (site/site_search.py)
   site/data/docs.json   the guides: which group each page is in, their order, names and descriptions
-  docs/<section>/*.md   the guides, rendered beside themselves, and docs/search.json for the search box
+  docs/<section>/*.md   the guides, rendered beside themselves, and docs/search.json for the search in the nav
   site/shared/          the RPCortex guides, copied from rpc.phylaxlabs.app by site/shared_guides.py
   ds/                   the shared design system (a copy; see ds/README.md)
 
@@ -36,9 +38,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import d1_parts  # noqa: E402
+import d2_features  # noqa: E402
 import docs_parts  # noqa: E402
 import md  # noqa: E402
 import shared_guides  # noqa: E402
+import site_search  # noqa: E402
 
 SIBLING = os.path.join("..", "RPCortex-site")       # where the other site's repository usually is, from this one
 ASSETS = ("ds", "img", "js", "css", "sim", "d2-sim", "phylax.css", "logo.svg", "favicon.svg", "CNAME")
@@ -117,6 +121,22 @@ def versioned(text, page_rel):
         return '%s="%s"' % (name, val)
     text = re.sub(r'\b(src|href|srcset|poster|data-model|data-js|data-live|data-index)="([^"]*)"', attr, text)
     return re.sub(r"\{\{ver:([^}]+)\}\}", lambda m: file_hash(os.path.join(ROOT, m.group(1))), text)
+
+
+# The search button in the nav. js/search.js opens the search and reads the index then, not before.
+FIND = ('<button class="find" type="button" data-index="%sdocs/search.json" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K">'
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L20.500 20.5"/></svg>'
+        '<span>Search</span></button>')
+# The guides' own search box, as site/shared_guides.py writes it for both sites. Here it is a button that opens the one search.
+GUIDE_BOX = re.compile(r'<div class="g-search".*?<p class="vh" role="status"></p></div>', re.S)
+GUIDE_FIND = '<button class="g-find" type="button" data-find><span>Search</span><kbd aria-hidden="true">/</kbd></button>'
+
+
+def one_search(body):
+    body, n = GUIDE_BOX.subn(GUIDE_FIND, body)
+    if n != 1:
+        raise SystemExit("a guide has %d search boxes: has SEARCH in site/shared_guides.py changed?" % n)
+    return body
 
 
 # The theme switch, shared with the other site: the script that picks the theme before the first paint, written into
@@ -224,8 +244,8 @@ class Site:
         return ('<header class="nav"><div class="wrap nav-in">'
                 '<a class="brand" href="%s">%s%s</a>'
                 '<button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>'
-                '<nav id="menu" class="menu" aria-label="Main">%s</nav>%s</div></header>'
-                % (root, self.mark(root, 85, 40), formerly, links, theme_button()))
+                '<nav id="menu" class="menu" aria-label="Main">%s</nav>%s%s</div></header>'
+                % (root, self.mark(root, 85, 40), formerly, links, FIND % root, theme_button()))
 
     def moved(self):
         """The notice for visitors the old domain redirected here (?from=novalabs); ds/ds.js shows it."""
@@ -257,7 +277,7 @@ class Site:
         scripts = ""
         for s in filter(None, [meta.get("external_scripts")]):
             scripts += '<script src="%s"></script>' % s
-        scripts += '<script src="%sds/ds.js"></script><script src="%sjs/count.js" defer></script>' % (root, root)
+        scripts += '<script src="%sds/ds.js"></script><script src="%sjs/search.js" defer></script><script src="%sjs/count.js" defer></script>' % (root, root, root)
         for s in meta.get("scripts", "").split():
             scripts += '<script src="%s%s"></script>' % (root, s)
         styles = '<link rel="stylesheet" href="%s%s">' % (root, meta["styles"]) if meta.get("styles") else ""     # a page's own
@@ -359,6 +379,11 @@ class Site:
             body = body.replace("{{%s}}" % k, v)
         if "{{donate_ways}}" in body:
             body = body.replace("{{donate_ways}}", self.donate_ways())
+        if "{{fcc}}" in body:
+            body = body.replace("{{fcc}}", docs_parts.fcc())
+        if "{{d2_feature_" in body:
+            for k, v in d2_features.blocks(root).items():
+                body = body.replace("{{%s}}" % k, v)
         if "{{d1_sim_data}}" in body:
             body = body.replace("{{d1_sim_data}}", d1_parts.page_json(d1_parts.sim_data(d1_parts.page_data())))
         if "{{dpad_next}}" in body:
@@ -448,17 +473,19 @@ def build(out_dir, status=None):
             f.write(text)
         written.append(rel)
 
-    pdir = os.path.join(HERE, "pages")
+    pdir, own = os.path.join(HERE, "pages"), []
     for fn in sorted(os.listdir(pdir)):
         with open(os.path.join(pdir, fn), encoding="utf-8") as f:
             meta, body = front_matter(f.read())
         root = rel_root(meta["path"], bool(meta.get("absolute")))
-        write(meta["path"], s.page(meta, s.fill(body, root), root))
+        own.append((meta, s.fill(body, root), root))
 
     g = guide_pages()
-    write("docs/search.json", g.search_index())      # first: the pages name it with its hash
+    write("docs/search.json", site_search.index(g.search_index(), [(m, b) for m, b, _ in own]))      # first: the pages name it with its hash
+    for meta, body, root in own:
+        write(meta["path"], s.page(meta, body, root))
     for path, meta, body in g.pages():
-        write(path, s.page(meta, body, rel_root(path)))
+        write(path, s.page(meta, one_search(body), rel_root(path)))
     write_moved(s.site, out_dir)
     # the files a crawler asks for
     base = s.site["url"]
@@ -482,7 +509,9 @@ def check(out_dir, written):
     for old, new in load("site.json").get("redirects", {}).items():
         if new + ".html" not in pages or old in pages:
             problems.append("site.json: the old address %s forwards to %s, which is not a page" % (old, new))
-    problems += guide_pages().notice_problems(pages) + mark_problems(out_dir)
+    problems += guide_pages().notice_problems(pages) + mark_problems(out_dir) + d2_features.problems()
+    if docs_parts.fcc() not in pages.get(d2_features.PAGE, ""):
+        problems.append("%s: the FCC notice is missing" % d2_features.PAGE)
     ids = {p: set(re.findall(r'\bid="([^"]+)"', t)) for p, t in pages.items()}
     for p, text in pages.items():
         if "{{" in text:
