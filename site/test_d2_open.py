@@ -61,6 +61,10 @@ def main():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=os.path.dirname(os.path.abspath(a.sim))))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = "http://127.0.0.1:%d/%s/" % (server.server_port, os.path.basename(os.path.abspath(a.sim)))
+    # How bright the screen is on average, 0 to 255: the right page can be open on a screen that nobody painted.
+    LIT = """() => { const x = document.createElement('canvas'); x.width = 80; x.height = 60; const k = x.getContext('2d');
+        k.drawImage(document.getElementById('lcd'), 0, 0, 80, 60); const d = k.getImageData(0, 0, 80, 60).data; let s = 0;
+        for (let i = 0; i < d.length; i++) if (i % 4 < 3) s += d[i]; return s / 14400; }"""
     where = "() => [d2.text(d2.sim.sim_title()), d2.text(d2.sim.sim_item())]"
     with sync_playwright() as p:
         b = p.chromium.launch(**({"executable_path": os.environ["CHROMIUM"]} if os.environ.get("CHROMIUM") else {}))
@@ -88,6 +92,9 @@ def main():
         with open(os.path.join(a.sim, "d2.js"), encoding="utf-8") as f:
             table = re.search(r"const AT = \{(.*?)\n\};", f.read(), re.S).group(1)
         for name, steps in re.findall(r"'?([\w-]+)'?: \[(.*?)\]", table):
+            go("?open=" + name)
+            g.wait_for_timeout(350)
+            ok("?open=%s shows a picture at once" % name, g.evaluate(LIT) > 3, g.evaluate(LIT))
             got = land("?open=" + name)
             ok("?open=" + name, name in OPEN and got == (OPEN[name].split(": ") + [got[1]])[:2], got)
         names = d2_features.demos()

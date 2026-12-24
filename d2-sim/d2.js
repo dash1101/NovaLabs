@@ -627,6 +627,7 @@ try {
   const there = way ? goThere() : false;
   kept = sim.sim_kept();
   face(!!sim.sim_upright(), false);
+  if (way) show();                                  // the last picture was drawn on the way, where nobody showed it
   $('stamp').textContent = text(sim.sim_stamp());
   device.dataset.ready = '1';
   device.classList.add('ask');
