@@ -16,10 +16,12 @@ export function voice(sim, el) {
   };
   function frame(ms) {
     const n = sim.sim_heard_n();
-    // A memo is heard whenever it is played; the tones and clicks (Chats::Play, 3 and 4) only when somebody has turned the sound on.
-    if (n > 0 && out && out.state === 'running' && (loud || sim.sim_playing() < 3)) {
+    // A memo is heard whenever it is played; so is a sample one chooses by (5); the tones and
+    // clicks (Chats::Play, 3 and 4) only when somebody has turned the sound on.
+    if (n > 0 && out && out.state === 'running' && (loud || sim.sim_playing() < 3 || sim.sim_playing() >= 5)) {
       const pcm = new Int16Array(sim.memory.buffer, sim.sim_heard(), n), b = out.createBuffer(1, n, RATE), to = b.getChannelData(0);
-      for (let i = 0; i < n; i++) to[i] = pcm[i] / 32768;
+      const quiet = sim.sim_playing() > 6 ? 32768 * 5 : 32768;       // an SOS is as loud as a D2 goes: not in somebody's headphones
+      for (let i = 0; i < n; i++) to[i] = pcm[i] / quiet;
       const s = out.createBufferSource(); s.buffer = b; s.connect(out.destination);
       if (next < out.currentTime + 0.01) next = out.currentTime + 0.07;
       s.start(next); next += n / RATE;

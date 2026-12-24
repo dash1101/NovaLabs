@@ -20,9 +20,10 @@ async function load() {
   const res = await fetch(new URL('d2-sim.wasm', import.meta.url));
   if (!res.ok) throw new Error('d2-sim.wasm: ' + res.status);
   const mod = await WebAssembly.compile(await res.arrayBuffer());
-  const imports = { d2: { ask: (p, n) => os?.postMessage({ ask: dec.decode(new Uint8Array(sim.memory.buffer, p, n)) }), keys: (p, n) => os?.postMessage({ keys: new Uint8Array(sim.memory.buffer, p, n).slice() }),
+  const imports = { d2: { ask: (p, n) => os?.postMessage({ ask: new Uint8Array(sim.memory.buffer, p, n).slice() }), keys: (p, n) => os?.postMessage({ keys: new Uint8Array(sim.memory.buffer, p, n).slice() }),
     random: (p, n) => crypto.getRandomValues(new Uint8Array(sim.memory.buffer, p, n)),
     air: (p, n, us) => window.d2?.out?.(new Uint8Array(sim.memory.buffer, p, n).slice(), us),
+    nfc: (p, n) => window.d2?.nfcOut?.(new Uint8Array(sim.memory.buffer, p, n).slice()),
     web_open: (p, n) => net.open(dec.decode(new Uint8Array(sim.memory.buffer, p, n))),
     web_read: (p, cap) => net.read(new Uint8Array(sim.memory.buffer, p, cap)),
     web_close: () => net.close(),
@@ -433,9 +434,12 @@ const TRY = {
     if (!d.alive() || text(sim.sim_title()) !== 'Maps') return;
     await d.sleep(2200); await d.tap(OK, 700); await d.tap(OK, 1500); if (d.alive() && text(sim.sim_title()) === 'Person') await d.tap(OK, 300);
   },
+  power: async (d) => { await d.hold(POWER, 900); },
+  sos: async () => { if (!radios) setRadios(true); sim.sim_sos(1); },      // Juniper's comes in; the rest is the visitor's
   gps: async (d) => { await d.open('Sensors', 'GPS'); await d.sleep(1700); await d.tap(RIGHT, 200); },
   pictures: async (d) => { await d.open('Tools', 'Files'); await d.sleep(500); await d.row('pictures'); await d.tap(OK, 500); await d.row('lagoon-evening.jpg'); await d.tap(OK, 400); await d.tap(OK, 2600); await d.tap(OK, 1500); await d.tap(OK, 1500); await d.tap(LEFT, 500); await d.tap(LEFT, 1500); await d.tap(BACK, 900); await d.tap(RIGHT, 1500); },
-  drive: async (d) => { await d.open('Apps', 'Maps'); await d.sleep(900); await d.tap(OK, 500); for (let i = 0; i < 5; i++) await d.tap(RIGHT, 170); await d.tap(OK, 500); await d.row('Wardrives'); await d.tap(OK, 700); await d.row('sample-drive-1.wigle.csv'); await d.tap(OK, 600); await d.tap(RIGHT, 300); await d.tap(OK, 600); },
+  pdf: async (d) => { await d.open('Tools', 'Files'); await d.sleep(500); await d.row('documents'); await d.tap(OK, 500); await d.row('kestrel-point-station.pdf'); await d.tap(OK, 400); await d.tap(OK, 2600); await d.tap(DOWN, 1200); await d.tap(OK, 1400); await d.tap(OK, 3000); await d.tap(BACK, 900); await d.tap(RIGHT, 1600); await d.tap(DOWN, 300); },
+  drive: async (d) => { await d.open('Apps', 'Maps'); await d.sleep(900); await d.tap(OK, 500); await d.tap(LEFT, 300); await d.tap(LEFT, 300); await d.tap(OK, 700); await d.row('sample-drive-1.wigle.csv'); await d.tap(OK, 600); await d.tap(RIGHT, 300); await d.tap(OK, 600); },
 };
 for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('click', (e) => {
   if (!sim) return;
@@ -482,7 +486,7 @@ async function bring(file) {
 }
 $('ownfile')?.addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) bring(f); });
 $('ownlabel')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); $('ownfile').click(); } });
-// A picture from this computer: the device's own reader has it, in this page's memory, and one before it is let go.
+// A picture or a PDF from this computer: the device's own reader has it, in this page's memory, and one before it is let go.
 let lent = 0;
 async function showPicture(file) {
   if (!sim) return;
@@ -577,7 +581,8 @@ try {
   // for two.js: her files, and frames in; `out` is set by it
   const files = () => { const n = sim.sim_give(); return new Uint8Array(sim.memory.buffer, sim.sim_wire(), n).slice(); };
   const air = (bytes, us) => coming.push({ bytes, left: us / 1000 });
-  window.d2 = { look: setLook, files, air, out: null, row, run, sound, sim, text, canRun, startOs, get os() { return os; }, down, up, arm, flip, setRadios, view };
+  const nfc = (bytes) => { new Uint8Array(sim.memory.buffer, sim.sim_wire(), bytes.length).set(bytes); sim.sim_nfc(bytes.length); };      // from the chip of the D2 held against this one
+  window.d2 = { look: setLook, files, air, out: null, nfc, nfcOut: null, row, run, sound, sim, text, canRun, startOs, get os() { return os; }, down, up, arm, flip, setRadios, view };
 } catch (err) {
   wait.textContent = location.protocol === 'file:' ? 'Open this page from a web server: python3 -m http.server' : 'This browser cannot run it.';
   console.error(err);

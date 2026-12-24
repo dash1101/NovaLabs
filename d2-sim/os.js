@@ -20,7 +20,7 @@ function wake() { const w = waiter; waiter = null; w?.(); }
 onmessage = (e) => {
   if (e.data.begin !== undefined) { flashCopy = e.data.begin; restarted = !!flashCopy; begin(); return; }
   if (e.data.keys) keys.push(...e.data.keys);
-  if (e.data.ask !== undefined) asked.push(enc.encode(e.data.ask));
+  if (e.data.ask !== undefined) asked.push(typeof e.data.ask === 'string' ? enc.encode(e.data.ask) : e.data.ask);          // bytes: a picture that is saved is no text
   wake();
 };
 

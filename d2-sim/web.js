@@ -11,8 +11,10 @@
 // WHAT IS LEFT. A name on the net may turn into a local number, and only the browser itself sees that.
 // `targetAddressSpace` tells it to refuse: Chromium 148 then shakes hands with the machine and sends it nothing (tried
 // with a certificate that was good). A browser that does not know the word sends the bare GET, if the machine has a good
-// certificate for that name. Somebody has to
-// press a link for that; what loads by itself are only small pictures of the very site the page came from.
+// certificate for that name. Without
+// scripts somebody has to press a link for that; what loads by itself are only small pictures of the very site the page
+// came from. With JavaScript turned on (it is off at first) script files of that same site load by themselves too, no
+// others (JsHost::own_site), and a script may go on to another page, up to three times until somebody presses something.
 
 export const WHY = { REFUSED: -2, CLOSED: -3, SENT_ON: -4, OFFLINE: -5, LATE: -6 };        // below 0, -1 is the end. The words: sim_d2.cpp
 const MOST = 1 << 20, SECONDS = 25;                      // the browser on the D2 reads no more of a page either (wb_base.h)
