@@ -108,6 +108,7 @@ const KEEP = 'phylax-d2';
 function recall() {
   try { const v = JSON.parse(localStorage.getItem(KEEP)); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
 }
+let mine = true, wiped = 0;                        // mine: it is still the device the page opened
 let picked = false, given = 0;                     // given: what the page last put
 const siteLight = () => (document.documentElement.dataset.theme === 'light' ? 1 : 0);
 function follow() { if (!sim || picked) return; given = siteLight(); if (sim.sim_setting(SET_LIGHT) !== given) sim.sim_setting_put(SET_LIGHT, given); }
@@ -122,8 +123,17 @@ const setLook = (v) => { look = v === 'light' || v === 'dark' ? v : ''; picked =
 document.addEventListener('themechange', () => { wearIt(); follow(); });
 if (AS) { try { setLook(new URLSearchParams(parent.location.search).get(AS === 1 ? 'left' : 'right')); } catch { /* somebody else's page around it */ } }
 function remember() {
-  if (AS) return;                                  // two on a page are not the one somebody has set up
+  if (AS || !mine) return;                         // a device set up for the fun of it leaves nothing; two on a page are not the one somebody has set up
   try { localStorage.setItem(KEEP, JSON.stringify({ theme: sim.sim_setting(SET_THEME), upright: sim.sim_setting(SET_UPRIGHT), light: picked ? sim.sim_setting(SET_LIGHT) : undefined })); } catch { /* not kept */ }
+}
+
+// As the page opens it: what was chosen here before, else red, as light as the site, and upright on a phone.
+function dress() {
+  const v = AS ? {} : recall();
+  picked = false;
+  sim.sim_setting_put(SET_THEME, v.theme ?? 2);                       // red until one is chosen: THEME_FIRST
+  if (v.light >= 0) { picked = true; sim.sim_setting_put(SET_LIGHT, v.light); } else follow();
+  sim.sim_setting_put(SET_UPRIGHT, (v.upright ?? (!AS && tall.matches)) ? 1 : 0);        // a phone starts with the device's own shape
 }
 
 // --- the case, turned with the picture -----------------------------------------------------------
@@ -200,6 +210,7 @@ function around() {
     $('led').style.setProperty('--on', l ? 1 : 0);
     if (l) $('led').style.setProperty('--c', LIGHT[l]); else $('led').style.removeProperty('--c');
   }
+  if (sim.sim_pulses() !== pulses) { pulses = sim.sim_pulses(); tap(); }
   const b = sim.sim_bright();
   if (b !== bright) { bright = b; lcd.style.filter = b === 80 ? '' : `brightness(${(0.42 + b * 0.00725).toFixed(3)})`; }
   const off = !!sim.sim_dark(), t = off ? 'Screen off' : text(sim.sim_title());
@@ -209,6 +220,8 @@ function around() {
   if (sim.sim_os_again()) startOs();
   const want = sim.sim_file_want();
   if (want && !fetching) mapFile(text(want));
+  // The device was erased, by its own factory reset or for the setup: RPCortex under it is a new one, too. Its choices are not kept.
+  if (sim.sim_wiped() !== wiped) { wiped = sim.sim_wiped(); mine = false; if (canRun) { chip = null; startOs(); } }
   if (sim.sim_kept() !== kept) { kept = sim.sim_kept(); if (sim.sim_setting(SET_LIGHT) !== given) picked = true; remember(); }
 }
 
@@ -237,6 +250,9 @@ function paint(k, on) {
   if (k <= OK) dpad.classList.toggle('p' + k, on);
   else document.querySelector(`[data-key="${k}"]`)?.classList.toggle('on', on);
 }
+// A phone can be felt: the module counts what the motor would do for a key.
+const tap = () => { if (sim.sim_setting(SET_VIBRATE) && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(7); };
+let pulses = 0;
 function down(k) {
   if (!sim) return;
   const n = holders.get(k) || 0;
@@ -245,7 +261,6 @@ function down(k) {
   paint(k, true);
   sim.sim_button(k, 1);
   if (k === OK) device.classList.remove('ask');
-  if (sim.sim_setting(SET_VIBRATE) && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(7);
 }
 function up(k) {
   const n = holders.get(k) || 0;
@@ -279,7 +294,7 @@ for (const b of document.querySelectorAll('[data-key]')) {
   b.addEventListener('lostpointercapture', let_go);
   b.addEventListener('contextmenu', (e) => e.preventDefault());
   // Reached with Tab and pressed from a keyboard or a screen reader: a click with no pointer.
-  b.addEventListener('click', (e) => { if (e.detail === 0) { stopShow(); down(k); setTimeout(() => up(k), 70); } });
+  b.addEventListener('click', (e) => { if (e.detail === 0) { stopShow(); down(k); setTimeout(() => up(k), 70); } else b.blur(); });      // clicked: Enter is for what is being typed, not this button again
 }
 
 // A thumb slides from one arm to the next without being lifted.
@@ -357,6 +372,7 @@ async function run(btn, steps) {
   stopShow();
   const me = ++show_no;
   showing = btn; btn.setAttribute('aria-pressed', true);
+  if (btn.dataset.try !== 'setup') ready();
   sim.sim_tour(0);                                         // a tour somebody left standing would lie over it
   device.classList.remove('ask');
   const alive = () => me === show_no;
@@ -382,7 +398,15 @@ async function run(btn, steps) {
   if (alive()) { showing = null; btn.setAttribute('aria-pressed', false); }
 }
 
+// A demonstration needs the device as this page opens it. Whoever has set a code, or is in the middle of the setup, gets that one back.
+function ready() {
+  const r = sim.sim_ready();
+  if (!r) return;
+  dress(); mine = true; wiped = sim.sim_wiped(); kept = sim.sim_kept();
+  if (r > 1 && canRun) { chip = null; startOs(); }
+}
 const TRY = {
+  setup: async (d) => { sim.sim_fresh(); },      // the visitor does the rest; it stays in this page's memory
   tour: async (d) => { await d.open(); if (d.alive()) sim.sim_tour(1); },        // the visitor does the rest: five steps on the device's own screen
   subghz: async (d) => { await d.open('Wireless', 'Sub-GHz'); await d.sleep(1400); await d.tap(OK, 2400); await d.tap(OK, 300); },
   nfc: async (d) => { await d.open('Wireless', 'NFC'); await d.sleep(2500); await d.tap(RIGHT, 300); await d.tap(OK, 1800); await d.tap(OK, 200); },
@@ -564,10 +588,7 @@ try {
   setClock();
   if (canRun) sim.sim_os(STARTING);
   document.body.classList.add(canRun ? 'real' : 'samples');
-  const v = AS ? {} : recall();
-  sim.sim_setting_put(SET_THEME, v.theme ?? 2);                       // red until one is chosen: THEME_FIRST
-  if (v.light >= 0) { picked = true; sim.sim_setting_put(SET_LIGHT, v.light); } else follow();
-  sim.sim_setting_put(SET_UPRIGHT, (v.upright ?? (!AS && tall.matches)) ? 1 : 0);        // a phone starts with the device's own shape
+  dress();
   sim.sim_start(3, calm.matches ? 0 : 1, AS || way ? 0 : 1);
   if (way) goThere();
   kept = sim.sim_kept();
