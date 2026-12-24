@@ -67,7 +67,7 @@ function startOs() {
   w.onmessage = ({ data: m }) => {
     if (w !== os) return;
     if (m.out) for (const b of m.out) hand(b, sim.sim_os_out);
-    if (m.said) for (const l of m.said) hand(enc.encode(l), sim.sim_os_said);
+    if (m.said) for (const l of m.said) hand(typeof l === 'string' ? enc.encode(l) : l, sim.sim_os_said);
     if (m.chip) chip = m.chip;
     if (m.reboot) sim.sim_os(STARTING);
     if (m.up) { sim.sim_os(RUNNING); $('osstamp').textContent = m.up; }
@@ -433,6 +433,7 @@ const TRY = {
     await d.sleep(2200); await d.tap(OK, 700); await d.tap(OK, 1500); if (d.alive() && text(sim.sim_title()) === 'Person') await d.tap(OK, 300);
   },
   gps: async (d) => { await d.open('Sensors', 'GPS'); await d.sleep(1700); await d.tap(RIGHT, 200); },
+  pictures: async (d) => { await d.open('Tools', 'Files'); await d.sleep(500); await d.row('pictures'); await d.tap(OK, 500); await d.row('lagoon-evening.jpg'); await d.tap(OK, 400); await d.tap(OK, 2600); await d.tap(OK, 1500); await d.tap(OK, 1500); await d.tap(LEFT, 500); await d.tap(LEFT, 1500); await d.tap(BACK, 900); await d.tap(RIGHT, 1500); },
   drive: async (d) => { await d.open('Apps', 'Maps'); await d.sleep(900); await d.tap(OK, 500); for (let i = 0; i < 5; i++) await d.tap(RIGHT, 170); await d.tap(OK, 500); await d.row('Wardrives'); await d.tap(OK, 700); await d.row('sample-drive-1.wigle.csv'); await d.tap(OK, 600); await d.tap(RIGHT, 300); await d.tap(OK, 600); },
 };
 for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('click', (e) => {
@@ -480,6 +481,21 @@ async function bring(file) {
 }
 $('ownfile')?.addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) bring(f); });
 $('ownlabel')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); $('ownfile').click(); } });
+// A picture from this computer: the device's own reader has it, in this page's memory, and one before it is let go.
+let lent = 0;
+async function showPicture(file) {
+  if (!sim) return;
+  if (file.size > 64e6) return own('That file is too long: 64 MB at most here.', true);
+  const bytes = new Uint8Array(await file.arrayBuffer()), name = new TextEncoder().encode([...file.name].slice(0, 60).join('') + '\0'), at = sim.sim_file_room(name.length + bytes.length);
+  if (!at) return own('There is no memory for it.', true);
+  const m = new Uint8Array(sim.memory.buffer, at, name.length + bytes.length); m.set(name); m.set(bytes, name.length);
+  stopShow(); sim.sim_show(at, name.length, bytes.length);
+  if (lent) sim.sim_file_drop(lent);
+  lent = at; own(`${file.name} is on the screen. It has not left this page.`);
+  if (tall.matches) device.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+}
+$('ownpic')?.addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) showPicture(f); });
+$('ownpiclabel')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); $('ownpic').click(); } });
 $('ownsave')?.addEventListener('click', async (e) => {
   if (e.detail) e.currentTarget.blur();
   if (!sim) return;

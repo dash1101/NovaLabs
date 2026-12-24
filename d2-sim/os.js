@@ -6,7 +6,7 @@
 // A browser without JSPI never gets as far as loading this file (d2.js).
 //
 // From the page: {begin: the chip's bytes, or null for a new one} first, then {keys: bytes}
-// {ask: 'a line'}. To it: {up: stamp} {out: bytes} {said: [lines]} {chip: bytes} {stopped: why}.
+// {ask: 'a line'}. To it: {up: stamp} {out: bytes} {said: [lines, some as bytes]} {chip: bytes} {stopped: why}.
 
 let bytes = null, gen = 0, x = null, SP = null, resumes, saved, lastTurn = 0;
 let scratch = new Uint32Array(8), flashCopy = null, restarted = false, muted = false;
@@ -194,7 +194,7 @@ function imports(g) {
       tz_minutes: () => -new Date().getTimezoneOffset(),
       mute(on) { muted = !!on; },
       svc_recv(p, cap) { if (!asked.length) return 0; const n = put(p, cap - 1, asked.shift()); mem(p + n, 1)[0] = 0; return 1; },
-      svc_send(p, n) { said.push(str(p, n)); },
+      svc_send(p, n) { said.push(mem(p, n).slice()); },                  // as bytes: a file may be a picture
       http_start, http_read, http_stop,
       http_why: (p, cap) => put(p, cap, enc.encode(net?.why || '')),
     },
