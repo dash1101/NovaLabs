@@ -1,13 +1,14 @@
 # Backups, computers and factory reset
 
 How to keep a copy of what is on a Phylax D2, which computers it trusts, and how to erase it. The D2 is a prototype that has not been built,
-so this guide describes its software and nothing here has run on a finished device.
+so this guide describes its software, and none of it has run on a real device.
 
 {{fcc}}
 
 ## Back up
 
-Open **System**, **Settings**, **Backup**, and choose a password of 8 letters or more. The D2 writes one encrypted file to the memory card.
+Open **System**, **Settings**, **Backup**, and choose a password of 8 letters or more. The D2 is to write one encrypted file to the
+memory card. The part that writes to the card is not finished yet.
 
 > **Keep the password somewhere safe.** It is stored nowhere, and without it nobody can open the backup.
 
@@ -26,7 +27,7 @@ Studio that can is not out yet.
 
 ## Trusted computers
 
-A computer on the cable cannot use the D2's radios unless you allow it.
+A computer on the cable cannot use the D2's radios unless you allow it. The version of RPC Studio for this is not out yet.
 
 1. In RPC Studio on the computer, choose **Trust this computer**.
 2. Both screens show six digits. If they are the same, choose **Trust it** on the D2.

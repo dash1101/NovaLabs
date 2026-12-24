@@ -68,12 +68,14 @@ The person who made the group chose its members and their names, so a name in a 
 **Before you need it.** In **System**, **Settings**, **SOS**, choose up to four contacts whose code you have compared. Nobody is chosen at first.
 **Also to anybody nearby** is a separate switch. That one is not encrypted: everybody nearby can read your name and position.
 
+With nobody chosen and that switch off, an SOS is sent to **no one**, even if a loud one still sounds.
+
 **Send one.** Hold **Power**, choose **SOS**, then **Loud** or **Silent**, then **Yes**. Now hold **OK** for five seconds. If you let
 go earlier, nothing is sent. It works from the lock screen too.
 
 - **Loud** has a siren and vibration. **Silent** has no sound, no vibration and no light.
 - It sends your name, the time, your battery level and your position, if the D2 knows it. It repeats until you stop it, also after a restart.
-- The screen says whose D2 has it and who saw it.
+- The screen says how many D2s have it and how many people saw it. It names them only while the D2 is unlocked.
 - **Listen only** does not hold it back. The radio switch does: with the switch off, nothing is sent.
 - When you stop it, the people you chose are told that it is over.
 

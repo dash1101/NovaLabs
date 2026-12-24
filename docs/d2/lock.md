@@ -37,7 +37,8 @@ the screen does not show how long the PIN is.
 Press **Down** for the list of notifications: who each one is from, what kind it is and when it came. It never shows what a message says.
 A group message does not name the group, and somebody you do not know is **Someone new**. **OK** on one asks for the code, then opens it.
 
-**Names on the lock screen** in Settings, Lock hides the names there as well. An SOS always shows its name.
+Names are shown at first. Switch off **Names on the lock screen** in Settings, Lock to hide them in the list, in the note about a new
+message and on a ring. An SOS always shows its name.
 
 ## Let a computer log in
 
@@ -47,14 +48,15 @@ one. Switching it off ends every open session.
 
 ## Unlock from a computer
 
-This helps when the D2 is on the cable at your desk, or when its screen or keys are broken. It has to be set up before that happens.
+This is for a D2 that lies on its cable at your desk.
 
 1. Let the D2 [trust the computer](backup.md#trusted-computers).
 2. In Settings, Lock, switch on **Unlock from a computer**. It is off at first.
-3. With the cable plugged in, run `rpc unlock` in RPC Studio on that computer, and type the code.
+3. Pull the cable and plug it in again. Then run `rpc unlock` on that computer. It asks for the password of the D2's account and for the D2's code.
 
 The D2 shows each time it was unlocked this way, and by which computer. It still needs the code. Somebody who has both the computer and
-the D2 has only the code left to guess. The version of RPC Studio that can do this is not out yet.
+the D2 has only the code left to guess. `rpc` is part of RPC Studio, and the version that
+can do this is not out yet.
 
 ## If you forget the code
 
