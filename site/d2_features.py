@@ -7,12 +7,15 @@ One entry in there is one card. Its fields:
     name    short
     line    one plain sentence about what it does for you
     alt     what the picture shows
-    open    the app the simulator opens at: a name of the table AT in d2-sim/d2.js. Without one the simulator just opens
-    press   or: the button under the simulator that shows it, word for word
-    then    what to do there after that
+    open    the app the simulator opens at: a name of the table AT in d2-sim/d2.js. Without one and without
+            press the simulator just opens
+    press   or: the button under the simulator that shows it, word for word. The card's link presses it (?try=)
+    where   the way to that page in words, when it is further in than an app: shown under the card
+    then    what is left to do there
     guide   a guide of docs/d2/, with or without a #heading
     words   what people search for, besides what is in the name and the line
-    newer   true while the simulator on this site does not have it yet. The page never shows that
+    newer   true while the simulator on this site does not have it yet. The card waits: it is on no page, in no count and
+            not in the search until this goes. site/d2_feature_screens.py --newer says when it can
 
 The build stops when a picture is missing, or a name in open, press or guide leads nowhere.
 """
@@ -26,12 +29,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PAGE = "d2-features.html"
 PICTURES = "img/d2/features/"
-FIELDS = {"id", "name", "line", "alt", "open", "press", "then", "guide", "words", "newer"}
+FIELDS = {"id", "name", "line", "alt", "open", "press", "where", "then", "guide", "words", "newer"}
 
 
 def load():
     with open(os.path.join(HERE, "data", "d2_features.json"), encoding="utf-8") as f:
         return json.load(f)["groups"]
+
+
+def shown():
+    """The groups without the cards that wait for the next simulator."""
+    return [dict(g, features=[x for x in g["features"] if not x.get("newer")]) for g in load()]
 
 
 def everything(groups=None):
@@ -54,8 +62,7 @@ def problems():
     with open(os.path.join(ROOT, "d2-sim", "d2.js"), encoding="utf-8") as f:
         table = re.search(r"const AT = \{(.*?)\n\};", f.read(), re.S)
     names = set(re.findall(r"'?([\w-]+)'?: \[", table.group(1))) if table else set()
-    with open(os.path.join(ROOT, "d2-sim", "index.html"), encoding="utf-8") as f:
-        buttons = {html.unescape(b) for b in re.findall(r"<button[^>]*data-try=[^>]*>([^<]+)</button>", f.read())}
+    buttons = demos()
     with open(os.path.join(HERE, "d2_feature_scenes.js"), encoding="utf-8") as f:
         scenes = set(re.findall(r"^  (\w+): async", f.read(), re.M))
     for g, x in everything(groups):
@@ -76,6 +83,8 @@ def problems():
             bad("site/d2_feature_scenes.js has no scene for it")
         if "open" in x and x["open"] not in names:
             bad("the simulator cannot be opened at %r: the table AT in d2-sim/d2.js has no such name" % x["open"])
+        if "press" in x and "open" in x:
+            bad("open or press, not both")
         if "press" in x and x["press"] not in buttons and not x.get("newer"):
             bad("the simulator's page has no button %r" % x["press"])
     for f in sorted(os.listdir(os.path.join(ROOT, PICTURES))) if os.path.isdir(os.path.join(ROOT, PICTURES)) else []:
@@ -84,16 +93,32 @@ def problems():
     return out
 
 
+def demos():
+    """The buttons of the simulator's page: what is written on them, and the name each has in ?try=."""
+    with open(os.path.join(ROOT, "d2-sim", "index.html"), encoding="utf-8") as f:
+        return {html.unescape(text): name for name, text in re.findall(r'<button[^>]*data-try="(\w+)"[^>]*>([^<]+)</button>', f.read())}
+
+
+def address(x, at):
+    """Where in the simulator the card leads: into an app, or to a button that is pressed for the visitor."""
+    if x.get("open"):
+        return "?open=" + x["open"]
+    return "?try=" + at[x["press"]] if x.get("press") in at else ""
+
+
 def hint(x):
-    """What to do in the simulator to see it, where opening it is not enough."""
+    """The way there in words, also for somebody whose simulator stopped before it, and what is left to do."""
+    out = []
     if x.get("press"):
-        return "There, press &ldquo;%s&rdquo;%s" % (html.escape(x["press"]), ", then %s" % html.escape(x["then"]) if x.get("then") else "")
+        out.append("Or press &ldquo;%s&rdquo; there" % html.escape(x["press"]))
+    if x.get("where"):
+        out.append("In " + html.escape(x["where"]))
     if x.get("then"):
-        return ("Then: %s" if x.get("open") else "There: %s") % html.escape(x["then"])
-    return ""
+        out.append(("Then " if out else "There: ") + html.escape(x["then"]))
+    return ". ".join(out)
 
 
-def card(x, root):
+def card(x, root, at):
     # one for each theme: the hidden one is lazy, so it is not fetched
     pics = ""
     for kind, cls in (("", "on-dark-only"), ("-light", "on-light-only")):
@@ -103,7 +128,7 @@ def card(x, root):
         pics += ('<img class="%s" src="%s%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async">'
                  % (cls, root, path, w, h, html.escape(x["alt"], quote=True)))
     about = '<span class="vh">: %s</span>' % html.escape(x["name"])
-    links = '<a href="%sd2-sim/%s">Try it%s</a>' % (root, "?open=" + x["open"] if x.get("open") else "", about)
+    links = '<a href="%sd2-sim/%s">Try it%s</a>' % (root, address(x, at), about)
     if x.get("guide"):
         name, _, frag = x["guide"].partition("#")
         links += '<a href="%sdocs/d2/%s.html%s">Guide%s</a>' % (root, name, "#" + frag if frag else "", about)
@@ -115,18 +140,18 @@ def card(x, root):
 
 def blocks(root):
     """{{d2_feature_filters}}, {{d2_feature_cards}} and {{d2_feature_count}} of the page."""
-    groups = load()
-    n = len(everything(groups))
+    groups = shown()
+    n, at = len(everything(groups)), demos()
     chips = '<button type="button" value="" aria-pressed="true">All <span>%d</span></button>' % n
     cards = ""
     for g in groups:
         chips += '<button type="button" value="g-%s" aria-pressed="false">%s <span>%d</span></button>' % (g["id"], html.escape(g["title"]), len(g["features"]))
         cards += ('<section class="f-group" id="g-%s" aria-labelledby="h-%s"><div class="f-head"><h2 id="h-%s">%s</h2><p>%s</p></div><ul class="f-cards">%s</ul></section>'
-                  % (g["id"], g["id"], g["id"], html.escape(g["title"]), html.escape(g["text"]), "".join(card(x, root) for x in g["features"])))
+                  % (g["id"], g["id"], g["id"], html.escape(g["title"]), html.escape(g["text"]), "".join(card(x, root, at) for x in g["features"])))
     return {"d2_feature_filters": chips, "d2_feature_cards": cards, "d2_feature_count": str(n)}
 
 
 def search_entries():
     """The cards, as site/site_search.py wants them."""
     return [{"u": "../d2-features#" + x["id"], "y": "feature", "in": "d2", "t": x["name"], "n": x["name"], "g": g["title"],
-             "d": x["line"], "k": x["words"], "s": [["", "", ""]]} for g, x in everything()]
+             "d": x["line"], "k": x["words"], "s": [["", "", ""]]} for g, x in everything(shown())]

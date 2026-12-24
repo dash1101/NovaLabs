@@ -112,7 +112,8 @@ python3 site/build.py
 ```
 
 The count, the buttons and the search follow. The build stops when a picture is missing, or when `open`, `press` or `guide` leads nowhere.
-`open` is a name of the table `AT` in `d2-sim/d2.js`: only those apps can be opened from an address.
+`open` is a name of the table `AT` in `d2-sim/d2.js`: only those pages can be opened from an address. With `press` the link is `?try=` and presses that
+button. Both are made in RPCortex-v2, `os/apps/phylaxd2/web/d2.js`, never in the copy here. `site/test_d2_open.py` follows every address in a browser and looks where it ends.
 
 After a new `d2-sim/` has come in, run `site/d2_feature_screens.py` without `--only` to take them all again, look at them (`--sheet FILE`), and run it
 once with `--newer`: it names what is marked `"newer": true` and is in the simulator now, so that the mark can go. `--sim` takes the pictures from an

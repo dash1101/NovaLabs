@@ -1,5 +1,5 @@
 {
- "about": "The cards of the page d2-features. One entry is one card; site/README.md, \"Add a feature to the D2's features page\", says what goes in. newer: only in the D2's code, not in d2-sim/ of this site yet (never shown to visitors).",
+ "about": "The cards of the page d2-features. One entry is one card; site/README.md, \"Add a feature to the D2's features page\", says what goes in. newer: only in the D2's code, not in d2-sim/ of this site yet (such a card waits and is not on the page).",
  "groups": [
   {
    "id": "messages",
@@ -38,8 +38,9 @@
      "name": "See how far it got",
      "line": "Every message says whether it is on its way, sent, delivered or not delivered.",
      "alt": "A conversation with Juniper: the last message is marked Delivered",
-     "open": "messages",
-     "then": "open Juniper and write something",
+     "open": "chat",
+     "where": "Messages, Juniper",
+     "then": "write something",
      "guide": "people#messages",
      "words": "delivered receipt read status sent waiting check mark"
     },
@@ -48,8 +49,8 @@
      "name": "Private groups",
      "line": "Write to up to eight people at once, and nobody is in a group before they say yes.",
      "alt": "The group Night hike: encrypted, with three members",
-     "open": "messages",
-     "then": "open Night hike",
+     "open": "group",
+     "where": "Messages, Night hike",
      "guide": "people#groups-ask-first",
      "words": "group chat encrypted invite members family team"
     },
@@ -58,8 +59,8 @@
      "name": "Public rooms",
      "line": "An open channel for everybody nearby, clearly marked as one that anyone can read.",
      "alt": "The public room Trail, marked: anyone near can read it",
-     "open": "messages",
-     "then": "open Trail",
+     "open": "room",
+     "where": "Messages, Trail",
      "guide": "people#groups-ask-first",
      "words": "channel open group broadcast walkie talkie everyone"
     },
@@ -77,8 +78,9 @@
      "name": "Touch to pair",
      "line": "Designed to swap contacts when two D2s are held back to back for three seconds.",
      "alt": "Two D2s are to be held back to back; the page says what is shared and what never leaves",
-     "open": "messages",
-     "then": "Contacts, Touch to pair",
+     "open": "contacts",
+     "where": "Messages, Contacts",
+     "then": "choose Touch to pair",
      "guide": "people#add-somebody",
      "words": "nfc tap contact add friend bump"
     },
@@ -87,8 +89,9 @@
      "name": "Add over the radio",
      "line": "Add somebody who is near but not beside you. They have to say yes.",
      "alt": "The Nearby page: you are visible for ten minutes, and Wren is in reach",
-     "open": "messages",
-     "then": "Contacts, Add over the radio",
+     "open": "contacts",
+     "where": "Messages, Contacts",
+     "then": "choose Nearby",
      "guide": "people#add-somebody",
      "words": "contact discover find people friend add"
     },
@@ -97,8 +100,8 @@
      "name": "Contact pictures",
      "line": "Give each friend a picture. It stays on your D2 and is never sent.",
      "alt": "The contact list: Birch and Juniper have pictures of their own",
-     "open": "messages",
-     "then": "Contacts",
+     "open": "contacts",
+     "where": "Messages, Contacts",
      "guide": "people#contact-pictures",
      "words": "photo avatar portrait contacts people"
     },
@@ -107,8 +110,8 @@
      "name": "Each friend, your way",
      "line": "Make somebody a favorite, mute them, choose how often they may ring you, or block them.",
      "alt": "Juniper's page: switches for Favorite, May ring me and Mute rings",
-     "open": "messages",
-     "then": "open Juniper and press Right",
+     "open": "person",
+     "where": "Messages, Juniper, then Right",
      "guide": "people#messages",
      "words": "favorite mute block contact settings per person read receipts limit rename"
     }
@@ -140,7 +143,7 @@
      "id": "search",
      "name": "Find a place",
      "line": "Look for a town, a street or a park on your maps.",
-     "alt": "A search for Honolulu lists the city, the zoo and a park, each with its distance",
+     "alt": "A search for Honolulu: the first place it found, and the keyboard",
      "open": "maps",
      "then": "press OK, then Search",
      "words": "map search address street town look up"
@@ -168,8 +171,8 @@
      "name": "Share your position",
      "line": "Show one friend or a group where you are: once, for 15 minutes, for an hour, or until you stop.",
      "alt": "The choices for sharing a position with Juniper, from once to until I stop",
-     "open": "messages",
-     "then": "open Juniper, go right, Share my position",
+     "open": "share",
+     "where": "Messages, Juniper, then Right",
      "words": "live location tracker tracking follow family where"
     },
     {
@@ -225,8 +228,8 @@
      "name": "Weather sensors",
      "line": "Designed to pick up the outdoor sensors you already own and show their readings.",
      "alt": "Two weather sensors with their temperature, humidity and battery",
-     "open": "weather",
-     "then": "press OK on Outside",
+     "open": "sensors",
+     "where": "Weather, Outside",
      "words": "temperature humidity thermometer acurite weather station 433 rtl_433 log table"
     },
     {
@@ -234,8 +237,9 @@
      "name": "Listen only",
      "line": "One switch keeps LoRa and sub-GHz from sending, while you still hear everything. An SOS still goes out.",
      "alt": "The settings, with Listen only switched on",
-     "open": "settings",
-     "then": "Listen only",
+     "open": "listen",
+     "where": "Settings, Listen only",
+     "then": "press OK to switch it",
      "guide": "first-setup#listen-only",
      "words": "silent passive transmit off receive quiet stealth"
     },
@@ -244,8 +248,8 @@
      "name": "Radio rules",
      "line": "Shows for each band how the D2 may send in the United States.",
      "alt": "A list of bands, each with its rule",
-     "open": "settings",
-     "then": "Radio rules",
+     "open": "rules",
+     "where": "Settings, Radio rules",
      "guide": "first-setup#only-the-united-states",
      "words": "fcc legal law region bands transmit united states limits region country"
     }
@@ -343,8 +347,8 @@
      "name": "iButton",
      "line": "Designed to read the small metal keys that you touch to two pads on the edge.",
      "alt": "The iButton page: Ready to read, touch a key to the pads on the edge",
-     "open": "nfc",
-     "then": "go right twice",
+     "open": "ibutton",
+     "where": "NFC, right twice",
      "words": "dallas ds1990 1-wire onewire key metal"
     },
     {
@@ -379,8 +383,8 @@
      "name": "Flipper Zero files",
      "line": "Infrared remotes are kept in the Flipper Zero's file format, so you can bring yours along.",
      "alt": "An infrared file in Files",
-     "open": "files",
-     "then": "Infrared",
+     "open": "remotes",
+     "where": "Files, infrared",
      "guide": "software",
      "words": "flipper ir sub nfc import compatible format file"
     }
@@ -423,8 +427,9 @@
      "name": "Next hours",
      "line": "Go through the day hour by hour, with temperature and rain.",
      "alt": "A curve of the temperature, with thunderstorms and 70 percent rain at 18:00",
-     "open": "weather",
-     "then": "press OK on the hours",
+     "open": "hours",
+     "where": "Weather, the hours",
+     "then": "go right",
      "words": "forecast hourly rain temperature weather"
     },
     {
@@ -440,8 +445,8 @@
      "name": "SSH from a computer",
      "line": "Designed to let you use the D2's command line from your own computer. Off until you switch it on.",
      "alt": "The Lock page with the switch Computers may log in",
-     "open": "settings",
-     "then": "open Lock",
+     "open": "ssh",
+     "where": "Settings, Lock",
      "guide": "lock#let-a-computer-log-in",
      "words": "ssh remote terminal login network console"
     },
@@ -481,7 +486,8 @@
      "name": "Tidy up",
      "line": "Hold OK on a file to move, rename or delete it.",
      "alt": "A small menu over a file: Move, Rename, Delete",
-     "open": "files",
+     "open": "remotes",
+     "where": "Files, infrared",
      "then": "hold OK on a file",
      "words": "file rename delete move organize"
     },
@@ -490,8 +496,9 @@
      "name": "More than a charging port",
      "line": "The USB-C port is designed to also be a drive, a security key, or a keyboard that types your scripts, on computers you may use.",
      "alt": "The file hello-world.txt, a BadUSB script of six lines, with the button Run it",
-     "open": "files",
-     "then": "open BadUSB",
+     "open": "badusb",
+     "where": "Files, badusb",
+     "then": "open the script",
      "words": "usb badusb ducky keyboard script security key u2f fido mass storage flash drive"
     },
     {
@@ -533,7 +540,8 @@
      "name": "Add-ons",
      "line": "Designed to spot a sensor on the add-on socket and show its readings.",
      "alt": "The Add-ons page: one sensor found, 21.1 degrees and 40.1 percent humidity",
-     "then": "Sensors, Add-ons",
+     "open": "addons",
+     "where": "Sensors, Add-ons",
      "words": "i2c sensor socket expansion module aht20 sht4x temperature"
     }
    ]
@@ -557,8 +565,8 @@
      "name": "Lock",
      "line": "A PIN or a password for the screen. Wrong tries have to wait longer and longer.",
      "alt": "The page for a new PIN, with a pad of digits",
-     "open": "settings",
-     "then": "Lock",
+     "open": "lock",
+     "where": "Settings, Lock",
      "guide": "lock",
      "words": "pin password code passcode security unlock"
     },
@@ -567,8 +575,9 @@
      "name": "Locks by itself",
      "line": "Pick how many minutes it may lie there before it asks for your code.",
      "alt": "The Lock page: locked with a PIN, and Lock by itself after some minutes",
-     "open": "settings",
-     "then": "open Lock and set a PIN",
+     "open": "lock",
+     "where": "Settings, Lock",
+     "then": "set a PIN",
      "words": "auto lock timeout minutes screen off pin",
      "newer": true
     },
@@ -587,8 +596,8 @@
      "name": "SOS",
      "line": "Asks people nearby who have a Phylax for help. It does not reach 911 or any emergency service, and nobody may receive it.",
      "alt": "The SOS settings: who gets it, and the words that it reaches no emergency service",
-     "open": "settings",
-     "then": "SOS",
+     "open": "sos",
+     "where": "Settings, SOS",
      "guide": "people#sos",
      "words": "emergency help distress safety panic siren alarm sos"
     },
@@ -607,7 +616,7 @@
      "line": "Starts with the interface alone and every radio off, for when an app makes trouble.",
      "alt": "The question whether to start in safe mode, and what stays off",
      "press": "Hold the power button",
-     "then": "Safe mode",
+     "then": "choose Safe mode",
      "guide": "everyday#safe-mode",
      "words": "troubleshoot recovery broken app start boot"
     },
@@ -616,8 +625,8 @@
      "name": "Trusted computers",
      "line": "Choose which computers may ask to use its radios or unlock it, and remove one at any time.",
      "alt": "Two trusted computers, one of them connected now",
-     "open": "settings",
-     "then": "Computers",
+     "open": "computers",
+     "where": "Settings, Computers",
      "guide": "backup#trusted-computers",
      "words": "pc laptop usb studio pair trust computer cable unlock ask permission radio studio"
     },
@@ -626,8 +635,8 @@
      "name": "Backup",
      "line": "Designed to keep your files, pictures and settings in one encrypted file on the memory card. Still being worked on.",
      "alt": "The Backup page says what is in the file and what is never in it",
-     "open": "settings",
-     "then": "Backup",
+     "open": "backup",
+     "where": "Settings, Backup",
      "guide": "backup#back-up",
      "words": "restore save copy encrypted sd card"
     },
@@ -644,8 +653,8 @@
      "name": "Factory reset",
      "line": "Erases your messages, contacts, keys and files before you give the D2 away.",
      "alt": "The Factory reset page says what goes and what stays",
-     "open": "settings",
-     "then": "Factory reset",
+     "open": "reset",
+     "where": "Settings, Factory reset",
      "guide": "backup#factory-reset",
      "words": "erase wipe sell delete everything restore"
     }
@@ -688,8 +697,9 @@
      "id": "alerts",
      "name": "Alerts",
      "line": "What happened while you were away, in one list.",
-     "alt": "Two alerts: a message from Juniper and a note about the battery",
-     "then": "System, Alerts",
+     "alt": "The list of alerts: Juniper shared a position",
+     "open": "alerts",
+     "where": "System, Alerts",
      "words": "notifications history missed list"
     },
     {
@@ -697,8 +707,8 @@
      "name": "Quiet hours",
      "line": "Silent now with Do not disturb, or by itself at the hours you pick. Alerts wait in their list.",
      "alt": "Quiet hours, switched on, from 22:00 to 07:00",
-     "open": "settings",
-     "then": "Sound",
+     "open": "quiet",
+     "where": "Settings, Sound",
      "guide": "everyday#sounds-and-menu-clicks",
      "words": "do not disturb dnd mute silent night sleep do not disturb dnd"
     },
@@ -707,7 +717,8 @@
      "name": "Clock and stopwatch",
      "line": "The time in large digits, and a stopwatch that keeps running when you leave.",
      "alt": "The clock: 12:04, Tuesday, December 22",
-     "then": "Apps, Clock",
+     "open": "clock",
+     "where": "Apps, Clock",
      "words": "time watch lap date stopwatch"
     },
     {
@@ -715,7 +726,8 @@
      "name": "Timer",
      "line": "Set it, do something else, and it tells you when the time is up.",
      "alt": "A timer with 4 minutes and 20 seconds left",
-     "then": "Apps, Clock, Timer",
+     "open": "timer",
+     "where": "Apps, Clock, Timer",
      "words": "countdown alarm kitchen minutes"
     },
     {
@@ -731,7 +743,8 @@
      "name": "Calculator",
      "line": "Sums with brackets, and the last one stays in view.",
      "alt": "18 times (4 plus 3) is 126",
-     "then": "Apps, Calculator",
+     "open": "calculator",
+     "where": "Apps, Calculator",
      "words": "math calc numbers sum"
     },
     {
@@ -739,15 +752,15 @@
      "name": "Battery health",
      "line": "See how much the battery still holds compared to when it was new.",
      "alt": "Battery health: 99 percent of new, marked as an estimate",
-     "open": "battery",
-     "then": "go right",
+     "open": "health",
+     "where": "Sensors, Battery",
      "words": "charge health capacity cycles power"
     },
     {
      "id": "powermenu",
      "name": "Power menu",
      "line": "Hold Power for deep sleep, a restart, safe mode or an SOS. It tells you first what would close.",
-     "alt": "The power menu: Deep sleep, Standby, Restart, Safe mode and SOS",
+     "alt": "The power menu: Deep sleep, Restart, Safe mode and SOS",
      "press": "Hold the power button",
      "guide": "everyday#the-power-menu",
      "words": "off shut down turn off sleep restart reboot power button"
@@ -783,8 +796,9 @@
      "name": "Color themes",
      "line": "Blue, red, pink, graphite and more. The whole interface changes as you go down the list.",
      "alt": "The Theme page: nine themes, with Blue being tried on",
-     "open": "settings",
-     "then": "Theme",
+     "open": "theme",
+     "where": "Settings, Theme",
+     "then": "go up and down",
      "guide": "everyday#themes",
      "words": "theme color colour skin look red blue purple"
     },
@@ -793,8 +807,9 @@
      "name": "Light mode",
      "line": "Dark ink on a light screen for bright places, always or by the clock.",
      "alt": "The Apps page in light mode",
-     "open": "settings",
-     "then": "Light mode",
+     "open": "light",
+     "where": "Settings, Light mode",
+     "then": "go right",
      "guide": "everyday#themes",
      "words": "light dark day night bright sunlight mode"
     },
@@ -803,8 +818,9 @@
      "name": "Background pictures",
      "line": "Put a picture behind the home screen and the lock screen, also one of your own.",
      "alt": "The home screen with purple dunes behind it",
-     "open": "settings",
-     "then": "Home picture",
+     "open": "wallpaper",
+     "where": "Settings, Home picture",
+     "then": "go right",
      "guide": "everyday#themes",
      "words": "wallpaper background picture photo home lock screen"
     },
@@ -813,8 +829,9 @@
      "name": "Upright",
      "line": "Turn it and hold it like a pocket game. Every page is drawn for both ways.",
      "alt": "The Apps page with the D2 held upright",
-     "open": "settings",
-     "then": "Upright",
+     "open": "upright",
+     "where": "Settings, Upright",
+     "then": "press OK",
      "guide": "first-setup#the-questions",
      "words": "rotate portrait vertical game boy orientation turn"
     },
@@ -823,8 +840,9 @@
      "name": "Your own tones",
      "line": "Listen to each tone as you go down the list, and give a friend a different one.",
      "alt": "A list of ringing sounds, with Lantern chosen",
-     "open": "settings",
-     "then": "Sound",
+     "open": "tones",
+     "where": "Settings, Sound, Ringing sound",
+     "then": "go up and down",
      "guide": "everyday#sounds-and-menu-clicks",
      "words": "ringtone sound notification tone music ring"
     },
@@ -833,7 +851,8 @@
      "name": "A click, a tap, a light",
      "line": "Designed to answer your keys and tell you news with a soft click, a light tap and a small light. Each has its own switch.",
      "alt": "Settings with switches for vibration and the status light",
-     "open": "settings",
+     "open": "feel",
+     "where": "Settings, Vibration",
      "guide": "everyday#sounds-and-menu-clicks",
      "words": "haptic vibration motor led status light menu clicks sound feedback motion animation"
     },

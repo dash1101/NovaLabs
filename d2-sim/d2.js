@@ -466,13 +466,16 @@ const TRY = {
   pdf: async (d) => { await d.open('Tools', 'Files'); await d.sleep(500); await d.row('documents'); await d.tap(OK, 500); await d.row('kestrel-point-station.pdf'); await d.tap(OK, 400); await d.tap(OK, 2600); await d.tap(DOWN, 1200); await d.tap(OK, 1400); await d.tap(OK, 3000); await d.tap(BACK, 900); await d.tap(RIGHT, 1600); await d.tap(DOWN, 300); },
   drive: async (d) => { await d.open('Apps', 'Maps'); await d.sleep(900); await d.tap(OK, 500); await d.tap(LEFT, 300); await d.tap(LEFT, 300); await d.tap(OK, 700); await d.row('sample-drive-1.wigle.csv'); await d.tap(OK, 600); await d.tap(RIGHT, 300); await d.tap(OK, 600); },
 };
+function begin(b) {
+  const r = device.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > innerHeight) device.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+  return run(b, TRY[b.dataset.try]);
+}
 for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('click', (e) => {
   if (!sim) return;
   if (e.detail) b.blur();                         // clicked, not reached with Tab: the next Enter is for the screen
   if (showing === b) { stopShow(); return; }
-  const r = device.getBoundingClientRect();
-  if (r.top < 0 || r.bottom > innerHeight) device.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
-  run(b, TRY[b.dataset.try]);
+  begin(b);
 });
 
 // --- sound: the question before the microphone, and the button for the tones ----------------------------
@@ -549,9 +552,11 @@ $('life').addEventListener('click', () => { view(1, true); device.scrollIntoView
 let sized = 0;
 addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() => { if (scale === 1) view(1, life); }, 200); });
 
-// --- opened at an app, from the address: ?open=maps ---------------------------------------------------
-// Only the names in this table do anything. The way there is by the names on the screen, as somebody
-// with the keys would go, only at once; where one is not found, the home screen is as good a start as any.
+// --- opened at an app, from the address: ?open=maps, or at something to try: ?try=memo ----------------
+// Only the names in this table, and those of the buttons, do anything. The way there is by the names on the screen, as
+// somebody with the keys would go: through the folders at once, and further in with keys one can see. After the folders:
+// '>Lock' goes down a list to that line and opens it, '<' goes up and opens it; '=' and '^' only go there, down and up; a number is a key.
+// Where a line is not found it stops, and the page it stopped at is as good a start as any.
 const AT = {
   wifi: ['Wireless', 'Wi-Fi'], bluetooth: ['Wireless', 'Bluetooth'], subghz: ['Wireless', 'Sub-GHz'], lora: ['Wireless', 'LoRa'],
   nfc: ['Wireless', 'NFC'], '125khz': ['Wireless', '125 kHz'], infrared: ['Wireless', 'Infrared'], messages: ['Messages'],
@@ -559,20 +564,48 @@ const AT = {
   gps: ['Sensors', 'GPS'], wardrive: ['Sensors', 'Wardrive'], battery: ['Sensors', 'Battery'],
   files: ['Tools', 'Files'], store: ['Tools', 'App Store'], shell: ['Tools', 'Shell'], tailnet: ['Tools', 'Tailnet'], capture: ['Tools', 'Capture'],
   settings: ['System', 'Settings'], tasks: ['System', 'Task Manager'], about: ['System', 'About'], quick: [],
+  clock: ['Apps', 'Clock'], timer: ['Apps', 'Clock', RIGHT, RIGHT], calculator: ['Apps', 'Calculator'], addons: ['Sensors', 'Add-ons'], alerts: ['System', 'Alerts'],
+  chat: ['Messages', '>Juniper'], group: ['Messages', '>Night hike'], room: ['Messages', '>Trail'], person: ['Messages', '>Juniper', RIGHT],
+  share: ['Messages', '>Juniper', RIGHT, '>Share my position'], contacts: ['Messages', '^New message', RIGHT, OK],
+  sensors: ['Apps', 'Weather', '>Outside'], hours: ['Apps', 'Weather', '>Hours'], ibutton: ['Wireless', 'NFC', RIGHT, RIGHT],
+  remotes: ['Tools', 'Files', '>infrared'], badusb: ['Tools', 'Files', '>badusb'], health: ['Sensors', 'Battery', RIGHT],
+  theme: ['System', 'Settings', '>Theme'], light: ['System', 'Settings', '=Light mode'], wallpaper: ['System', 'Settings', '>Home picture'],
+  upright: ['System', 'Settings', '=Upright'], sound: ['System', 'Settings', '>Sound'], tones: ['System', 'Settings', '>Sound', '>Ringing sound'],
+  quiet: ['System', 'Settings', '>Sound', '=Quiet hours'], feel: ['System', 'Settings', '=Vibration'], listen: ['System', 'Settings', '=Listen only'],
+  lock: ['System', 'Settings', '>Lock'], ssh: ['System', 'Settings', '>Lock', '=Computers may log in'], sos: ['System', 'Settings', '>SOS'],
+  rules: ['System', 'Settings', '<Radio rules'], computers: ['System', 'Settings', '<Computers'], backup: ['System', 'Settings', '<Backup'],
+  reset: ['System', 'Settings', '<Factory reset'],
 };
-const asked = AS ? null : new URLSearchParams(location.search).get('open');
-const way = asked !== null && Object.hasOwn(AT, asked) ? AT[asked] : null;
+const query = new URLSearchParams(AS ? '' : location.search), asked = query.get('open'), wish = query.get('try');
+const demo = wish !== null && Object.hasOwn(TRY, wish) ? [...document.querySelectorAll('[data-try]')].find((b) => b.dataset.try === wish) : null;
+const way = !demo && asked !== null && Object.hasOwn(AT, asked) ? AT[asked] : null;
+const folders = (way || []).filter((name, i) => i < 2 && typeof name === 'string' && !/^[<>=^]/.test(name)), further = (way || []).slice(folders.length);
 function goThere() {
   const pass = (ms) => { for (let t = 0; t < ms; t += 16) sim.sim_frame(16); };
   const press = (k, ms, after) => { sim.sim_key(k, 1); pass(ms); sim.sim_key(k, 0); pass(after); };
   pass(100);
-  if (asked === 'quick') { press(HOME, 620, 300); return; }
-  for (const name of way) {
+  if (asked === 'quick') { press(HOME, 620, 300); return true; }
+  for (const name of folders) {
     const from = sim.sim_screen();
     for (let i = 0; i < 14 && text(sim.sim_item()) !== name; i++) press(RIGHT, 48, 240);
-    if (text(sim.sim_item()) !== name) { press(HOME, 48, 300); return; }
+    if (text(sim.sim_item()) !== name) { press(HOME, 48, 300); return false; }
     press(OK, 48, 460);
-    if (sim.sim_screen() === from) return;
+    if (sim.sim_screen() === from) return false;
+  }
+  return true;
+}
+// What a page shows may come from the card a moment later, so this part goes with the clock. Any key of the visitor's ends it.
+async function goFurther(d) {
+  const item = () => text(sim.sim_item());
+  for (const step of further) {
+    await d.sleep(260);
+    if (typeof step === 'number') { await d.tap(step, 200); continue; }
+    const name = step.slice(1), k = '<^'.includes(step[0]) ? UP : DOWN;
+    for (let i = 0; i < 25 && d.alive() && !item(); i++) await d.sleep(120);
+    for (let i = 0; i < 30 && d.alive() && item() !== name; i++) await d.tap(k, 40);
+    if (!d.alive() || item() !== name) return;
+    await d.sleep(260);
+    if ('<>'.includes(step[0])) await d.tap(OK, 400);
   }
 }
 
@@ -590,14 +623,16 @@ try {
   if (canRun) sim.sim_os(STARTING);
   document.body.classList.add(canRun ? 'real' : 'samples');
   dress();
-  sim.sim_start(3, calm.matches ? 0 : 1, AS || way ? 0 : 1);
-  if (way) goThere();
+  sim.sim_start(3, calm.matches ? 0 : 1, AS || way || demo ? 0 : 1);
+  const there = way ? goThere() : false;
   kept = sim.sim_kept();
   face(!!sim.sim_upright(), false);
   $('stamp').textContent = text(sim.sim_stamp());
   device.dataset.ready = '1';
   device.classList.add('ask');
   requestAnimationFrame(tick);
+  if (demo && getComputedStyle(demo).display !== 'none') begin(demo);
+  else if (there && further.length) run(document.createElement('button'), goFurther);
   // for the tests and the recording
   const row = async (name, way = DOWN) => { for (let i = 0; i < 24 && text(sim.sim_item()) !== name; i++) { down(way); await sleep(95); up(way); await sleep(170); } };
   // for two.js: her files, and frames in; `out` is set by it
