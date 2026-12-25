@@ -99,7 +99,7 @@ def file_hash(path):
 
 
 def versioned(text, page_rel):
-    """Every local asset a page names in src, href, srcset, poster or data-model/data-js/data-live/data-index, with ?v=hash."""
+    """Every local asset a page names in src, href, srcset, poster or data-model/data-js/data-live/data-index/data-src, with ?v=hash."""
     base = os.path.dirname(page_rel)
 
     def one_url(url):
@@ -121,7 +121,7 @@ def versioned(text, page_rel):
         else:
             val = one_url(val)
         return '%s="%s"' % (name, val)
-    text = re.sub(r'\b(src|href|srcset|poster|data-model|data-js|data-live|data-index)="([^"]*)"', attr, text)
+    text = re.sub(r'\b(src|href|srcset|poster|data-model|data-js|data-live|data-index|data-src)="([^"]*)"', attr, text)
     return re.sub(r"\{\{ver:([^}]+)\}\}", lambda m: file_hash(os.path.join(ROOT, m.group(1))), text)
 
 
@@ -139,6 +139,15 @@ def one_search(body):
     if n != 1:
         raise SystemExit("a guide has %d search boxes: has SEARCH in site/shared_guides.py changed?" % n)
     return body
+
+
+# The small cat (js/cat.js) walks on the pages people read, and only there: not on the simulators, the part picker and its
+# prices, the form, or the legal pages. The switch for him is in every footer.
+CAT_PAGES = ("index.html", "d1.html", "d2.html", "d1-features.html", "d2-features.html")
+
+
+def with_cat(path):
+    return path in CAT_PAGES or (path.startswith(("docs/d1/", "docs/d2/", "docs/index")) and not path.endswith("/bom.html"))
 
 
 # The theme switch, shared with the other site: the script that picks the theme before the first paint, written into
@@ -270,7 +279,7 @@ class Site:
             links += '<a href="%s"%s>%s</a>' % (resolve(n["href"], root), ext, n["label"])
         return ('<footer class="foot"><div class="wrap foot-in">'
                 '<a class="brand" href="%s">%s</a>'
-                '<div class="foot-links">%s</div><small>%s</small></div></footer>'
+                '<div class="foot-links">%s<button class="cat-switch" type="button">Cat: on</button></div><small>%s</small></div></footer>'
                 % (root, self.mark(root, 76, 36), links, self.site["copyright"]))
 
     def page(self, meta, body, root):
@@ -280,6 +289,7 @@ class Site:
         for s in filter(None, [meta.get("external_scripts")]):
             scripts += '<script src="%s"></script>' % s
         scripts += '<script src="%sds/ds.js"></script><script src="%sjs/search.js" defer></script><script src="%sjs/count.js" defer></script>' % (root, root, root)
+        scripts += '<script src="%sjs/cat.js"%s defer></script>' % (root, ' data-src="%sjs/cat-art.js"' % root if with_cat(meta.get("path", "")) else "")
         for s in meta.get("scripts", "").split():
             scripts += '<script src="%s%s"></script>' % (root, s)
         styles = '<link rel="stylesheet" href="%s%s">' % (root, meta["styles"]) if meta.get("styles") else ""     # a page's own

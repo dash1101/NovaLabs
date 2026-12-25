@@ -958,3 +958,11 @@ a.g-who:hover { border-color: var(--red); }
   .s-box { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
   .s-list { flex: 1; } .s-keys { display: none; }
 }
+
+/* ---- the small cat (js/cat.js): above the page, below every bar, and never in the way ---- */
+.cat { position: absolute; left: 0; top: 0; width: 100%; height: 0; overflow-x: clip; pointer-events: none; z-index: 4; }
+.cat canvas { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
+.cat-switch { visibility: hidden; min-height: 36px; padding: 0; border: 0; background: none; color: var(--dim); font: inherit; font-size: .92rem; cursor: pointer; }
+.cat-switch.ready { visibility: visible; }
+.cat-switch:hover { color: var(--text); }
+@media print { .cat, .cat-switch { display: none; } }
