@@ -25,6 +25,8 @@ const has = (d, fn) => { if (!d.sim[fn]) throw new Error('this module has no ' +
 export const SCENES = {
   // Messages
   messages: async (d) => { await d.open('Messages'); await d.wait(500); },
+  replies: async (d) => { await talk(d, 'Juniper'); await d.tap(OK, 900); if (d.item() !== 'Write a message') throw new Error('no ready replies'); await d.tap(DOWN, 400); },
+  suggest: async (d) => { await talk(d, 'Juniper'); await d.tap(OK, 700); await d.type('Can you br', 60); d.sim.sim_button(OK, 1); await d.wait(64); d.sim.sim_button(OK, 0); await d.wait(1200); },      // a button of the case: the keys on the screen come back
   memo: async (d) => { await d.speaker(); await talk(d, 'Juniper'); d.press(OK); await d.wait(3400); d.expect('Voice memo'); },
   ring: async (d) => { await contact(d, 'Juniper', 'Ring them'); await d.tap(OK, 1500); d.expect('Ring'); },
   receipts: async (d) => { await talk(d, 'Juniper'); await d.tap(OK, 700); await d.type('Meet at the bridge?', 40); await d.type('\n', 0); await d.wait(4200); },
@@ -127,6 +129,7 @@ export const SCENES = {
   upright: async (d) => { d.sim.sim_setting_put(SET_UPRIGHT, 1); await d.wait(900); await d.open('Apps'); await d.wait(600); },
   tones: async (d) => { await setting(d, 'Sound', 'Sound'); await d.row('Ringing sound'); await d.tap(OK, 800); d.expect('Ringing sound'); },
   feel: async (d) => { await setting(d, 'Status light'); await d.wait(400); },
+  units: async (d) => { await setting(d, 'Units'); await d.wait(300); },
   setup: async (d) => { d.sim.sim_fresh(); await d.wait(4000); await d.tap(OK, 700); await d.tap(OK, 900); d.expect('Setup'); },
   tour: async (d) => { d.sim.sim_tour(1); await d.wait(900); },
   // Games and fun

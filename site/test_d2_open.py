@@ -32,6 +32,7 @@ OPEN = {
     "wallpaper": "Behind Home", "upright": "Settings: Upright", "sound": "Sound", "tones": "Ringing sound", "quiet": "Sound: Quiet hours",
     "feel": "Settings: Vibration", "listen": "Settings: Listen only", "lock": "Lock", "ssh": "Lock: Computers may log in", "sos": "SOS", "rules": "Radio rules",
     "computers": "Computers", "backup": "Backup", "reset": "Factory reset",
+    "replies": "Juniper: Write a message", "writing": "Writing", "units": "Settings: Units",
 }
 # A page that each button of the cards comes past, within some seconds of the page being there.
 TRY = {
@@ -97,6 +98,41 @@ def main():
             ok("?open=%s shows a picture at once" % name, g.evaluate(LIT) > 3, g.evaluate(LIT))
             got = land("?open=" + name)
             ok("?open=" + name, name in OPEN and got == (OPEN[name].split(": ") + [got[1]])[:2], got)
+        # With the keyboard alone: a message written and sent, and a ready reply. Enter on "Write a message" once led back to the chat.
+        at = "() => [d2.text(d2.sim.sim_title()), d2.text(d2.sim.sim_item()), d2.sim.sim_screen()]"
+        shot = lambda n: a.shots and g.screenshot(path=os.path.join(a.shots, n + ".png"))
+
+        def key(k, ms=500):
+            g.keyboard.press(k, delay=70)
+            g.wait_for_timeout(ms)
+        land("?")
+        g.wait_for_timeout(2000)
+        key("Enter", 1200)                              # the lock screen, open to everybody at first
+        for name in ("Messages", "Juniper"):
+            for _ in range(12):
+                if g.evaluate(at)[1] == name:
+                    break
+                key("ArrowRight" if name == "Messages" else "ArrowDown", 350)
+            key("Enter", 1000)
+        chat = g.evaluate(at)
+        ok("keyboard alone: Messages, then a chat", chat[0] == "Juniper", chat)
+        key("Enter", 1000)
+        list_ = g.evaluate(at)
+        ok("Enter: the ready replies", list_[1] == "Write a message", list_)
+        key("Enter", 1000)
+        letters = g.evaluate(at)
+        ok("Enter on Write a message opens the letters", letters[0] == "Juniper" and letters[2] not in (chat[2], list_[2]), letters)
+        shot("letters")
+        g.keyboard.type("Bringing the red lantern", delay=60)
+        key("Enter", 5000)
+        ok("Enter sends it, and the chat is back", g.evaluate(at)[2] == chat[2], g.evaluate(at))
+        shot("sent")
+        key("Enter", 1000)
+        key("ArrowDown")
+        reply = g.evaluate(at)
+        key("Enter", 5000)
+        ok("a ready reply goes with one press more", reply[1] not in ("", "Write a message") and g.evaluate(at)[2] == chat[2], (reply, g.evaluate(at)))
+        shot("reply")
         names = d2_features.demos()
         links = sorted({d2_features.address(x, names) for _, x in d2_features.everything(d2_features.shown())} - {""})
         with open(os.path.join(a.sim, "index.html"), encoding="utf-8") as f:

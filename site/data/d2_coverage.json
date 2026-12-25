@@ -313,6 +313,12 @@
   "system:units and distances": "maps forecast",
   "system:turning with two keys": "upright",
   "system:Task Manager with two keys": "tasks helpkeys",
-  "system:WiGLE files": "drives wardrive"
+  "system:WiGLE files": "drives wardrive",
+  "screen:S_REPLIES": "replies",
+  "screen:S_WRITING": "replies suggest",
+  "setting:Daylight time": "units setup",
+  "setting:Clock": "units",
+  "setting:Units": "units",
+  "setting:Writing": "replies suggest"
  }
 }

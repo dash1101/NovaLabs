@@ -52,7 +52,7 @@ export const SCENES = {
     go: async (d) => { await d.open('Wireless', 'Infrared'); await d.wait(400); await d.tap(OK, 900); d.expect('Remote'); },
     loop: async (d) => { await d.wait(1500); await d.tap(OK, 1500); await d.tap(DOWN, 600); await d.tap(OK, 700); await d.tap(OK, 700); await d.tap(OK, 1500); await d.tap(RIGHT, 700); await d.tap(OK, 1900); }
   },
-  battery: { go: async (d) => { await d.open('Sensors', 'Battery'); await d.wait(1600); } },
+  battery: { go: async (d) => { await d.open('Sensors', 'Battery'); await d.wait(1600); await d.tap(RIGHT, 1200); } },
   files: {
     go: async (d) => { await d.open('Tools', 'Files'); await d.wait(500); },
     loop: async (d) => { await d.wait(1300); await d.tap(OK, 1800); await d.tap(UP, 500); await d.tap(OK, 900); for (let i = 0; i < 3; i++) await d.tap(DOWN, 650); await d.wait(1200); }

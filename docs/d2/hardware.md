@@ -43,8 +43,8 @@ The D2 is designed and not built yet, so parts can still change.
   Push-to-talk is planned. The radio kill switch also physically disconnects
   the microphone.
 - **Power:** a cell of about 1,900 mAh, nearly twice the D1's, with USB-C charging that keeps working while the
-  device is off, a fuel gauge, and a power button that wakes it from sleep. Estimated from
-  datasheet figures, not measured: about 19 hours in the menus at a comfortable brightness.
+  device is off, a fuel gauge, and a power button that wakes it from sleep. How long a
+  charge lasts will be measured on the first board.
 - **Controls:** a D-pad with OK, Home and Back, in place of the D1's knob.
 - **Radio kill switch:** a slide switch cuts the power to every radio. Software gets a short
   warning to shut each one down, the power goes either way, and software cannot turn the radios

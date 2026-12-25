@@ -49,7 +49,28 @@ With the radio switch off, what you write is kept as a draft.
 compared. Their D2 has to be on, in reach, and allow you to ring it.
 
 **Late messages.** A message can be held up on the way. It then shows when it was sent and not only when it came, for example
-"sent 14:02". Look at that time before you act on it.
+"sent 2:02 PM". Look at that time before you act on it.
+
+## Ready replies
+
+Press **OK** in a conversation. **Write a message** stands first and opens the keyboard. Under it are short answers, such as **On my way** or **Yes**. The ones that
+fit the last message come first. **OK** on one sends it at once. **Right** takes it to the keyboard instead, so you can add to it.
+
+**Change these**, the last line, opens **System**, **Settings**, **Writing**. There you can change a reply, put it first, remove it or add your own, up to twelve.
+
+## Word suggestions
+
+While you write a message or a note, up to three words stand over the keys: the end of the word you began, a slip put right, or what may come next.
+
+- **Up** from the top row of letters, or **Down** from the lowest, leads to them. **OK** takes one.
+- **OK held** on a letter takes the first one. **Backspace** straight after it brings your letters back.
+- They belong to the keys on the screen. While you type on a real keyboard, both are out of the way.
+
+The words are in English, and all of this happens on the D2. It also learns words from the messages you sent, from the second time you use one. It keeps no list of them:
+a message that you delete is forgotten here, too. Nothing is suggested where you type a password or a code.
+
+**Suggest words**, in Settings, Writing, can be **With mine**, **English** (nothing of yours is learned) or **Off**. **Forget my words** starts again from
+that moment.
 
 ## Groups ask first
 

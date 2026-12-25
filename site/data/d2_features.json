@@ -16,6 +16,27 @@
      "words": "text chat sms walkie talkie off grid offline encrypted lora mesh talk friends"
     },
     {
+     "id": "replies",
+     "name": "Ready replies",
+     "line": "Send \"On my way\" or \"Yes\" without typing. The ones that fit the last message come first, and you can write your own.",
+     "alt": "Under the last message: Write a message, then short replies. On my way is chosen: OK sends it",
+     "open": "replies",
+     "where": "Messages, Juniper, OK",
+     "guide": "people#ready-replies",
+     "words": "quick reply canned answer template short preset respond"
+    },
+    {
+     "id": "suggest",
+     "name": "Word suggestions",
+     "line": "Offers up to three words while you write, in English. It all happens on the device, and you can switch it off.",
+     "alt": "A message being written, with three words over the keyboard",
+     "open": "chat",
+     "where": "Messages, Juniper",
+     "then": "press OK twice, and write with the D-pad",
+     "guide": "people#word-suggestions",
+     "words": "autocomplete predictive text keyboard typing spelling autocorrect dictionary learn"
+    },
+    {
      "id": "memo",
      "name": "Voice memos",
      "line": "Hold OK and talk, and your words are designed to go out as a short voice message.",
@@ -143,7 +164,7 @@
      "id": "search",
      "name": "Find a place",
      "line": "Look for a town, a street or a park on your maps.",
-     "alt": "A search for Honolulu: the first place it found, and the keyboard",
+     "alt": "A search for Honolulu lists the city, the zoo and a park, each with its distance",
      "open": "maps",
      "then": "press OK, then Search",
      "words": "map search address street town look up"
@@ -186,7 +207,7 @@
     {
      "id": "gps",
      "name": "GPS",
-     "line": "Designed to show where you are, how high up, and which satellites it hears, and to keep a track of your walk.",
+     "line": "Designed to show where you are, how high up, and which satellites it hears. A track of your walk goes on while you use other apps.",
      "alt": "A circle with nine satellites, six of them in use",
      "open": "gps",
      "words": "satellite position coordinates latitude longitude altitude track log tracker track log"
@@ -306,7 +327,7 @@
      "id": "wardrive",
      "name": "Wardriving",
      "line": "Designed to note the networks you pass and where they are. It only listens.",
-     "alt": "A wardrive after 26 seconds: 20 new networks and 197 meters",
+     "alt": "A wardrive after 26 seconds: 20 new networks and 650 feet",
      "open": "wardrive",
      "words": "wigle war driving networks map gps log survey"
     }
@@ -426,7 +447,7 @@
      "id": "hours",
      "name": "Next hours",
      "line": "Go through the day hour by hour, with temperature and rain.",
-     "alt": "A curve of the temperature, with thunderstorms and 70 percent rain at 18:00",
+     "alt": "A curve of the temperature, with thunderstorms and the chance of rain",
      "open": "hours",
      "where": "Weather, the hours",
      "then": "go right",
@@ -539,7 +560,7 @@
      "id": "addons",
      "name": "Add-ons",
      "line": "Designed to spot a sensor on the add-on socket and show its readings.",
-     "alt": "The Add-ons page: one sensor found, 21.1 degrees and 40.1 percent humidity",
+     "alt": "The Add-ons page: one sensor found, 70 degrees and 40.1 percent humidity",
      "open": "addons",
      "where": "Sensors, Add-ons",
      "words": "i2c sensor socket expansion module aht20 sht4x temperature"
@@ -573,23 +594,22 @@
     {
      "id": "autolock",
      "name": "Locks by itself",
-     "line": "Pick how many minutes it may lie there before it asks for your code.",
-     "alt": "The Lock page: locked with a PIN, and Lock by itself after some minutes",
+     "line": "Asks for your code after a minute without a key, or after 30 seconds, or later. You pick.",
+     "alt": "The Lock page: locked with a PIN, and Lock by itself after 1 minute",
      "open": "lock",
      "where": "Settings, Lock",
      "then": "set a PIN",
-     "words": "auto lock timeout minutes screen off pin",
-     "newer": true
+     "words": "auto lock timeout seconds minutes screen off pin",
+     "guide": "lock#set-a-code"
     },
     {
      "id": "notices",
      "name": "Notifications on the lock screen",
      "line": "See who wrote and when, and never what they said.",
-     "alt": "The lock screen's list: Juniper, a message, 12:04",
+     "alt": "The lock screen's list: Juniper, a message, and when it came",
      "press": "Look at the lock screen",
      "guide": "lock#on-the-lock-screen",
-     "words": "notification lock screen privacy alerts preview",
-     "newer": true
+     "words": "notification lock screen privacy alerts preview"
     },
     {
      "id": "sos",
@@ -687,17 +707,17 @@
     {
      "id": "openapps",
      "name": "Open apps",
-     "line": "Press Home twice to jump between what is open and what is still running.",
+     "line": "Press Home twice to jump between what is open. The home screen says what is still running.",
      "alt": "Three open apps: a capture, a running stopwatch and Notes",
      "then": "press Home twice",
-     "guide": "first-setup#the-keys",
-     "words": "multitasking switch recent apps background"
+     "guide": "everyday#what-is-running",
+     "words": "multitasking switch recent apps background running task"
     },
     {
      "id": "alerts",
      "name": "Alerts",
      "line": "What happened while you were away, in one list.",
-     "alt": "The list of alerts: Juniper shared a position",
+     "alt": "The list of alerts: a message from Juniper, and Battery saver is on",
      "open": "alerts",
      "where": "System, Alerts",
      "words": "notifications history missed list"
@@ -706,7 +726,7 @@
      "id": "quiet",
      "name": "Quiet hours",
      "line": "Silent now with Do not disturb, or by itself at the hours you pick. Alerts wait in their list.",
-     "alt": "Quiet hours, switched on, from 22:00 to 07:00",
+     "alt": "Quiet hours, switched on, from 10 PM to 7 AM",
      "open": "quiet",
      "where": "Settings, Sound",
      "guide": "everyday#sounds-and-menu-clicks",
@@ -716,7 +736,7 @@
      "id": "clock",
      "name": "Clock and stopwatch",
      "line": "The time in large digits, and a stopwatch that keeps running when you leave.",
-     "alt": "The clock: 12:04, Tuesday, December 22",
+     "alt": "The clock in large digits, with the date",
      "open": "clock",
      "where": "Apps, Clock",
      "words": "time watch lap date stopwatch"
@@ -759,8 +779,8 @@
     {
      "id": "powermenu",
      "name": "Power menu",
-     "line": "Hold Power for deep sleep, a restart, safe mode or an SOS. It tells you first what would close.",
-     "alt": "The power menu: Deep sleep, Restart, Safe mode and SOS",
+     "line": "Hold Power for deep sleep, standby, a restart, safe mode or an SOS. It tells you first what would close.",
+     "alt": "The power menu: Deep sleep, Standby, Restart, Safe mode and SOS",
      "press": "Hold the power button",
      "guide": "everyday#the-power-menu",
      "words": "off shut down turn off sleep restart reboot power button"
@@ -768,21 +788,20 @@
     {
      "id": "saver",
      "name": "Battery saver",
-     "line": "Dims the screen and does less in the background when the battery gets low.",
+     "line": "Comes on by itself at 20 percent. It dims the screen and does less in the background.",
      "alt": "A note on the home screen: Battery saver is on",
      "press": "Run the battery low",
      "words": "low power save energy charge",
-     "newer": true
+     "guide": "everyday#battery-saver"
     },
     {
      "id": "standby",
      "name": "Standby",
-     "line": "Designed to close everything but LoRa, so a message or a ring from a contact still wakes it.",
+     "line": "Designed to close everything but LoRa, so a message or a ring from a contact still wakes it. The device part is still in development.",
      "alt": "The question whether to go to standby, and what still wakes it",
      "press": "Wake it from Standby",
      "guide": "everyday#the-power-menu",
-     "words": "sleep wake low power off power menu restart deep sleep",
-     "newer": true
+     "words": "sleep wake low power off power menu restart deep sleep"
     }
    ]
   },
@@ -812,6 +831,16 @@
      "then": "go right",
      "guide": "everyday#themes",
      "words": "light dark day night bright sunlight mode"
+    },
+    {
+     "id": "units",
+     "name": "Your units",
+     "line": "Feet and Fahrenheit or meters and Celsius, and a clock with 12 or 24 hours. One choice for every screen.",
+     "alt": "The settings with the rows Clock and Units",
+     "open": "units",
+     "where": "Settings, Units",
+     "guide": "everyday#units-and-the-clock",
+     "words": "metric imperial miles kilometers celsius fahrenheit am pm 24 hour daylight saving time"
     },
     {
      "id": "wallpaper",

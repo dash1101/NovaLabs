@@ -373,10 +373,12 @@ async function run(btn, steps) {
   const me = ++show_no;
   showing = btn; btn.setAttribute('aria-pressed', true);
   if (btn.dataset.try !== 'setup') ready();
+  sim.sim_battery(87, 0);
   sim.sim_tour(0);                                         // a tour somebody left standing would lie over it
   device.classList.remove('ask');
   const alive = () => me === show_no;
   const hold = async (seen, ms) => { if (!alive()) return; const k = arm(seen); down(k); await sleep(ms); if (alive()) up(k); };
+  if (sim.sim_asleep()) { await hold(POWER, 1300); await sleep(3500); }     // from Standby or deep sleep, where the one before left it
   const tap = async (k, after = 330) => { await hold(k, 95); await sleep(after); };
   const type = async (s) => { for (const c of s) { if (!alive()) return; sim.sim_type(c === '\n' ? 10 : c.charCodeAt(0)); await sleep(c === '\n' ? 900 : 85); } };
   // From wherever it is to the home screen's row called `name`, and in.
@@ -385,6 +387,7 @@ async function run(btn, steps) {
     if (text(sim.sim_title()) === '') await tap(OK, 380);              // locked, or starting
     if (text(sim.sim_title()) === '') await tap(OK, 380);
     await tap(HOME, 330);
+    for (let i = 0; i < 2 && alive() && text(sim.sim_title()) !== 'Home'; i++) { await sleep(400); await tap(HOME, 330); }      // the first one put a menu away
     for (const n of names) {
       for (let i = 0; i < 9 && alive() && text(sim.sim_item()) !== n; i++) await tap(RIGHT, 200);
       await sleep(160);
@@ -459,8 +462,29 @@ const TRY = {
     await d.sleep(2200); await d.tap(OK, 700); await d.tap(OK, 1500); if (d.alive() && text(sim.sim_title()) === 'Person') await d.tap(OK, 300);
   },
   power: async (d) => { await d.hold(POWER, 900); },
+  standby: async (d) => {                        // everything closes but LoRa; then Juniper writes, and the message wakes it
+    if (!radios) setRadios(true);
+    await d.open(); await d.hold(POWER, 900); await d.sleep(500);
+    await d.tap(DOWN, 500); await d.tap(OK, 1800); await d.tap(RIGHT, 400); await d.tap(OK, 7500);
+    if (!d.alive()) return;
+    sim.sim_says(); await d.sleep(9000);
+    if (d.alive() && sim.sim_dark()) await d.tap(RIGHT, 900);
+    await d.tap(DOWN, 300);
+  },
+  saver: async (d) => {                          // 20 percent: battery saver comes on by itself, and its page says what it does
+    await d.open(); sim.sim_battery(20, 0); await d.sleep(3800);
+    await d.open('System', 'Settings'); await d.row('Battery saver'); await d.tap(OK, 1600);
+    for (let i = 0; i < 6; i++) await d.tap(DOWN, 500);
+  },
   santa: async () => { if (!radios) setRadios(true); sim.sim_santa(); },      // he rings in the Holiday theme; the rest is the visitor's
   sos: async () => { if (!radios) setRadios(true); sim.sim_sos(1); },      // Juniper's comes in; the rest is the visitor's
+  lock: async (d) => {                           // locked and dark, a message comes, and Down shows what the lock screen says of it: who, never what
+    if (!radios) setRadios(true);
+    await d.open(); await d.tap(POWER, 900);
+    if (!d.alive()) return;
+    sim.sim_says(); await d.sleep(3200); if (d.alive() && sim.sim_dark()) await d.tap(RIGHT, 900);
+    await d.tap(DOWN, 300);                      // OK opens it, or asks for the code first: the visitor's
+  },
   gps: async (d) => { await d.open('Sensors', 'GPS'); await d.sleep(1700); await d.tap(RIGHT, 200); },
   pictures: async (d) => { await d.open('Tools', 'Files'); await d.sleep(500); await d.row('pictures'); await d.tap(OK, 500); await d.row('lagoon-evening.jpg'); await d.tap(OK, 400); await d.tap(OK, 2600); await d.tap(OK, 1500); await d.tap(OK, 1500); await d.tap(LEFT, 500); await d.tap(LEFT, 1500); await d.tap(BACK, 900); await d.tap(RIGHT, 1500); },
   pdf: async (d) => { await d.open('Tools', 'Files'); await d.sleep(500); await d.row('documents'); await d.tap(OK, 500); await d.row('kestrel-point-station.pdf'); await d.tap(OK, 400); await d.tap(OK, 2600); await d.tap(DOWN, 1200); await d.tap(OK, 1400); await d.tap(OK, 3000); await d.tap(BACK, 900); await d.tap(RIGHT, 1600); await d.tap(DOWN, 300); },
@@ -575,6 +599,7 @@ const AT = {
   lock: ['System', 'Settings', '>Lock'], ssh: ['System', 'Settings', '>Lock', '=Computers may log in'], sos: ['System', 'Settings', '>SOS'],
   rules: ['System', 'Settings', '<Radio rules'], computers: ['System', 'Settings', '<Computers'], backup: ['System', 'Settings', '<Backup'],
   reset: ['System', 'Settings', '<Factory reset'],
+  replies: ['Messages', '>Juniper', OK], writing: ['System', 'Settings', '>Writing'], units: ['System', 'Settings', '=Units'],
 };
 const query = new URLSearchParams(AS ? '' : location.search), asked = query.get('open'), wish = query.get('try');
 const demo = wish !== null && Object.hasOwn(TRY, wish) ? [...document.querySelectorAll('[data-try]')].find((b) => b.dataset.try === wish) : null;

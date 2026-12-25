@@ -6,14 +6,18 @@ this guide describes its software as it runs in the simulator.
 {{fcc}}
 
 **See it:** in the [D2 simulator](https://phylaxlabs.app/d2-sim/), press **Set it up from the start** and choose a PIN. Later,
-press Power to lock it.
+press Power to lock it. **Look at the lock screen** shows a message coming in while it is locked.
 
 ## Set a code
 
 Open **System**, **Settings**, **Lock**. A PIN has 4 to 8 digits. A password has 4 letters or more. The same code allows changes
 to the system, such as installing an app.
 
-The D2 locks when you press Power, and it is locked after every start. It does not lock by itself after a while.
+The D2 locks when you press Power, and it is locked after every start. It also locks by itself after a minute without a key.
+**Lock by itself** makes that 30 seconds, 2, 5, 15 or 30 minutes, or never. What was open is there again after the code, also a message that is half written.
+
+It waits while you follow a route, record or play a memo, or while a ring or an SOS is going on, and locks as soon as that ends. A sub-GHz recording
+or a file being sent holds it back for a minute at most. A timer and a GPS track go on under the lock.
 
 **Unlock without OK** is on at first: a PIN opens the screen with its last digit. Switched off, you press OK after the PIN, and
 the screen does not show how long the PIN is.

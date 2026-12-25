@@ -24,13 +24,14 @@ there leaves the page.
 2. **How do you hold it?** Sideways, or upright with the screen on top. Home and OK pressed together turn it at any time.
 3. **How should it look?** Dark or light, and a color theme.
 4. **What is your name?** Others see it when you write to them. It is on no server.
-5. **Where are you?** Your time zone, and **United States** or **Other**. See [below](#only-the-united-states).
+5. **Where are you?** Your time zone and daylight time, and **United States** or **Other**. See [below](#only-the-united-states).
 6. **A PIN or a password.** It locks the screen and allows changes to the system. **Not now** leaves the D2 open to whoever
    holds it. See [the lock](lock.md).
 7. **Wi-Fi.** For maps, the forecast and new apps. Messages do not need it, so it can be skipped.
 8. **That is all.** From here you can take the tour, five short steps that you do yourself.
 
-The time zone is in whole hours and knows nothing of summer time: add an hour by hand.
+Daylight time comes and goes by itself, by the rule of the United States. In Arizona, switch **Daylight time** to **Off**. The D2 starts with feet, miles,
+Fahrenheit and a 12-hour clock. [Units and the clock](everyday.md#units-and-the-clock) says how to change that.
 
 If the power goes in the middle, the setup comes back to the same step. All of it can be changed later in **System**, **Settings**,
 and the tour is there too.
