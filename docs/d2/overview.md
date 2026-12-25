@@ -11,7 +11,7 @@ The Phylax D2 is a prototype and is not for sale yet.
 {{fcc}}
 
 The Phylax D2 is the next device after the Phylax D1: one purpose-built board in a proper case, with more radios
-and better power than the D1. The Phylax D1 is usable today and stays a kit prototype of
+and better power than the D1. The Phylax D1 is usable today and stays a DIY prototype of
 off-the-shelf modules, delivered as an RPCortex package; from here on it gets software work. The
 [Phylax D2 page](https://phylaxlabs.app/d2) walks through the D2 part by part.
 

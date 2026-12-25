@@ -18,7 +18,7 @@ files. They have not been through a real radio yet. Saving a card from a real re
 
 | | Phylax D1 | Flipper Zero |
 |---|---|---|
-| **What it is** | A kit you build from parts | A finished device |
+| **What it is** | A DIY handheld you build from parts | A finished device |
 | **Sub-GHz** | With a CC1101. Fixed codes. | Built in |
 | **NFC** | With a PN532, which is optional. Reads and saves. | Built in. Reads, writes and emulates. |
 | **125 kHz fobs** | No | Built in |

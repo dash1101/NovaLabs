@@ -4,7 +4,7 @@ The Phylax D1 is a pocket tool for the signals around you: radio remotes, Wi-Fi,
 and GPS. You build it yourself, from small ready-made parts around a Raspberry Pi Pico 2 W. It has a
 small screen, a knob and two buttons.
 
-It is a kit you put together, not a product you can order. There is no special circuit board. Every part is
+It is a DIY handheld you put together, not a product you can order. There is no special circuit board. Every part is
 sold by many shops, and the software is free.
 
 {{screens:home|The home screen. Each picture opens a folder of apps.;wifi|Wi-Fi networks nearby.;subghz|The radio app after a capture.}}
