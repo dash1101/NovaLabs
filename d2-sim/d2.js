@@ -485,7 +485,7 @@ const TRY = {
     sim.sim_says(); await d.sleep(3200); if (d.alive() && sim.sim_dark()) await d.tap(RIGHT, 900);
     await d.tap(DOWN, 300);                      // OK opens it, or asks for the code first: the visitor's
   },
-  gps: async (d) => { await d.open('Sensors', 'GPS'); await d.sleep(1700); await d.tap(RIGHT, 200); },
+  gps: async (d) => { await d.open('Apps', 'Maps'); await d.sleep(900); await d.tap(OK, 500); await d.tap(LEFT, 300); await d.tap(OK, 600); await d.row('GPS'); await d.tap(OK, 1700); await d.tap(RIGHT, 200); },
   pictures: async (d) => { await d.open('Tools', 'Files'); await d.sleep(500); await d.row('pictures'); await d.tap(OK, 500); await d.row('lagoon-evening.jpg'); await d.tap(OK, 400); await d.tap(OK, 2600); await d.tap(OK, 1500); await d.tap(OK, 1500); await d.tap(LEFT, 500); await d.tap(LEFT, 1500); await d.tap(BACK, 900); await d.tap(RIGHT, 1500); },
   pdf: async (d) => { await d.open('Tools', 'Files'); await d.sleep(500); await d.row('documents'); await d.tap(OK, 500); await d.row('kestrel-point-station.pdf'); await d.tap(OK, 400); await d.tap(OK, 2600); await d.tap(DOWN, 1200); await d.tap(OK, 1400); await d.tap(OK, 3000); await d.tap(BACK, 900); await d.tap(RIGHT, 1600); await d.tap(DOWN, 300); },
   drive: async (d) => { await d.open('Apps', 'Maps'); await d.sleep(900); await d.tap(OK, 500); await d.tap(LEFT, 300); await d.tap(LEFT, 300); await d.tap(OK, 700); await d.row('sample-drive-1.wigle.csv'); await d.tap(OK, 600); await d.tap(RIGHT, 300); await d.tap(OK, 600); },
@@ -582,12 +582,13 @@ addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() =>
 // '>Lock' goes down a list to that line and opens it, '<' goes up and opens it; '=' and '^' only go there, down and up; a number is a key.
 // Where a line is not found it stops, and the page it stopped at is as good a start as any.
 const AT = {
-  wifi: ['Wireless', 'Wi-Fi'], bluetooth: ['Wireless', 'Bluetooth'], subghz: ['Wireless', 'Sub-GHz'], lora: ['Wireless', 'LoRa'],
+  wifi: ['Wireless', 'Wi-Fi'], bluetooth: ['Wireless', 'Bluetooth'], subghz: ['Wireless', 'Sub-GHz'], lora: ['Messages', '>Radio'],
   nfc: ['Wireless', 'NFC'], '125khz': ['Wireless', '125 kHz'], infrared: ['Wireless', 'Infrared'], messages: ['Messages'],
   maps: ['Apps', 'Maps'], browser: ['Apps', 'Browser'], weather: ['Apps', 'Weather'], notes: ['Apps', 'Notes'], stack: ['Apps', 'Signal Stack'],
-  gps: ['Sensors', 'GPS'], wardrive: ['Sensors', 'Wardrive'], battery: ['Sensors', 'Battery'],
-  files: ['Tools', 'Files'], store: ['Tools', 'App Store'], shell: ['Tools', 'Shell'], tailnet: ['Tools', 'Tailnet'], capture: ['Tools', 'Capture'],
+  gps: ['Apps', 'Maps', OK, LEFT, OK, '>GPS'], wardrive: ['Sensors', 'Wardrive'], battery: ['Sensors', 'Battery'],
+  files: ['Tools', 'Files'], store: ['Tools', 'App Store'], shell: ['Tools', 'Shell'], tailnet: ['System', 'Settings', '>Tailnet'], capture: ['Tools', 'Capture'],
   settings: ['System', 'Settings'], tasks: ['System', 'Task Manager'], about: ['System', 'About'], quick: [],
+  music: ['Apps', 'Music'], directions: ['Apps', 'Maps', OK, LEFT, OK, '>Spoken directions'], route: ['Apps', 'Maps', OK, RIGHT, RIGHT, RIGHT, OK, OK, DOWN, OK, OK], lightning: ['Apps', 'Weather', DOWN, DOWN, DOWN, DOWN, LEFT, OK], together: ['Apps', 'Clock', RIGHT, RIGHT, DOWN, DOWN, RIGHT, OK],
   clock: ['Apps', 'Clock'], timer: ['Apps', 'Clock', RIGHT, RIGHT], calculator: ['Apps', 'Calculator'], addons: ['Sensors', 'Add-ons'], alerts: ['System', 'Alerts'],
   chat: ['Messages', '>Juniper'], group: ['Messages', '>Night hike'], room: ['Messages', '>Trail'], person: ['Messages', '>Juniper', RIGHT],
   share: ['Messages', '>Juniper', RIGHT, '>Share my position'], contacts: ['Messages', '^New message', RIGHT, OK],

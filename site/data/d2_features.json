@@ -163,7 +163,7 @@
     {
      "id": "search",
      "name": "Find a place",
-     "line": "Look for a town, a street or a park on your maps.",
+     "line": "Look for a town, a street or a park on your maps. Add the state if there is more than one.",
      "alt": "A search for Honolulu lists the city, the zoo and a park, each with its distance",
      "open": "maps",
      "then": "press OK, then Search",
@@ -177,6 +177,26 @@
      "open": "maps",
      "then": "press OK, then Places, and choose one",
      "words": "directions navigation route walk drive turn by turn"
+    },
+    {
+     "id": "directions",
+     "name": "Spoken directions",
+     "line": "Says each turn early and again when you are there, with a buzz for left and right. You pick how much it says and how loud.",
+     "alt": "Spoken directions: say the turns, volume 70 percent, a Bluetooth speaker first, buzz at turns",
+     "open": "directions",
+     "where": "Maps, Maps settings",
+     "guide": "everyday#spoken-directions",
+     "words": "voice navigation talk turn by turn vibrate walk drive audio guidance"
+    },
+    {
+     "id": "turnlock",
+     "name": "Your next turn, still locked",
+     "line": "On a route, the locked screen lights up before each turn and shows it. No code needed, and no names on it.",
+     "alt": "The locked screen with a large arrow: turn left in 0.9 miles",
+     "open": "route",
+     "then": "press Power, and any key",
+     "guide": "everyday#spoken-directions",
+     "words": "lock screen navigation next turn arrow route pocket"
     },
     {
      "id": "places",
@@ -210,7 +230,8 @@
      "line": "Designed to show where you are, how high up, and which satellites it hears. A track of your walk goes on while you use other apps.",
      "alt": "A circle with nine satellites, six of them in use",
      "open": "gps",
-     "words": "satellite position coordinates latitude longitude altitude track log tracker track log"
+     "words": "satellite position coordinates latitude longitude altitude track log tracker track log",
+     "where": "Maps, Maps settings"
     },
     {
      "id": "drives",
@@ -242,7 +263,8 @@
      "alt": "The LoRa page: 902 to 915 MHz and three devices with their signal strength",
      "open": "lora",
      "guide": "mesh",
-     "words": "long range radio mesh sx1276 nodes signal meshtastic walkie talkie"
+     "words": "long range radio mesh sx1276 nodes signal meshtastic walkie talkie",
+     "where": "Messages, Radio"
     },
     {
      "id": "sensors",
@@ -391,6 +413,15 @@
      "words": "record remote control infrared ir copy button learn"
     },
     {
+     "id": "testremote",
+     "name": "Test a remote",
+     "line": "Does your remote still send? Designed to show that a signal came, for infrared and radio remotes. It keeps nothing.",
+     "alt": "A green check mark: It sends, a signal of the kind NEC",
+     "open": "infrared",
+     "then": "choose Test a remote",
+     "words": "check remote works battery dead tv infrared radio garage keyfob tester"
+    },
+    {
      "id": "layout",
      "name": "Arrange a remote",
      "line": "Move, resize, rename and color each key until the remote feels like yours.",
@@ -444,6 +475,23 @@
      "words": "forecast rain temperature sun weather.gov storm warning"
     },
     {
+     "id": "town",
+     "name": "A town by its name",
+     "line": "Type a town and its state to set the place for your forecast. No network needed for that.",
+     "alt": "Find a town: denver co finds Denver, Colorado",
+     "open": "weather",
+     "then": "go to Options, then Place",
+     "words": "city zip location place weather forecast search state offline"
+    },
+    {
+     "id": "lightning",
+     "name": "How far was the lightning?",
+     "line": "Press OK at the flash and again at the thunder. It says about how far away it was, and what the National Weather Service says to do.",
+     "alt": "About 1.2 miles, close enough to strike you. Thunder? Go inside now.",
+     "open": "lightning",
+     "words": "thunder storm distance strike flash seconds weather safety miles"
+    },
+    {
      "id": "hours",
      "name": "Next hours",
      "line": "Go through the day hour by hour, with temperature and rain.",
@@ -459,7 +507,8 @@
      "line": "Designed to reach your own computers from anywhere over your Tailscale network.",
      "alt": "A sample network with a desk computer, a server and a workbench",
      "open": "tailnet",
-     "words": "tailscale vpn remote access ssh server computer"
+     "words": "tailscale vpn remote access ssh server computer",
+     "where": "Settings, Tailnet"
     },
     {
      "id": "ssh",
@@ -521,6 +570,16 @@
      "where": "Files, badusb",
      "then": "open the script",
      "words": "usb badusb ducky keyboard script security key u2f fido mass storage flash drive"
+    },
+    {
+     "id": "scriptedit",
+     "name": "Write your own scripts",
+     "line": "Write and change a BadUSB script line by line, on the D2 itself. Look through shows what it would type, without typing it.",
+     "alt": "A script of six lines, with a wait of 500 chosen",
+     "open": "badusb",
+     "where": "Files, badusb",
+     "then": "open one, then See, change",
+     "words": "badusb ducky editor keyboard automation script payload edit dry run"
     },
     {
      "id": "pictures",
@@ -689,15 +748,42 @@
      "id": "quick",
      "name": "Quick panel",
      "line": "Hold Home for volume, brightness and the switches you use most.",
-     "alt": "Two sliders and twelve small tiles over the home screen",
+     "alt": "Two sliders and fourteen small tiles over the home screen",
      "open": "quick",
      "guide": "first-setup#the-keys",
      "words": "control center settings volume brightness toggle shortcut sound output speaker headphones"
     },
     {
+     "id": "favorites",
+     "name": "Your favorites",
+     "line": "Press Up on the home screen for the things you use most. You choose up to eight.",
+     "alt": "A list of favorites: Messages, Maps, Infrared and Flashlight",
+     "then": "press Up on the home screen",
+     "guide": "everyday#favorites-and-all-apps",
+     "words": "shortcut pin start quick launch home screen up"
+    },
+    {
+     "id": "allapps",
+     "name": "All apps",
+     "line": "One list of everything on the D2, also of what has no tile of its own.",
+     "alt": "All apps: Messages, Wi-Fi, Bluetooth, Sub-GHz, NFC and more",
+     "then": "press Up on the home screen, then choose All apps",
+     "guide": "everyday#favorites-and-all-apps",
+     "words": "app drawer list every app launcher menu find"
+    },
+    {
+     "id": "flashlight",
+     "name": "Flashlight",
+     "line": "The screen as a light, white or a dim red that is kinder to eyes in the dark.",
+     "alt": "The whole screen in red, with the words Red, for the dark",
+     "then": "press Up on the home screen, then choose Flashlight",
+     "guide": "everyday#flashlight",
+     "words": "torch light lamp night red led bright dark"
+    },
+    {
      "id": "helpkeys",
      "name": "The keys here",
-     "line": "Not sure what a key does? The last button of the quick panel shows the keys of the page you are on.",
+     "line": "Not sure what a key does? The question mark in the quick panel shows the keys of the page you are on.",
      "alt": "A list of keys over the home screen: OK opens it, Back goes up one level, and more",
      "open": "quick",
      "then": "press the question mark",
@@ -748,7 +834,25 @@
      "alt": "A timer with 4 minutes and 20 seconds left",
      "open": "timer",
      "where": "Apps, Clock, Timer",
-     "words": "countdown alarm kitchen minutes"
+     "words": "countdown kitchen minutes"
+    },
+    {
+     "id": "alarm",
+     "name": "Alarm clock",
+     "line": "Once, every day, or Monday to Friday, and any key gives you nine more minutes. The D2 has to be on to ring.",
+     "alt": "The Alarm page: 7:00 AM, once, switched off",
+     "open": "clock",
+     "where": "Apps, Clock, Alarm",
+     "words": "wake up morning snooze alarm clock weekdays ring"
+    },
+    {
+     "id": "together",
+     "name": "Count down together",
+     "line": "Start one countdown for a friend or a group. Whoever says yes counts too, and all of them are designed to buzz at the same moment.",
+     "alt": "Together, with all in Night hike: 5 minutes, and Start",
+     "open": "together",
+     "guide": "people#count-down-together",
+     "words": "shared timer group sync countdown game friends start"
     },
     {
      "id": "notes",
@@ -757,6 +861,16 @@
      "alt": "A packing list",
      "open": "notes",
      "words": "text write memo todo list editor usb bluetooth keyboard typing"
+    },
+    {
+     "id": "voicenote",
+     "name": "Voice notes",
+     "line": "Say it instead of writing it, for up to ten minutes. It stays on your D2, and a short one can go to a friend.",
+     "alt": "A voice note being recorded, three seconds of ten minutes",
+     "open": "notes",
+     "then": "choose Voice note",
+     "guide": "everyday#voice-notes",
+     "words": "record audio memo dictation recorder microphone diary speech"
     },
     {
      "id": "calculator",
@@ -887,6 +1001,16 @@
      "words": "haptic vibration motor led status light menu clicks sound feedback motion animation"
     },
     {
+     "id": "presses",
+     "name": "Power, twice or three times",
+     "line": "Pick what two or three quick presses of Power do: the flashlight, a voice note, battery saver and more. One press still locks.",
+     "alt": "The Buttons page: two presses for the flashlight, three for nothing yet",
+     "open": "settings",
+     "then": "choose Buttons",
+     "guide": "everyday#two-or-three-presses-of-power",
+     "words": "shortcut button double press triple custom key action power"
+    },
+    {
      "id": "setup",
      "name": "First setup",
      "line": "A few plain questions at the first start, and you are ready to go.",
@@ -911,6 +1035,25 @@
    "title": "Games and fun",
    "text": "For the bus stop and the holidays.",
    "features": [
+    {
+     "id": "music",
+     "name": "Music",
+     "line": "Plays the MP3 and WAV songs on your memory card: by artist, album or folder, with a queue, shuffle and covers.",
+     "alt": "A song playing: Antenna Weather by The Sample Trio, with its cover",
+     "open": "music",
+     "guide": "everyday#music",
+     "words": "songs player mp3 wav audio album artist playlist shuffle cover listen"
+    },
+    {
+     "id": "speaker",
+     "name": "Your own speaker",
+     "line": "Designed to play music through a Bluetooth speaker, or through the one it has.",
+     "alt": "The Speaker page: the D2 itself, or a sample speaker over Bluetooth",
+     "open": "music",
+     "where": "Music, Speaker",
+     "guide": "everyday#music",
+     "words": "bluetooth headphones audio a2dp sound output speaker wireless"
+    },
     {
      "id": "stack",
      "name": "Signal Stack",

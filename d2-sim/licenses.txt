@@ -20,6 +20,8 @@ They also hold work by other people, under the licenses below:
     (the words over the keyboard)                     Tatoeba's sentences, CC BY 2.0 FR
   CMU Flite, the voices slt and rms     sample.wav,   Carnegie Mellon University's license
     (the sample sentences, spoken)      d2-sim.wasm   for Flite, below
+  LibriTTS, and the Piper voice made    d2-sim.wasm   CC BY 4.0, and MIT: see below
+    from it (the spoken directions)
   Waikiki, a street map from             map/waikiki.pmap  Open Database License 1.0 (ODbL)
   OpenStreetMap
   Bricolage Grotesque, Instrument Sans, both, and     SIL Open Font License 1.1
@@ -27,6 +29,12 @@ They also hold work by other people, under the licenses below:
 
 TweetNaCl is by Daniel J. Bernstein, Wesley Janssen, Tanja Lange, Peter Schwabe and others, and is
 named here as credit. wasi-libc's memory allocator, dlmalloc by Doug Lea, is in the public domain too.
+
+The spoken directions are recordings made with a speech model, Piper's en_US-libritts-high
+(https://huggingface.co/rhasspy/piper-voices, MIT), trained on LibriTTS by Heiga Zen, Viet Dang, Rob Clark,
+Yu Zhang, Ron J. Weiss, Ye Jia, Zhifeng Chen and Yonghui Wu (https://www.openslr.org/60/), under CC BY 4.0:
+https://creativecommons.org/licenses/by/4.0/. Changes: sentences of our own, in a blend of five readers that is
+nobody's own voice, evened out and cut. The model itself is not in the page.
 
 Contains information from OpenStreetMap, (c) OpenStreetMap contributors, which is made available
 under the Open Database License (ODbL): https://www.openstreetmap.org/copyright and

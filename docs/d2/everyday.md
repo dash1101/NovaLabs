@@ -1,6 +1,6 @@
 # Everyday use
 
-The power menu, battery saver, units, sounds, themes, the browser, PDFs and pictures on the Phylax D2. The D2 is a prototype that has not been built, so this guide
+The power menu, battery saver, favorites, music, voice notes, spoken directions, units, sounds, themes, the browser, PDFs and pictures on the Phylax D2. The D2 is a prototype that has not been built, so this guide
 describes its software as it runs in the simulator.
 
 {{fcc}}
@@ -27,6 +27,15 @@ Before it closes anything, it lists what would end, for example a running timer.
 In the simulator, a contact can wake the D2 from standby. That shows how it is meant to work. The part that does it on the device is still in development, and nothing of it
 has run on hardware, so do not count on being reached in standby.
 
+## Two or three presses of Power
+
+One press locks and darkens the screen. **System**, **Settings**, **Buttons** chooses what two or three quick presses do. Two are the flashlight at first, and three do
+nothing yet.
+
+You can pick the flashlight, battery saver, do not disturb, music, a pin on the map, a voice note, a memo to one friend, the SOS page, a ring, or an app from your favorites.
+While the D2 is locked, a ring, the drive log or an app asks for your code first. A memo to the friend you chose can go without it, but only if you allow that there. The SOS
+page still waits until you hold OK, so no number of presses sends one.
+
 ## Safe mode
 
 Use it when an app or a script makes trouble. Messages, Maps, the browser, Weather, Add-ons, the Shell and Tailnet are not loaded, every radio is off, and the App Store
@@ -52,6 +61,49 @@ A GPS track, a wardrive or a capture goes on while you do something else. The ho
 red when it writes a file. Press **Home** twice for the list of open apps.
 
 A GPS track goes on in the dark and under the lock too, until you stop it or the radio switch cuts it off. It is then in **Files**.
+
+## Favorites and all apps
+
+Press **Up** on the home screen. **Favorites** holds up to eight things, and **Choose them** picks which. **All apps** under it is one list of everything, also of what has no tile of
+its own.
+
+Three things live inside other apps: **Radio**, the LoRa page, is the last line of **Messages**. **GPS** is in **Maps**, under Maps settings. **Tailnet** is in **Settings**, and gets a tile in
+**Tools** once it was connected.
+
+## Flashlight
+
+It is the screen itself, white, or a dim red that is kinder to eyes in the dark. **OK** changes between the two, Up and Down the brightness. It is among the favorites, in the quick panel, and on two
+quick presses of Power. It goes out ten minutes after the last key.
+
+## Alarm, timer and stopwatch
+
+They are the pages of **Clock**; Left and Right go between them, and **Watch** is the stopwatch. The alarm rings once, every day, or Monday to Friday, also in quiet hours and with the sound off. **Stop** ends it, and any
+other key gives you nine more minutes, three times. The D2 has to be on: nothing wakes it from deep sleep to ring.
+
+**Together**, beside the timer, starts [a countdown with other people](people.md#count-down-together).
+
+## Voice notes
+
+Open **Notes** and choose **Voice note**, or put it on [two or three presses of Power](#two-or-three-presses-of-power). It records for up to ten minutes. One press of Power saves it,
+two fast ones throw it away. It stays on your D2, and listening to it needs your code. A note of up to 30 seconds can be sent to a friend.
+
+## Music
+
+**Apps**, **Music** plays the MP3 and WAV songs in the folder **music** of your memory card: by song, artist, album or folder, with a queue, shuffle and covers. It goes on
+while you use other apps and with the screen off, and the lock screen has keys for it. It waits for a ring, an alarm, an SOS or a recording, and then goes on.
+
+Other kinds of file, such as FLAC, Ogg and M4A, do not play. The D2 is designed to play through its own speaker or a Bluetooth speaker, and neither has been tried on real hardware. The songs in
+the simulator are made up.
+
+## Spoken directions
+
+With a route on the map, each turn is said once early and once when you are there. **Maps**, **Maps settings**, **Spoken directions** has the choices:
+
+- **Say** can be **Nothing**, **The turns**, or **Everything**: then also long straight stretches, and when you have left the route.
+- **Buzz at turns** is two short ones for left, one long one for right, and three when you are there. It works with the voice off, too.
+- **On the lock screen** shows the next turn while the D2 is locked, without a code and without a name or a map. The screen is dark between turns and lights up before each.
+
+Watch the road and not the screen. The way it finds can be wrong, for example where a road is closed.
 
 ## Units and the clock
 

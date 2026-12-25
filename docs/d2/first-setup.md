@@ -12,10 +12,10 @@ there leaves the page.
 
 | Key | What it does |
 |---|---|
-| **D-pad** | Moves. **OK** in the middle opens or chooses |
+| **D-pad** | Moves. **OK** in the middle opens or chooses. **Up** on the home screen: your [favorites](everyday.md#favorites-and-all-apps) |
 | **Back** | One level up |
 | **Home** | The home screen. Held: the quick panel, with volume, brightness and the most used switches. Twice, fast: the open apps |
-| **Power** | Pressed briefly: locks and darkens the screen. Held: the [power menu](everyday.md#the-power-menu) |
+| **Power** | Pressed briefly: locks and darkens the screen. Twice, fast: the flashlight, or [what you choose](everyday.md#two-or-three-presses-of-power). Held: the [power menu](everyday.md#the-power-menu) |
 | **Radio switch** | On the edge of the case. It cuts the power to every radio |
 
 ## The questions

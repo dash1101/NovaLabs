@@ -14,13 +14,29 @@ export function voice(sim, el) {
     if (!out) { try { out = new AudioContext({ sampleRate: RATE }); } catch { try { out = new AudioContext(); } catch { return; } } }
     if (out.state === 'suspended') out.resume();
   };
+  // Music: the sample songs, on their own queue. Its volume is in the samples already.
+  let songNext = 0, high = null;                                    // of its own: the other has a telephone's 8,000 samples a second
+  function song(ms) {
+    if (!sim.sim_song_n) return;
+    const n = sim.sim_song_n(ms);
+    if (!n || !out) { songNext = 0; return; }
+    if (!high) { try { high = new AudioContext(); } catch { return; } }
+    if (high.state === 'suspended') high.resume();
+    if (high.state !== 'running') return;
+    const pcm = new Int16Array(sim.memory.buffer, sim.sim_song(), n), b = high.createBuffer(1, n, 22050), to = b.getChannelData(0);
+    for (let i = 0; i < n; i++) to[i] = pcm[i] / 32768;
+    const s = high.createBufferSource(); s.buffer = b; s.connect(high.destination);
+    if (songNext < high.currentTime + 0.01) songNext = high.currentTime + 0.12;
+    s.start(songNext); songNext += n / 22050;
+  }
   function frame(ms) {
+    song(ms);
     const n = sim.sim_heard_n();
     // A memo is heard whenever it is played; so is a sample one chooses by (5); the tones and
     // clicks (Chats::Play, 3 and 4) only when somebody has turned the sound on.
     if (n > 0 && out && out.state === 'running' && (loud || sim.sim_playing() < 3 || sim.sim_playing() >= 5)) {
       const pcm = new Int16Array(sim.memory.buffer, sim.sim_heard(), n), b = out.createBuffer(1, n, RATE), to = b.getChannelData(0);
-      const quiet = sim.sim_playing() > 6 ? 32768 * 5 : 32768;       // an SOS is as loud as a D2 goes: not in somebody's headphones
+      const quiet = sim.sim_playing() === 7 || sim.sim_playing() === 8 ? 32768 * 5 : 32768;       // an SOS is as loud as a D2 goes: not in somebody's headphones
       for (let i = 0; i < n; i++) to[i] = pcm[i] / quiet;
       const s = out.createBufferSource(); s.buffer = b; s.connect(out.destination);
       if (next < out.currentTime + 0.01) next = out.currentTime + 0.07;

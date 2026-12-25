@@ -72,6 +72,13 @@ a message that you delete is forgotten here, too. Nothing is suggested where you
 **Suggest words**, in Settings, Writing, can be **With mine**, **English** (nothing of yours is learned) or **Off**. **Forget my words** starts again from
 that moment.
 
+## Count down together
+
+In **Clock**, on the page of the timer, choose **Together**, then a contact or a group and a time, from 20 seconds to a day. Everybody is asked first. Whoever says **Yes** counts too, and
+all of them buzz at the end. By calculation they are within about half a second of each other; it has not been tried with real radios.
+
+The person who started it can end it for all, and anybody else can leave it.
+
 ## Groups ask first
 
 A private group has up to eight people. When somebody puts you in one, you get an invitation: **Join**, **Not now**, or **No: remove it**.
