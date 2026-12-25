@@ -31,6 +31,7 @@ label.d1p-row:hover { background: rgb(var(--hi) / .04); }
 .d1p-kinds input:focus-visible + span { outline: 2px solid var(--red-hi); outline-offset: 2px; }
 /* the controls, with a picture each */
 .d1p-pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; }
+.d1p-pics:has(> :nth-child(3)) { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); max-width: 560px; } .d1p-pics em.d1p-dev { margin: 0; }
 .d1p-pics span { display: grid; justify-items: center; align-content: start; gap: 3px; height: 100%; padding: 14px 10px 12px; border-radius: 14px; text-align: center; transition: background .15s, border-color .15s; }
 .d1p-pics label:hover span { border-color: var(--red-hi); }
 .d1p-pics svg { width: min(100%, 124px); height: auto; margin-bottom: 5px; }
@@ -111,6 +112,7 @@ label.d1p-row:hover { background: rgb(var(--hi) / .04); }
 }
 @media (max-width: 560px) {
   #d1p-sets, .d1p-move { grid-template-columns: minmax(0, 1fr); }
+  .d1p-pics:has(> :nth-child(3)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .d1p-pics > :nth-child(3) { grid-column: 1 / -1; }
   .d1p-move { gap: 4px; }
   .d1p-card .wires .w-line { width: auto; }
   .d1p-panel, .d1p-card { padding: 16px 14px; }

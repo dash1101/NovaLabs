@@ -40,7 +40,7 @@ scripts: js/d1-build.js js/d1-parts.js
       </div>
     </section>
   </div>
-  <div class="d1p-bar"><p id="d1p-bar-t"></p><button type="button" class="btn btn-primary" id="d1p-look">See the result</button></div>
+  <div class="d1p-bar"><p id="d1p-bar-t" aria-hidden="true"></p><button type="button" class="btn btn-primary" id="d1p-look">See the result</button></div>
 
   <div id="d1p-result">
     <section class="sec" aria-labelledby="d1p-h3">
@@ -52,14 +52,14 @@ scripts: js/d1-build.js js/d1-parts.js
     <div id="d1p-rest">
       <section class="sec" aria-labelledby="d1p-h4">
         <div class="sec-head"><h2 id="d1p-h4">Tell the software</h2>
-          <p>There is no settings file to copy. Type these lines in the terminal, after you have <a href="{{root}}docs/d1/install.html">installed the software</a>. They are for a new device: pins that you changed before stay changed.</p></div>
+          <p id="d1p-cmds-lead">There is no settings file to copy. Type these lines in the terminal, after you have <a href="{{root}}docs/d1/install.html">installed the software</a>. They are for a new device: pins that you changed before stay changed.</p></div>
         <p class="warn d1p-nextonly" id="d1p-next"></p>
-        <pre class="d1p-pre" tabindex="0" aria-label="Commands to type"><code id="d1p-cmds"></code></pre>
+        <pre class="d1p-pre" id="d1p-cmds-box" tabindex="0" aria-label="Commands to type"><code id="d1p-cmds"></code></pre>
         <p class="note" id="d1p-cmds-note"></p>
         <p class="note" id="d1p-coming-cmds"></p>
         <div id="d1p-before"></div>
-        <p class="note"><b>These lines have not been tried on a board yet</b> as a set. <code>d1 pins check</code> tells you if two parts share a pin.</p>
-        <div class="d1p-acts"><button type="button" class="btn btn-ghost" data-copy="cmds">Copy the commands</button><button type="button" class="btn btn-ghost" data-copy="wiring">Copy the wiring list</button></div>
+        <p class="note" id="d1p-cmds-tried"><b>These lines have not been tried on a board yet</b> as a set. <code>d1 pins check</code> tells you if two parts share a pin.</p>
+        <div class="d1p-acts"><button type="button" class="btn btn-ghost" id="d1p-cmds-copy" data-copy="cmds">Copy the commands</button><button type="button" class="btn btn-ghost" data-copy="wiring">Copy the wiring list</button></div>
       </section>
       <section class="sec" aria-labelledby="d1p-h5">
         <div class="sec-head"><h2 id="d1p-h5">What to buy</h2>

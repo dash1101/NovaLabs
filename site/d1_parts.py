@@ -318,7 +318,7 @@ def page_data(table=None, words=None):
             stop("%s is coming, and has a price: nobody should buy it yet" % p["id"])
         parts.append({"id": p["id"], "job": p["job"], "pins": p["pins"], "wires": wires, "status": st, "buy": buy(w["buy"]),
                       **({"coming": True, "undecided": p["undecided"], "bus": p["bus"]} if p["id"] in soon else {}), "addr": p["addr"],
-                      **{k: w[k] for k in ("title", "does", "volts", "guide", "tips", "pick", "before", "the", "art", "roles", "next", "short", "sim", "not_with") if k in w}})
+                      **{k: w[k] for k in ("title", "does", "volts", "guide", "tips", "pick", "before", "the", "art", "roles", "next", "short", "sim", "not_with", "wants", "includes") if k in w}})
     boards = [dict(b, buy=buy(b.get("buy", []))) for b in words["boards"]]
     for b in boards:
         if b["runs"] and b["profile"] not in profiles:
@@ -339,7 +339,7 @@ def page_data(table=None, words=None):
 
 def sim_data(data):
     """What the simulator needs to read a build from its address and to name the parts: the rules' part of the data."""
-    keep = {"parts": ("id", "job", "pins", "short", "sim", "the", "next", "coming", "undecided", "addr", "not_with"), "boards": ("id", "profile", "runs", "short", "code", "why"), "jobs": ("slug", "required", "the")}
+    keep = {"parts": ("id", "job", "pins", "short", "sim", "the", "next", "coming", "undecided", "addr", "not_with", "wants", "includes"), "boards": ("id", "profile", "runs", "short", "code", "reason", "help"), "jobs": ("slug", "required", "the")}
     out = {k: data[k] for k in ("version", "signals", "next", "says", "next_pins", "profiles", "suggest", "set_aside", "header", "coming", "many_i2c")}
     for k, fields in keep.items():
         out[k] = [{f: x[f] for f in fields if f in x} for x in data[k]]

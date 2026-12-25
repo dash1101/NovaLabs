@@ -132,6 +132,7 @@
 
   var rules = window.D1Parts;
   var build = null;        // the choice, or null for the full build
+  var why = '';             // what is wrong with it, in the rules' own words
   var broken = false;      // the address named a build that cannot be read, or cannot work
 
   // #board=pico2_w&parts=sh1106,dpad,cc1101. Anything in it that is unknown or cannot work means the full build.
@@ -139,11 +140,17 @@
     build = null; broken = false;
     if (location.hash.indexOf('=') < 0) return;
     var r = rules.fromLink(location.hash), s = rules.solve(r.choice);
-    if (r.odd || !s.ok) { broken = true; return; }
+    if (r.odd || !s.ok) { broken = true; why = r.odd ? 'Part of this link is not known.' : s.problems[0].text; return; }
     // The module does not know a part whose software is still being written: it opens without it, and the page says so.
     var later = rules.coming(r.choice.parts), known = r.choice.parts.filter(function (id) { return later.indexOf(id) < 0; });
-    if (!known.some(function (id) { return rules.part[id].job === 'screen'; })) known.unshift(rules.starter().parts.filter(function (id) { return rules.part[id].job === 'screen'; })[0]);
-    build = { choice: r.choice, parts: known, later: later, words: [r.choice.board].concat(known, s.moves.map(function (m) { return m[0] + '=' + m[1]; })).join(' ') };
+    // It has to have a screen and controls: the usual ones stand in for those. The pins are worked out again then.
+    var stand = rules.starter().parts.filter(function (id) { return !known.some(function (o) { return rules.part[o].job === rules.part[id].job; }); });
+    known = rules.inOrder(known.concat(stand));
+    if (stand.length) {
+      s = rules.solve({ board: r.choice.board, parts: known, pins: r.choice.pins });
+      if (!s.ok) s = rules.solve({ board: r.choice.board, parts: known, pins: {} });
+    }
+    build = { choice: r.choice, parts: known, later: later, stand: stand, words: [r.choice.board].concat(known, s.moves.map(function (m) { return m[0] + '=' + m[1]; })).join(' ') };
   }
 
   function list(id, texts) {
@@ -158,15 +165,17 @@
     var board = build && rules.board[build.choice.board], next = parts.some(function (p) { return p.next; });
     var link = build ? rules.toLink(build.choice) : '';
     $('build').hidden = !build && !broken;
-    $('build-say').textContent = build ? 'You are trying this build:' : 'This link does not name a build that works, so you see the full build.';
+    $('build-say').textContent = build ? 'You are trying this build:' : why + ' So you see the full build.';
     list('build-parts', build ? [board.short].concat(parts.map(function (p) { return p.short; })) : []);
     $('build-parts').hidden = !build;
     $('build-warn').hidden = !next || !rules.data.next;
     $('build-warn').textContent = next ? rules.data.next : '';
-    var later = build ? build.later.map(function (id) { return rules.part[id]; }) : [], own = later.filter(function (p) { return p.job === 'screen'; }).length;
+    var later = build ? build.later.map(function (id) { return rules.part[id]; }) : [], own = build ? build.stand.map(function (id) {
+      return 'the ' + rules.part[id].short.replace('Knob', 'knob') + ' in place of ' + rules.theOf(later.filter(function (p) { return p.job === rules.part[id].job; })[0]);
+    }) : [];
     $('build-coming').hidden = !later.length;
     $('build-coming').textContent = later.length ? 'Not here: ' + later.map(function (p) { return p.short; }).join(', ') + '. ' + rules.data.coming[later.length > 1 ? 'more' : 'one'] +
-      (own ? ' You see the ' + parts[0].short + ' in its place.' : '') : '';
+      (own.length ? ' You have ' + own.join(' and ') + '.' : '') : '';
     $('build-change').href = $('build-change').href.split('#')[0] + link;
     $('build-change').textContent = build ? 'Change the parts' : 'Pick your parts';
     $('build-full').hidden = !build;

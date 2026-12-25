@@ -169,16 +169,16 @@ class Builds(sim.Run):
 
         # Parts whose software is still being written: the simulator opens without them, says so, and keeps them for the way back.
         soon = [i for i in self.part if self.part[i].get("coming")]
-        for own, shown in ((["dht22", "scd4x", "rc522"], ["ssd1309", "dpad", "cc1101", "led"]), (["ili9341"], ["ssd1309", "ec11", "cc1101"])):
+        for own, shown in ((["dht22", "scd4x", "rc522"], ["ssd1309", "dpad", "cc1101", "led"]), (["ili9341"], ["ssd1309", "ec11", "cc1101"]), (["cardkb-only"], ["ssd1309", "ec11", "cc1101", "led"])):
             if not set(own) <= set(soon):
                 continue
-            want = self.link([i for i in shown if own != ["ili9341"] or i != "ssd1309"] + own)
+            want = self.link([i for i in shown if self.part[i]["job"] != self.part[own[0]]["job"]] + own, pins="led:14" if own == ["cardkb-only"] else "")
             p.goto("about:blank"); p.goto(self.base + "d1-parts.html" + want)
             p.click(".d1p-panel [data-try]"); p.wait_for_url("**/d1-sim*"); self.awake()
             self.has(shown, what="with " + " ".join(own))
             said = p.inner_text("#build-coming")
             self.ok(p.locator("#build-coming").is_visible() and all(self.part[i]["short"] in said for i in own), "the simulator does not say what is left out: " + said)
-            self.ok(("in its place" in said) == (own == ["ili9341"]), "about the other screen: " + said)
+            self.ok(("in place of" in said) == (own in (["ili9341"], ["cardkb-only"])), "about what stands in: " + said)
             p.click("#build-change"); p.wait_for_url("**/d1-parts*")
             self.ok(p.evaluate("location.hash") == want, "a part in development is lost on the way back")
         self.device(self.link(["ssd1309", "ec11"]))

@@ -68,7 +68,8 @@ class Picker(unittest.TestCase):
         """The page's own rules, for many choices at once."""
         return self.page.evaluate("""cs => cs.map(c => { const r = D1Parts.solve(c);
             return [r.ok, r.pins, r.problems, r.moves, r.ok ? D1Parts.commands(c, r) : [], r.free,
-                    {used: r.used, kept: r.kept, aside: r.aside, open: r.open, undecided: r.undecided, words: D1Parts.count(r)}]; })""", choices)
+                    {used: r.used, kept: r.kept, aside: r.aside, open: r.open, undecided: r.undecided, words: D1Parts.count(r),
+                     fix: r.ok ? null : (f => f && [f.label, D1Parts.solve(f.choice).ok])(D1Parts.fix(c))}]; })""", choices)
 
     def all_parts(self):
         ways = []
@@ -142,6 +143,21 @@ class Picker(unittest.TestCase):
         self.assertEqual(sums["words"], "%d of %d pins used, %s%s open for more parts, %d kept by the software."
                          % (len(used), len(HEADER), "%d more not decided yet, " % n if n else "", sums["open"] or "none", len(aside)))
 
+    def a_reason(self, c, problems, sums):
+        """The first line of a refusal is the reason: a sentence with the names of the parts, what would help, and no verdict."""
+        names = [self.part[i].get("the") or next(j["the"] for j in self.data["jobs"] if j["slug"] == self.part[i]["job"]) for i in c["parts"]]
+        for p in problems:
+            self.assertTrue(p["reason"].endswith(".") and p["help"].endswith("."), p)
+            self.assertNotRegex(p["text"], "(?i)cannot work|see why|does not work|not fit together|undefined|NaN")
+            self.assertTrue(any(n.lower() in p["reason"].lower() for n in names) or p["code"] == "group" or c["board"] not in ("pico2_w", "pico2"), (c, p))
+            self.assertLess(len(p["text"]), 190, p)
+        if c["board"] not in ("pico2_w", "pico2"):
+            title = next(b["title"] for b in self.data["boards"] if b["id"] == c["board"])
+            self.assertIn("first Pico" if c["board"] == "pico" else title.replace("Raspberry Pi ", "").replace("Pimoroni ", ""), problems[0]["reason"])
+            self.assertEqual(sums["fix"][0], "Use a Pico 2 W instead")
+        elif sums["fix"]:
+            self.assertTrue(sums["fix"][1], (c, sums["fix"]))    # an offer that leads to a build that works
+
     def test_every_board_and_part(self):
         combos, n, full = self.all_parts(), 0, 0
         self.assertGreater(len(combos), 20000)
@@ -156,7 +172,8 @@ class Picker(unittest.TestCase):
                     if ok:
                         self.good(c, pins, moves, cmds, free, sums)
                     else:
-                        self.assertTrue(problems and all(len(p["text"]) > 40 for p in problems), c)
+                        self.a_reason(c, problems, sums)
+                        self.assertTrue(sums["fix"], c)
         self.assertTrue(0 < full < 1500, full)
         print("\n  %d builds, %d with a D-pad and more parts than pins" % (n, full), file=sys.stderr)
 
@@ -224,7 +241,7 @@ class Picker(unittest.TestCase):
         pg.click("[data-set=all]")
         self.assertIn("the alert light, the iButton reader", pg.inner_text("#d1p-left-out"))
         pg.check("input[value=led]")
-        self.assertIn("not enough free pins", pg.inner_text("#d1p-why"))
+        self.assertIn("No pin is left for the alert light: the D-pad needs two more than the knob. Take the knob, or", pg.inner_text("#d1p-say"))
         self.assertFalse(pg.is_visible("[data-try]"))
         pg.click("#d1p-why button")
         self.assertIn("ec11", pg.evaluate("location.hash"))
@@ -257,7 +274,8 @@ class Picker(unittest.TestCase):
                     self.good(c, pins, moves, cmds, free, sums)
                     self.assertTrue(all(pins[s] == g for s, g in c["pins"].items()))
                 else:
-                    self.assertTrue(problems and all(p["text"] and p["code"] for p in problems), c)
+                    self.a_reason(c, problems, sums)
+                    self.assertTrue(sums["fix"] or "dpad" in c["parts"], c)      # the pins can go back, and a D-pad may be one part too many as well
                     for p in problems:
                         seen[p["code"]] = p["text"]
                     self.truly_wrong(c, pins, problems)
@@ -319,7 +337,7 @@ class Picker(unittest.TestCase):
         pg.click("#mvd-led summary")
         pg.focus("#mv-led")
         pg.select_option("#mv-led", "4")                     # the GPS's pin, and in 1.9.0 also without a GPS
-        self.assertIn("GPS", pg.inner_text("#d1p-why"))
+        self.assertIn("The alert light cannot use GPIO 4: version 1.9.0 keeps it for the GPS", pg.inner_text("#d1p-say"))
         self.assertFalse(pg.is_visible("#d1p-rest"))
         self.assertEqual(pg.evaluate("document.activeElement.id"), "mv-led")
         pg.click("#d1p-why button")
@@ -329,6 +347,7 @@ class Picker(unittest.TestCase):
             pg.check("input[value=%s]" % b["id"])
             self.assertEqual(pg.is_visible("#d1p-why"), not b["runs"])
             if not b["runs"]:
+                self.assertEqual(pg.inner_text("#d1p-say"), b["reason"] + " " + b["help"])
                 self.assertEqual(pg.inner_text("#d1p-why p"), b["why"])
         pg.click("#d1p-why button")
         pg.click("[data-set=all]")
@@ -463,6 +482,8 @@ class Picker(unittest.TestCase):
                 jobs = {}
                 for i in b + own:
                     jobs[self.part[i]["job"]] = i            # the later one takes the place, as on the page
+                if "cardkb-only" in jobs.values() and "cardkb" in jobs.values():
+                    del jobs["keys"]                         # it is the controls already
                 if set(own) & set(jobs.values()):
                     cs.append({"board": "pico2_w", "parts": list(jobs.values()), "pins": {}})
         return cs
@@ -474,19 +495,25 @@ class Picker(unittest.TestCase):
         for p in plain:
             if not any(self.part[i]["job"] == "screen" for i in p["parts"]):
                 p["parts"] = ["ssd1309"] + p["parts"]
+            if not any(self.part[i]["job"] == "input" for i in p["parts"]):
+                p["parts"] = p["parts"] + ["ec11"]
         names = set(self.soon) | {"irtx"}
         for at in range(0, len(cs), 4000):
             for c, p, got, was in zip(cs[at:at + 4000], plain[at:at + 4000], self.solve(cs[at:at + 4000]), self.solve(plain[at:at + 4000])):
                 ok, pins, problems, moves, cmds, free, sums = got
                 need = {s for i in c["parts"] for s in self.part[i]["pins"]}
                 if not ok:
-                    self.assertTrue(problems and all(len(q["text"]) > 40 for q in problems), c)
+                    self.a_reason(c, problems, sums)
                     self.really_too_much(c, need, problems, was[0])
                     continue
                 fine += 1
                 self.adds_up(c, need, pins, free, sums)
                 self.assertEqual(len(set(pins.values())), len(pins), c)
                 self.assertTrue(need <= set(pins), c)
+                if "cardkb-only" in c["parts"]:              # no controls yet: nothing to type, and the knob's pins are open
+                    self.assertEqual(cmds, [])
+                    self.assertFalse({"enc_a", "enc_b", "enc_sw", "btn1", "btn2", "up", "down", "left", "right"} & set(pins), c)
+                    continue
                 for line in cmds:
                     w = line.split()
                     self.assertFalse(names & set(w), (c, line))
@@ -525,7 +552,7 @@ class Picker(unittest.TestCase):
     def test_addresses(self):
         """Two parts at one address: the one that can move does, and two that cannot are refused. The real ones all fit together."""
         ask = "ps => { const r = D1Parts.addresses(ps); return [r.got, r.clash && r.clash.map(p => p.id)]; }"
-        on = [{"id": p["id"], "addr": p["addr"]} for p in self.data["parts"] if p["addr"] and p["job"] != "screen"] + [{"id": "ssd1309", "addr": ["3c"]}]
+        on = [{"id": p["id"], "addr": p["addr"]} for p in self.data["parts"] if p["addr"] and p["job"] not in ("screen", "input")] + [{"id": "ssd1309", "addr": ["3c"]}]
         got, clash = self.page.evaluate(ask, on)
         self.assertIsNone(clash)
         self.assertEqual(len(set(got.values())), len(on))
@@ -553,7 +580,7 @@ class Picker(unittest.TestCase):
         total = pg.inner_text("#d1p-total")
         for i in self.soon:
             p = self.part[i]
-            pg.goto("about:blank"); pg.goto(self.url + ("#parts=ec11," if p["job"] == "screen" else "#parts=ssd1309,ec11,") + i)
+            pg.goto("about:blank"); pg.goto(self.url + ("#parts=ec11," if p["job"] == "screen" else "#parts=ssd1309," if p["job"] == "input" else "#parts=ssd1309,ec11,") + i)
             self.assertFalse(pg.is_visible("#d1p-odd"), i)
             self.assertTrue(pg.is_visible("#d1p-rest"), i)
             for box in places:
@@ -563,14 +590,14 @@ class Picker(unittest.TestCase):
             card = pg.inner_text("#w-" + i)
             for word in (badge, self.data["coming"]["one"], p["volts"], *(["0x" + p["addr"][0]] if p["addr"] else [])):
                 self.assertIn(word, card)
-            self.assertEqual("not decided yet" in card, bool(p["undecided"]) or i == "cardkb", i)
+            self.assertEqual("not decided yet" in card, bool(p["undecided"]) or i.startswith("cardkb"), i)
             self.assertNotIn("Use another pin", card)
             self.assertNotIn("$", card)
             self.assertIn(self.data["coming"]["one"], pg.inner_text("#d1p-groups [data-job=%s]" % p["job"]))
             self.assertNotIn(i, pg.inner_text("#d1p-cmds").split())
             rows = pg.locator("#d1p-buy .d1p-later").all_inner_texts()
             self.assertTrue(rows and all("Wait before you buy" in r and "$" not in r for r in rows), i)
-            if p["job"] != "screen":
+            if p["job"] not in ("screen", "input"):
                 self.assertEqual(pg.inner_text("#d1p-total"), total, i)
             text = pg.evaluate("document.querySelector('#d1p').innerText")
             self.assertNotRegex(text, r"undefined|NaN|\[object")
@@ -579,19 +606,66 @@ class Picker(unittest.TestCase):
         pg.focus("input[value=co2]"); pg.keyboard.press("Space")
         self.assertIn("scd4x", pg.evaluate("location.hash"))
         pg.goto("about:blank"); pg.goto(self.url + "#parts=ssd1309,dpad,neo-m8n,ra-01sh,rdm6300")
-        self.assertEqual(pg.locator("#d1p-why p").count(), 2)
+        self.assertEqual(pg.inner_text("#d1p-say"), "The GPS and the 125 kHz tag reader both want GPIO 5. Leave one of them out.")
+        self.assertEqual(pg.inner_text("#d1p-more-why"), "and 1 more")
+        self.assertFalse(pg.locator("#d1p-why li").is_visible())
+        pg.focus("#d1p-more-why"); pg.keyboard.press("Enter")
+        self.assertEqual(pg.inner_text("#d1p-why li"), "The D-pad and the SX1262 radio both want GPIO 10 and 11 in today\u2019s plan. Take the knob, or leave out the SX1262 radio.")
+        self.assertEqual(pg.inner_text("#d1p-why button"), "Leave out what is in development")
         pg.click("#d1p-why button")
         self.assertEqual(pg.evaluate("location.hash"), "#board=pico2_w&parts=ssd1309,dpad,neo-m8n")
         self.assertTrue(pg.is_visible("#d1p-rest"))
         pg.goto("about:blank"); pg.goto(self.url + "#parts=ili9341,dpad")
+        self.assertEqual(pg.inner_text("#d1p-why button"), "Use the knob instead")
         pg.click("#d1p-why button")
-        self.assertEqual(pg.evaluate("location.hash"), "#board=pico2_w&parts=ssd1309,dpad")
+        self.assertEqual(pg.evaluate("location.hash"), "#board=pico2_w&parts=ec11,ili9341")
         # a wire that was moved does not follow into a part that cannot move
         pg.goto("about:blank"); pg.goto(self.url + "#parts=ssd1309,ec11,dht11&pins=dht:2")
         pg.check("input[value=dht22]")
         self.assertNotIn("pins=", pg.evaluate("location.hash"))
         odd, link = pg.evaluate("h => { const r = D1Parts.fromLink(h); return [r.odd, D1Parts.toLink(r.choice)]; }", "#parts=ssd1309,ec11,dht22&pins=dht:2")
         self.assertEqual((odd, link), (True, "#board=pico2_w&parts=ssd1309,ec11,dht22"))
+        self.assertEqual(self.errors, [])
+
+    def test_one_reason_for_everybody(self):
+        """The bar of a phone says what the result says, and a screen reader hears it once."""
+        pg = self.chrome.new_page(viewport={"width": 360, "height": 740})
+        for link in ("#parts=ssd1309,dpad,ra-01sh", "#board=esp32s3&parts=ssd1309,ec11", "#parts=ssd1309,ec11,led&pins=led:14"):
+            pg.goto("about:blank"); pg.goto(self.url + link)
+            say = pg.inner_text("#d1p-say")
+            self.assertEqual(" ".join(pg.inner_text("#d1p-bar-t").split()), say)
+            heard = pg.evaluate("""s => { const has = n => !n.closest('[aria-hidden=true]') && n.textContent.trim() === s; return Array.from(document.querySelectorAll('#d1p p')).filter(has).length; }""", say)
+            self.assertEqual(heard, 1, say)
+            self.assertEqual(pg.get_attribute("#d1p-say", "role"), "status")
+            self.assertNotRegex(pg.evaluate("document.getElementById('d1p').innerText"), "(?i)cannot work|see why")
+            self.assertTrue(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            self.assertLess(pg.evaluate("document.querySelector('.d1p-bar').getBoundingClientRect().height"), 190)
+        pg.close()
+
+    def test_only_the_keyboard(self):
+        """The CardKB as the only controls: the knob's pins are open, nothing to type, and never the same keyboard twice."""
+        pg = self.page
+        pg.goto("about:blank"); pg.goto(self.url + "#parts=ssd1309,ec11,cardkb,cc1101")
+        self.assertTrue(pg.is_visible("#w-cardkb"))          # the extra stays an extra
+        self.assertTrue(pg.is_visible("#d1p-cmds-box"))
+        pg.focus("input[value=ec11]")
+        pg.keyboard.press("ArrowRight"); pg.keyboard.press("ArrowRight")     # past the D-pad, by keyboard
+        self.assertEqual(pg.evaluate("location.hash"), "#board=pico2_w&parts=ssd1309,cc1101,cardkb-only")
+        self.assertFalse(pg.is_visible("[data-job=keys]"))
+        self.assertIn("7 of 26 pins used, 18 open", pg.inner_text("#d1p-say"))
+        self.assertFalse(any(pg.is_visible(x) for x in ("#d1p-cmds-box", "#d1p-cmds-copy", "#d1p-cmds-tried", "#d1p-cmds-lead")))
+        self.assertIn("no controls until the software for the small keyboard is there", pg.inner_text("#d1p-coming-cmds"))
+        for box in ("#d1p-coming", "#d1p-coming-sim"):
+            self.assertIn("with the knob", pg.inner_text(box))
+        for g in (13, 14, 15, 22, 26):                       # the knob's and the buttons'
+            (ok, *_), = self.solve([{"board": "pico2_w", "parts": ["ssd1309", "cardkb-only", "led"], "pins": {"led": g}}])
+            self.assertTrue(ok, g)
+        self.assertIn("Planned: ", pg.inner_text("#w-cardkb-only"))
+        pg.check("input[value=dpad]")
+        self.assertTrue(pg.is_visible("[data-job=keys]"))
+        self.assertTrue(pg.is_visible("#d1p-cmds-box"))
+        odd, link = pg.evaluate("h => { const r = D1Parts.fromLink(h); return [r.odd, D1Parts.toLink(r.choice)]; }", "#parts=ssd1309,cardkb-only,cardkb")
+        self.assertEqual((odd, link), (True, "#board=pico2_w&parts=ssd1309,cardkb-only"))
         self.assertEqual(self.errors, [])
 
     def test_readers_only_read(self):
@@ -637,7 +711,7 @@ class Picker(unittest.TestCase):
             words = f.read()
         self.assertNotIn("\u2014", words)
         self.assertNotIn("\u2013", words)
-        self.assertNotIn("planned", words)
+        self.assertEqual(words.lower().count("planned"), 1)   # what the keys of the small keyboard will do
 
     def test_the_software_has_not_changed(self):
         a = d1_parts.arguments(SOFTWARE)

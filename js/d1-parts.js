@@ -39,7 +39,7 @@
 
   // The parts for sale of one kind, as one row with a check mark; more than one kind gets a small choice under it.
   function choose(job, id) {
-    state.parts = inOrder(state.parts.filter(function (o) { return PART[o].job !== job; }).concat(id || []));
+    state.parts = inOrder(state.parts.filter(function (o) { return PART[o].job !== job && !(id && PART[id].includes === o); }).concat(id || []));
     Object.keys(state.pins).forEach(function (s) {
       if (!state.parts.some(function (o) { return !PART[o].coming && PART[o].pins.indexOf(s) >= 0; })) delete state.pins[s];
     });
@@ -76,8 +76,10 @@
   var ART = {
     knob: [['circle', { cx: 32, cy: 32, r: 25, 'class': 'a-body' }], ['circle', { cx: 32, cy: 32, r: 17, 'class': 'a-part' }], ['path', { d: 'M32 19v9', 'class': 'a-line' }]],
     dpad: [['path', { d: 'M24 7h16v17h17v16H40v17H24V40H7V24h17z', 'class': 'a-body' }], ['circle', { cx: 32, cy: 32, r: 7.5, 'class': 'a-red' }],
-      ['path', { d: 'M28.5 16l3.5-4 3.5 4zM28.5 48l3.5 4 3.5-4zM16 28.5L12 32l4 3.5zM48 28.5l4 3.5-4 3.5z', 'class': 'a-mark' }]]
+      ['path', { d: 'M28.5 16l3.5-4 3.5 4zM28.5 48l3.5 4 3.5-4zM16 28.5L12 32l4 3.5zM48 28.5l4 3.5-4 3.5z', 'class': 'a-mark' }]],
+    keys: [['rect', { x: 14, y: 11, width: 84, height: 42, rx: 6, 'class': 'a-body' }]]
   };
+  for (var k = 0; k < 27; k++) ART.keys.push(['rect', { x: 20 + k % 9 * 8.2, y: 19 + Math.floor(k / 9) * 9.4, width: 6, height: 6.6, rx: 1.5, 'class': k === 26 ? 'a-red' : 'a-part' }]);
   function art(name) {
     var svg = document.createElementNS(NS, 'svg');
     function put(tag, a) {
@@ -88,7 +90,7 @@
     svg.setAttribute('viewBox', '0 0 112 64');
     svg.setAttribute('aria-hidden', 'true');
     ART[name].forEach(function (x) { put(x[0], x[1]); });
-    [18, 46].forEach(function (y) { put('circle', { cx: 91, cy: y, r: 10, 'class': 'a-body' }); put('circle', { cx: 91, cy: y, r: 6, 'class': 'a-part' }); });
+    if (name !== 'keys') [18, 46].forEach(function (y) { put('circle', { cx: 91, cy: y, r: 10, 'class': 'a-body' }); put('circle', { cx: 91, cy: y, r: 6, 'class': 'a-part' }); });
     return svg;
   }
 
@@ -98,7 +100,7 @@
     var title = several ? j.title : kinds[0].title, dev = kinds.filter(function (p) { return p.coming; }), all = dev.length === kinds.length;
     var pics = several && kinds.every(function (p) { return ART[p.art]; });
     var kindsBox = several && el('span.d1p-kinds' + (pics ? '.d1p-pics' : ''), { role: 'group', 'aria-label': 'Which ' + title }, kinds.map(function (p) {
-      return el('label', {}, el('input', { type: 'radio', name: 'd1p-' + j.slug, value: p.id, on: { change: function () { choose(j.slug, p.id); } } }), el('span', {}, pics && art(p.art), pics ? el('b', {}, p.pick) : p.pick, p.coming && el('em.d1p-dev', {}, D.coming.badge), pics && D.next && !p.next && el('small', {}, 'Recommended for now')));
+      return el('label', {}, el('input', { type: 'radio', name: 'd1p-' + j.slug, value: p.id, on: { change: function () { choose(j.slug, p.id); } } }), el('span', {}, pics && art(p.art), pics ? el('b', {}, p.pick) : p.pick, p.coming && el('em.d1p-dev', {}, D.coming.badge), pics && D.next && !p.next && !p.coming && el('small', {}, 'Recommended for now')));
     }));
     // What can be looked at but not used yet says so here, before anybody opens a card.
     var line = el('small.d1p-devline', { id: 'dev-' + j.slug, hidden: !all }, D.coming.one);
@@ -115,6 +117,7 @@
     D.jobs.forEach(function (j) {
       var box = app.querySelector('#d1p-groups [data-job="' + j.slug + '"]'), kinds = D.parts.filter(function (p) { return p.job === j.slug; });
       var on = kinds.filter(function (p) { return has(p.id); })[0];
+      box.hidden = kinds.every(function (p) { return state.parts.some(function (o) { return PART[o].includes === p.id; }); });
       var check = box.querySelector('input[type=checkbox]');
       if (check) check.checked = !!on;
       box.querySelectorAll('input[type=radio]').forEach(function (r) { r.checked = !!on && r.value === on.id; });
@@ -143,7 +146,7 @@
   function drawing(res) {
     var by = {}, bad = {}, two = {}, row = 27, top = 46, h = top + 19 * row + 40;
     D.signals.forEach(function (s) { if (s in res.pins && res.used.indexOf(s) >= 0) by[res.pins[s]] = s; });
-    res.problems.forEach(function (p) { p.signals.forEach(function (s) { if (s in res.pins) { bad[res.pins[s]] = 1; if (p.code === 'twice') two[res.pins[s]] = 1; } }); });
+    res.problems.forEach(function (p) { p.signals.forEach(function (s) { if (s in res.pins) { bad[res.pins[s]] = 1; two[res.pins[s]] = { twice: 'two parts want this pin', plan: 'two parts want this pin', adc: 'cannot measure', group: 'not in one group' }[p.code]; } }); });
     var power = {};
     state.parts.forEach(function (id) { PART[id].wires.forEach(function (w) { if (D.power[w[1]]) power[w[1]] = 1; }); });
     function s(tag, attrs, text) {
@@ -170,7 +173,7 @@
         if ((v === 'VBUS' && !power['5V'])) kind = 'none';
         if (v === 'VSYS' && power.VSYS) kind = 'v5';
       }
-      if (gpio && bad[v]) { kind = 'bad'; role = two[v] ? 'two parts want this pin' : 'does not work here'; }
+      if (gpio && bad[v]) { kind = 'bad'; role = two[v] || 'taken'; }
       var px = left ? 143 : 257, side = left ? 1 : -1, near = left ? 'start' : 'end', far = left ? 'end' : 'start';
       svg.appendChild(s('rect', { 'class': 'k-' + kind, x: px - 6, y: y - 6, width: 12, height: 12, rx: 3 }));
       svg.appendChild(s('text', { 'class': 'n', x: px + 12 * side, y: y + 4, 'text-anchor': near }, n));
@@ -277,31 +280,23 @@
     app.querySelectorAll('details[id^=mvd-]').forEach(function (d) { open[d.id] = d.open; });
     syncChoices();
     var res = solve(state), board = BOARD[state.board], buy = board.runs ? shopping(state) : null;
-    var say = res.ok ? 'These parts fit together.' : 'This cannot work.';
+    var top = res.problems[0], more = res.problems.slice(1), say = res.ok ? 'These parts fit together.' : top.reason;
+    var help = !res.ok && B.fix(state), hands = !PART[state.parts.filter(function (id) { return PART[id].job === 'input'; })[0]].coming;
     var cost = res.ok ? ' About ' + money(buy.low, buy.high) + '.' : '';
     var wait = soon(), who = wait.length > 1 ? 'the parts in development' : wait.length ? B.theOf(wait[0]) : '', still = wait.length > 1 ? D.coming.more : D.coming.one;
-    put('d1p-coming', wait.length ? [el('strong', {}, D.coming.badge + ': ' + names(wait) + '.'), ' ' + still + (res.ok ? ' \u201cTry this build\u201d opens without ' + (wait.length > 1 ? 'them.' : 'it.') : '')] : []);
+    put('d1p-coming', wait.length ? [el('strong', {}, D.coming.badge + ': ' + names(wait) + '.'), ' ' + still + (hands ? '' : ' It is all the controls this build has, so nobody can use the build until then.') + (res.ok ? ' \u201cTry this build\u201d opens ' + (!hands ? 'with the knob instead' + (wait.length > 1 ? ', and without the others.' : '.') : 'without ' + (wait.length > 1 ? 'them.' : 'it.')) : '')] : []);
     put('d1p-coming-wire', wait.length ? 'Do not wire up ' + who + ' yet. The pins can still change.' : []);
-    put('d1p-coming-cmds', wait.length ? 'There is nothing to type for ' + who + ' yet.' : []);
+    put('d1p-coming-cmds', !hands ? 'There is nothing to type yet. This build has no controls until the software for ' + 'the small keyboard' + ' is there.' : wait.length ? 'There is nothing to type for ' + who + ' yet.' : []);
     put('d1p-coming-buy', wait.length ? 'Wait before you buy ' + who + '. The prices below do not count ' + (wait.length > 1 ? 'them.' : 'it.') : []);
-    put('d1p-coming-sim', wait.length ? 'The simulator opens without ' + who + ', because there is no software to show yet.' : []);
+    put('d1p-coming-sim', wait.length ? 'The simulator opens ' + (hands ? 'without ' + who : 'with the knob' + (wait.length > 1 ? ', and without ' : ' instead of ') + who) + ', because there is no software to show yet.' : []);
     app.setAttribute('data-ok', res.ok ? 'yes' : 'no');
-    put('d1p-say', [el('strong', {}, say), ' ', res.ok ? B.count(res) + cost : null]);
-    put('d1p-bar-t', [el('strong', {}, say), ' ', el('span', {}, res.ok ? res.used.length + ' of ' + HEADER.length + ' pins used.' + cost : 'See why.')]);
+    put('d1p-say', [el('strong', {}, say), ' ', res.ok ? B.count(res) + cost : top.help]);
+    put('d1p-bar-t', [el('strong', {}, say), ' ', el('span', {}, res.ok ? res.used.length + ' of ' + HEADER.length + ' pins used.' + cost : top.help)]);
+    $('d1p-look').textContent = res.ok ? 'See the result' : 'See more';
 
-    var moved = Object.keys(state.pins).length > 0;
-    put('d1p-why', res.ok ? [] : [res.problems.map(function (p) { return el('p', {}, p.text); }),
-      el('button.btn.btn-ghost', { type: 'button', on: { click: function () {
-        if (!board.runs) state.board = D.boards[0].id;
-        else if (moved) state.pins = {};
-        else if (wait.length) {
-          var left = state.parts.filter(function (id) { return !PART[id].coming; });
-          state.parts = inOrder(left.concat(starter().parts.filter(function (id) { return !left.some(function (o) { return PART[o].job === PART[id].job; }); })));
-        }
-        else state.parts = inOrder(state.parts.filter(function (id) { return PART[id].job !== 'input'; }).concat(starter().parts.filter(function (id) { return PART[id].job === 'input'; })));
-        changed();
-        $('d1p-say').focus();
-      } } }, !board.runs ? 'Use a Pico 2 W instead' : moved ? 'Put the pins back' : wait.length ? 'Leave out what is in development' : 'Use the knob instead')]);
+    put('d1p-why', res.ok ? [] : [board.runs ? null : el('p', {}, board.why),
+      more.length ? el('details', { id: 'mvd-why' }, el('summary', { id: 'd1p-more-why' }, 'and ' + more.length + ' more'), el('ul', {}, more.map(function (p) { return el('li', {}, p.text); }))) : null,
+      help && el('button.btn.btn-ghost', { type: 'button', on: { click: function () { state = help.choice; changed(); $('d1p-say').focus(); } } }, help.label)]);
     $('d1p-why').hidden = res.ok;
     put('d1p-notes', res.ok ? res.notes.map(function (n) { return el('li', {}, n); }) : []);
     $('d1p-notes').hidden = !res.ok || !res.notes.length;
@@ -321,6 +316,7 @@
     $('d1p-rest').hidden = !res.ok;
     app.querySelectorAll('[data-try]').forEach(function (a) { a.hidden = !res.ok; a.href = a.getAttribute('data-try') + toLink(state); });
     if (res.ok) {
+      ['d1p-cmds-box', 'd1p-cmds-tried', 'd1p-cmds-copy', 'd1p-cmds-lead'].forEach(function (id) { $(id).hidden = !hands; });
       put('d1p-cmds', commands(state, res).join('\n'));
       var vibeOnly = !res.next && res.moves.some(function (m) { return m[0] === 'vibe'; }) && !has('motor');
       put('d1p-cmds-note', vibeOnly ? 'The pin for a vibration motor moves too, although you did not pick one. Otherwise the software would still use the battery\u2019s pin for it.' : '');

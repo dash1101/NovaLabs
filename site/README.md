@@ -186,7 +186,9 @@ that file, once for all of them. Such a part never gets a command, a price or "U
 commands of the other parts stay as they are without it.
 
 - `hw` says what the package's table does not have yet: the job, the bus, the I2C addresses in hex and the signals. A wire whose pin is not
-  decided is `"?"` in `WIRES`, and `undecided` is how many there are: they are counted, and no number is made up. `not_with` names the parts it cannot be built with.
+  decided is `"?"` in `WIRES`, and `undecided` is how many there are: they are counted, and no number is made up. `not_with` names the parts it cannot be built with,
+  because `wants` names the signals whose usual pins it gets in the plan. `includes` is for controls that are another part already.
+- A refusal is a sentence with the names of the parts and what would help (`no(code, reason, help)` in `js/d1-build.js`), never only a verdict.
 - Write only what the maker's sheet says. No dates and no prices.
 
 **When a part gets its software**, copy the table again after the release (`d1_parts.py --write`), then take the one field `"coming": true` out of its
