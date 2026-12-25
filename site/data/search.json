@@ -1,10 +1,11 @@
 {
- "about": "Words people may search for that are not on a page, by the page's address. An object instead of words is a page that site/build.py does not make.",
+ "about": "Words people may search for that are not on a page, by the page's address. An object instead of words is a page that site/build.py does not make. sections: the same for one part of a page, by its address with the #heading.",
  "words": {
   "index": "home start phylax novalabs project about who",
   "d": "d devices projects products hardware gadgets d1 d2 which one choose line",
-  "d1": "nova d1 kit diy build pico breadboard multi-tool",
+  "d1": "nova d1 kit kits diy handheld build pico breadboard multi-tool",
   "d2": "nova d2 handheld device walkie talkie flipper zero price cost buy when release date kickstarter battery screen case",
+  "d1-features": "features list everything what can it do apps functions overview",
   "d2-features": "features list everything what can it do apps functions overview",
   "d1-sim": "simulator demo try browser emulator",
   "d1-parts": "picker builder wiring shopping list pins choose parts buy",
@@ -30,5 +31,13 @@
    "d": "Its own screens, running in your browser with made-up radios and people.",
    "k": "simulator demo try browser emulator interface d2"
   }
+ },
+ "sections": {
+  "d2#faq-buy": "price cost buy order preorder shop store release date available kickstarter shipping delivery",
+  "d1#faq-cost": "price cost buy order shop cheap money free",
+  "donate#faq-mistake": "refund return money back cancel",
+  "d2#faq-phylax": "company who made this makes owner founder maker llc about",
+  "d2#faq-hacking": "hack hacker pentest illegal legal allowed",
+  "d1#faq-build": "beginner easy difficult solder soldering 3d print case"
  }
 }

@@ -123,8 +123,19 @@ export that is not on the site yet. No picture may show how long a battery lasts
 reason why there is none. `python3 site/test_d2_features.py --ui <os/apps/phylaxd2> --software <SOFTWARE.md>` reads the
 interface's code and fails for anything that is not in that list (what is only planned is in `site-cards.json` beside `SOFTWARE.md`). Run it when a new `d2-sim/` comes in.
 
+**The D1's features page** works the same way: a card in `site/data/d1_features.json` (`site/d1_features.py` says what each field is), and only for
+what the released package does. Its pictures come from a simulator module of that version, which is in this repository's history:
+
+```
+git show c4eb777:sim/phylaxd1-sim.wasm > /tmp/d1-1.9.0.wasm
+<a Python with playwright> site/d1_features.py --wasm /tmp/d1-1.9.0.wasm <id>
+python3 site/test_d1_features.py --rpcortex ../RPCortex-v2        # does every app, part, setting and command have a card?
+```
+
+After a new release of the package, go through the cards, put the new number in `"version"`, and take all pictures again.
+
 **The search.** There is one, for the whole site. The other site has its own box for the guides, from `site/shared_guides.py`; here `build.py` puts a
-button in its place that opens the search in the nav. A page with `noindex: 1` at its top is not in it. `site/test_search.py` tries it in a browser.
+button in its place that opens the search in the nav. Words people type that are on no page go in `site/data/search.json`. A page with `noindex: 1` at its top is not in it. `site/test_search.py` tries it in a browser.
 
 **Rename or remove a guide.** Add its old address to `redirects` in `site.json`. The build checks that every old
 address forwards to a page that exists.
@@ -168,6 +179,21 @@ more entry in `parts` of `site/data/d1-parts.json`, once the package's table has
 picker then offers a choice between them. `{{status:newer}}` in `mod-nfc.md` says that the results are from software nobody can install yet:
 when that version is released, make it `board`, and change the same words in `intro.md`, `modules.md`, `status.md`, `flipper-map.md`,
 `site/pages/d1.html`, `site/pages/d1-parts.html` and `site/data/d1.json` (look for "newer").
+
+**Parts in development.** The picker also shows parts whose software is still being written, so that people can see what they need and if
+it fits. Each is an entry in `parts` of `site/data/d1-parts.json` with `"coming": true`. The badge and the sentence are in `coming` at the top of
+that file, once for all of them. Such a part never gets a command, a price or "Use another pin", the simulator opens without it, and the pins and
+commands of the other parts stay as they are without it.
+
+- `hw` says what the package's table does not have yet: the job, the bus, the I2C addresses in hex and the signals. A wire whose pin is not
+  decided is `"?"` in `WIRES`, and `undecided` is how many there are: they are counted, and no number is made up. `not_with` names the parts it cannot be built with.
+- Write only what the maker's sheet says. No dates and no prices.
+
+**When a part gets its software**, copy the table again after the release (`d1_parts.py --write`), then take the one field `"coming": true` out of its
+entry and build. The build asks for it: it stops while the released software drives a part that is still marked, and also when the mark is gone too
+early. From then on the job, the pins and the address come from the table, `hw` is not read any more and can go, and the usual check holds the part against the software. If
+pins were undecided, the build also stops until `WIRES` names their signals. Look at `not_with` too: it still counts. Then read its words again ("Will show" becomes "Shows"), add a `guide` when there is one, and put its
+price into `bom.md`. A new kind of part has its `jobs` entry already.
 
 `--rpcortex`, `--packages`, `--parts-ref` and `--released-ref` name other places and branches. A new part also needs its words in
 `site/data/d1-parts.json` and its wires in `WIRES`; the build stops until it has them. A page of its own style names it with

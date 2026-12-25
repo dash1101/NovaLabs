@@ -31,6 +31,8 @@
   }
   function put(id, kids) { var n = $(id); n.textContent = ''; add(n, kids); }
   function has(id) { return state.parts.indexOf(id) >= 0; }
+  function soon() { return B.coming(state.parts).map(function (id) { return PART[id]; }); }
+  function names(ps) { return ps.length > 1 ? ps.map(function (p) { return p.short; }).join(', ').replace(/, ([^,]*)$/, ' and $1') : ps.length ? ps[0].title : ''; }
   function headerPin(g) { return D.header.indexOf(g); }
   function money(low, high) { return '$' + low + ' to $' + high; }
   function many(n, one, more) { return n + ' ' + (n === 1 ? one : more); }
@@ -39,7 +41,7 @@
   function choose(job, id) {
     state.parts = inOrder(state.parts.filter(function (o) { return PART[o].job !== job; }).concat(id || []));
     Object.keys(state.pins).forEach(function (s) {
-      if (!state.parts.some(function (o) { return PART[o].pins.indexOf(s) >= 0; })) delete state.pins[s];
+      if (!state.parts.some(function (o) { return !PART[o].coming && PART[o].pins.indexOf(s) >= 0; })) delete state.pins[s];
     });
     changed();
   }
@@ -93,15 +95,18 @@
   function row(j) {
     var kinds = D.parts.filter(function (p) { return p.job === j.slug; }), several = kinds.length > 1;
     var small = el('small', { id: 'does-' + j.slug });
-    var title = several ? { screen: 'OLED screen', input: 'Controls', nfc: 'NFC reader', gps: 'GPS' }[j.slug] || j.label : kinds[0].title;
+    var title = several ? j.title : kinds[0].title, dev = kinds.filter(function (p) { return p.coming; }), all = dev.length === kinds.length;
     var pics = several && kinds.every(function (p) { return ART[p.art]; });
     var kindsBox = several && el('span.d1p-kinds' + (pics ? '.d1p-pics' : ''), { role: 'group', 'aria-label': 'Which ' + title }, kinds.map(function (p) {
-      return el('label', {}, el('input', { type: 'radio', name: 'd1p-' + j.slug, value: p.id, on: { change: function () { choose(j.slug, p.id); } } }), el('span', {}, pics && art(p.art), pics ? el('b', {}, p.pick) : p.pick, pics && D.next && !p.next && el('small', {}, 'Recommended for now')));
+      return el('label', {}, el('input', { type: 'radio', name: 'd1p-' + j.slug, value: p.id, on: { change: function () { choose(j.slug, p.id); } } }), el('span', {}, pics && art(p.art), pics ? el('b', {}, p.pick) : p.pick, p.coming && el('em.d1p-dev', {}, D.coming.badge), pics && D.next && !p.next && el('small', {}, 'Recommended for now')));
     }));
-    if (j.required) return el('div.d1p-row.d1p-fixed', { 'data-job': j.slug }, el('i', { 'aria-hidden': 'true' }), el('span.d1p-t', {}, el('b', {}, title), el('em', {}, 'always'), small, kindsBox, j.slug === 'input' && D.next && el('span.d1p-next', { id: 'd1p-next-pick' }, D.next)));
+    // What can be looked at but not used yet says so here, before anybody opens a card.
+    var line = el('small.d1p-devline', { id: 'dev-' + j.slug, hidden: !all }, D.coming.one);
+    if (j.required) return el('div.d1p-row.d1p-fixed', { 'data-job': j.slug }, el('i', { 'aria-hidden': 'true' }), el('span.d1p-t', {}, el('b', {}, title), el('em', {}, 'always'), small, line, kindsBox, j.slug === 'input' && D.next && el('span.d1p-next', { id: 'd1p-next-pick' }, D.next)));
     return el('div.d1p-part', { 'data-job': j.slug },
       el('label.d1p-row', {}, el('input', { type: 'checkbox', value: j.slug, on: { change: function (e) { choose(j.slug, e.target.checked ? kinds[0].id : null); } } }),
-        el('span.d1p-t', {}, el('b', {}, title), small)), kindsBox);
+        el('span.d1p-t', {}, el('b', {}, title), all && el('em.d1p-dev', {}, D.coming.badge), small, line,
+          !!dev.length && !all && el('small.d1p-also', { id: 'also-' + j.slug }, D.coming.badge + ': ' + dev.map(function (p) { return p.pick; }).join(', ')))), kindsBox);
   }
 
   function syncChoices() {
@@ -116,6 +121,8 @@
       var pick = box.querySelector('.d1p-kinds');
       if (pick) pick.hidden = !on;
       $('does-' + j.slug).textContent = (on || kinds[0]).does;
+      $('dev-' + j.slug).hidden = !(on || kinds[0]).coming;
+      if ($('also-' + j.slug)) $('also-' + j.slug).hidden = !!on;
     });
     var leftOut = '';
     app.querySelectorAll('[data-set]').forEach(function (b) {
@@ -134,9 +141,9 @@
 
   // The Pico from above, with the pins of the chosen parts lit. The same drawing as in the wiring guide.
   function drawing(res) {
-    var by = {}, bad = {}, row = 27, top = 46, h = top + 19 * row + 40;
+    var by = {}, bad = {}, two = {}, row = 27, top = 46, h = top + 19 * row + 40;
     D.signals.forEach(function (s) { if (s in res.pins && res.used.indexOf(s) >= 0) by[res.pins[s]] = s; });
-    res.problems.forEach(function (p) { p.signals.forEach(function (s) { if (s in res.pins) bad[res.pins[s]] = 1; }); });
+    res.problems.forEach(function (p) { p.signals.forEach(function (s) { if (s in res.pins) { bad[res.pins[s]] = 1; if (p.code === 'twice') two[res.pins[s]] = 1; } }); });
     var power = {};
     state.parts.forEach(function (id) { PART[id].wires.forEach(function (w) { if (D.power[w[1]]) power[w[1]] = 1; }); });
     function s(tag, attrs, text) {
@@ -163,26 +170,31 @@
         if ((v === 'VBUS' && !power['5V'])) kind = 'none';
         if (v === 'VSYS' && power.VSYS) kind = 'v5';
       }
-      if (gpio && bad[v]) { kind = 'bad'; role = 'two parts want this pin'; if (at1(v)) role = 'does not work here'; }
+      if (gpio && bad[v]) { kind = 'bad'; role = two[v] ? 'two parts want this pin' : 'does not work here'; }
       var px = left ? 143 : 257, side = left ? 1 : -1, near = left ? 'start' : 'end', far = left ? 'end' : 'start';
       svg.appendChild(s('rect', { 'class': 'k-' + kind, x: px - 6, y: y - 6, width: 12, height: 12, rx: 3 }));
       svg.appendChild(s('text', { 'class': 'n', x: px + 12 * side, y: y + 4, 'text-anchor': near }, n));
       svg.appendChild(s('text', { 'class': 'g' + (kind === 'none' || kind === 'kept' ? ' d1p-off' : ''), x: px + 28 * side, y: y + 4, 'text-anchor': near }, gpio ? 'GP' + v : v));
       if (role) svg.appendChild(s('text', { 'class': 'r' + (kind === 'free' ? ' f' : kind === 'kept' ? ' d1p-kept' : kind === 'bad' ? ' d1p-badt' : ''), x: px - 13 * side, y: y + 4, 'text-anchor': far }, role));
     }
-    function at1(g) { return D.signals.filter(function (x) { return res.pins[x] === g; }).length < 2; }
     for (var i = 0; i < 20; i++) { one(i + 1, true, top + i * row); one(40 - i, false, top + i * row); }
     return svg;
   }
 
-  // The two data wires of the screen: who else is on them.
+  // The two data wires that many parts share: who is on them.
   function shared(sig) {
-    return ['Screen'].concat(state.parts.map(function (id) { return PART[id]; }).filter(function (p) { return p.job !== 'screen' && p.pins.indexOf(sig) >= 0; })
-      .map(function (p) { return JOB[p.job].label; })).join(', ') + ': ' + sig.toUpperCase();
+    var on = state.parts.map(function (id) { return PART[id]; }).filter(function (p) { return p.pins.indexOf(sig) >= 0; });
+    on.sort(function (a, b) { return (b.job === 'screen') - (a.job === 'screen'); });
+    var all = on.map(function (p) { return JOB[p.job].label; }), text = all.join(', ');
+    return (text.length > 16 ? all[0] + ' + ' + (all.length - 1) + ' more' : text) + ': ' + sig.toUpperCase();
   }
 
   // The part that a pin is kept for, when that part was not picked.
-  function keeper(sig) { return /^spi_/.test(sig) ? 'a radio or a card' : the(sig); }
+  function keeper(sig) { 
+    if (/^spi_/.test(sig)) return 'a radio or a card';
+    if (/^s(da|cl)$/.test(sig)) return 'I2C parts';
+    return the(sig);
+  }
 
   // What a wire is for, in two words. OK on a D-pad is the wire of a knob's press.
   function role1(sig) {
@@ -192,6 +204,7 @@
 
   function where(sig, res) {
     if (sig === null) return ['nothing', ''];
+    if (sig === '?') return ['not decided yet', ''];
     if (sig.charAt(0) === '@') return [sig.slice(1) || 'transistor', ''];
     if (D.power[sig]) return [D.power[sig][1], sig === 'GND' ? 'any GND pin' : 'pin ' + D.power[sig][0]];
     return ['GPIO ' + res.pins[sig], 'pin ' + headerPin(res.pins[sig])];
@@ -202,7 +215,7 @@
       el('caption.vh', {}, 'The wires of: ' + p.title),
       el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'On the part'), el('td'), el('th', { scope: 'col' }, 'On the Pico'), el('th', { scope: 'col' }, el('span.vh', {}, 'Note')))),
       el('tbody', {}, p.wires.map(function (w) {
-        var to = where(w[1], res), real = w[1] && w[1].charAt(0) !== '@';
+        var to = where(w[1], res), real = w[1] && !/^[@?]/.test(w[1]);
         return el('tr' + (w[1] === null ? '.w-off' : ''), { style: '--w:var(--w-' + (D.color[w[1]] || 'plain') + ')' },
           el('td', {}, el('span.w-end', {}, w[0])), el('td.w-line', { 'aria-hidden': 'true' }, el('i')),
           el('td', {}, real ? [el('b', {}, to[0]), ' ', el('span.w-pin', {}, to[1])] : el('span.w-none', {}, to[0])), el('td.w-note', {}, w[2]));
@@ -240,13 +253,22 @@
     }), el('p', {}, b.end + ' ', el('a', { href: b.link[1], target: '_blank', rel: 'noopener' }, b.link[0]), '.'));
   }
 
+  // How a part talks to the Pico, for one that has no guide yet.
+  function talks(p, res) {
+    var hex = p.addr.map(function (a) { return '0x' + a; }), n = p.undecided;
+    var at = hex.length > 2 ? hex[0] + ' to ' + hex[hex.length - 1] : hex.join(' or ');
+    return [el('p.d1p-volts', {}, el('b', {}, 'Connects by: '), { I2C: 'I2C, on SDA and SCL. Address ' + at, SPI: 'SPI', UART: 'a serial wire' }[p.bus] || 'one wire of its own', '.'),
+      n ? el('p.d1p-volts', {}, el('b', {}, 'Pins: '), (n === 1 ? 'one pin is' : n + ' pins are') + ' not decided yet.') : null];
+  }
+
   function card(p, res) {
-    var own = p.pins.filter(movable);
-    return el('article.d1p-card.glass', { id: 'w-' + p.id }, el('h3', {}, p.title), badge(p.status),
-      el('p.d1p-volts', {}, el('b', {}, 'Voltage: '), p.volts + '.'), before(p), wires(p, res),
+    var own = p.coming ? [] : p.pins.filter(movable);
+    return el('article.d1p-card.glass' + (p.coming ? '.d1p-soon' : ''), { id: 'w-' + p.id }, el('h3', {}, p.title), badge(p.status),
+      p.coming ? [el('p', {}, D.coming.one), el('p.d1p-volts', {}, p.does)] : null,
+      el('p.d1p-volts', {}, el('b', {}, 'Voltage: '), p.volts + '.'), p.coming ? talks(p, res) : null, before(p), wires(p, res),
       el('ul.d1p-tips', {}, p.tips.map(function (t) { return el('li', {}, t); })),
       p.status.text ? el('p.d1p-status', {}, p.status.text) : null,
-      el('p.d1p-foot', {}, el('a', { href: docs + p.guide }, 'More about this part')),
+      p.guide && el('p.d1p-foot', {}, el('a', { href: docs + p.guide }, 'More about this part')),
       own.length ? el('details', { id: 'mvd-' + p.id }, el('summary', {}, 'Use another pin'), own.map(function (s) { return pinSelect(s, res); }), keptNote(res)) : null);
   }
 
@@ -257,6 +279,12 @@
     var res = solve(state), board = BOARD[state.board], buy = board.runs ? shopping(state) : null;
     var say = res.ok ? 'These parts fit together.' : 'This cannot work.';
     var cost = res.ok ? ' About ' + money(buy.low, buy.high) + '.' : '';
+    var wait = soon(), who = wait.length > 1 ? 'the parts in development' : wait.length ? B.theOf(wait[0]) : '', still = wait.length > 1 ? D.coming.more : D.coming.one;
+    put('d1p-coming', wait.length ? [el('strong', {}, D.coming.badge + ': ' + names(wait) + '.'), ' ' + still + (res.ok ? ' \u201cTry this build\u201d opens without ' + (wait.length > 1 ? 'them.' : 'it.') : '')] : []);
+    put('d1p-coming-wire', wait.length ? 'Do not wire up ' + who + ' yet. The pins can still change.' : []);
+    put('d1p-coming-cmds', wait.length ? 'There is nothing to type for ' + who + ' yet.' : []);
+    put('d1p-coming-buy', wait.length ? 'Wait before you buy ' + who + '. The prices below do not count ' + (wait.length > 1 ? 'them.' : 'it.') : []);
+    put('d1p-coming-sim', wait.length ? 'The simulator opens without ' + who + ', because there is no software to show yet.' : []);
     app.setAttribute('data-ok', res.ok ? 'yes' : 'no');
     put('d1p-say', [el('strong', {}, say), ' ', res.ok ? B.count(res) + cost : null]);
     put('d1p-bar-t', [el('strong', {}, say), ' ', el('span', {}, res.ok ? res.used.length + ' of ' + HEADER.length + ' pins used.' + cost : 'See why.')]);
@@ -266,10 +294,14 @@
       el('button.btn.btn-ghost', { type: 'button', on: { click: function () {
         if (!board.runs) state.board = D.boards[0].id;
         else if (moved) state.pins = {};
+        else if (wait.length) {
+          var left = state.parts.filter(function (id) { return !PART[id].coming; });
+          state.parts = inOrder(left.concat(starter().parts.filter(function (id) { return !left.some(function (o) { return PART[o].job === PART[id].job; }); })));
+        }
         else state.parts = inOrder(state.parts.filter(function (id) { return PART[id].job !== 'input'; }).concat(starter().parts.filter(function (id) { return PART[id].job === 'input'; })));
         changed();
         $('d1p-say').focus();
-      } } }, !board.runs ? 'Use a Pico 2 W instead' : moved ? 'Put the pins back' : 'Use the knob instead')]);
+      } } }, !board.runs ? 'Use a Pico 2 W instead' : moved ? 'Put the pins back' : wait.length ? 'Leave out what is in development' : 'Use the knob instead')]);
     $('d1p-why').hidden = res.ok;
     put('d1p-notes', res.ok ? res.notes.map(function (n) { return el('li', {}, n); }) : []);
     $('d1p-notes').hidden = !res.ok || !res.notes.length;
@@ -296,7 +328,10 @@
       put('d1p-buy', buy.list.map(function (b) {
         return el('tr', {}, el('td', {}, b.what, b.note ? el('small', {}, b.note) : null), el('td', {}, b.find ? el('code', {}, b.find) : 'Any electronics kit'),
           el('td', {}, b.price ? [b.price, b.when ? el('small', {}, b.when) : null] : el('span.d1p-none', {}, 'no price')));
-      }));
+      }).concat(buy.wait.map(function (b) {
+        return el('tr.d1p-later', {}, el('td', {}, b.what, el('small', {}, D.coming.badge + '. Wait before you buy.')), el('td', {}, b.find ? el('code', {}, b.find) : 'Any electronics kit'),
+          el('td', {}, el('span.d1p-none', {}, 'wait')));
+      })));
       put('d1p-total', ['About ' + money(buy.low, buy.high), el('small', {}, buy.open ? many(buy.open, 'thing', 'things') + ' without a price not counted' : 'before shipping and tax')]);
     }
     Object.keys(open).forEach(function (id) { if (open[id] && $(id)) $(id).open = true; });
@@ -310,7 +345,7 @@
     var res = solve(state);
     return [BOARD[state.board].title + ', Phylax D1 ' + (res.next && D.next ? 'with a D-pad. ' + D.next : D.version), ''].concat(state.parts.map(function (id) {
       var p = PART[id];
-      return p.title + '\n' + p.wires.map(function (w) {
+      return p.title + (p.coming ? ' (' + D.coming.badge.toLowerCase() + ')\n  ' + D.coming.one : '') + '\n' + p.wires.map(function (w) {
         var to = where(w[1], res);
         return '  ' + w[0] + ' -> ' + to[0] + (to[1] ? ' (' + to[1] + ')' : '') + (w[2] ? '. ' + w[2] : '');
       }).join('\n') + '\n' + (p.before ? '  ' + p.before.title + '. ' + p.before.text + '\n' + p.before.lines.map(function (l) { return '  ' + l[0] + ': ' + l[1] + '\n'; }).join('') + '  ' + p.before.end + ' ' + p.before.link[1] + '\n' : '');
@@ -319,6 +354,7 @@
   function buyText() {
     var b = shopping(state);
     return b.list.map(function (x) { return '- ' + x.what + (x.price ? ', ' + x.price : ', no price') + (x.find ? ' (search: ' + x.find + ')' : ''); }).join('\n') +
+      (b.wait.length ? '\n\n' + D.coming.badge + ', wait before you buy:\n' + b.wait.map(function (x) { return '- ' + x.what; }).join('\n') : '') +
       '\n\nAbout ' + money(b.low, b.high) + '. Estimates from ' + D.when + ', US dollars, before shipping and tax' + (b.open ? ', without the things that have no price' : '') + '.';
   }
   var TEXT = {

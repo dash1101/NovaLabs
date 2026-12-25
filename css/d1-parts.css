@@ -45,6 +45,12 @@ label.d1p-row:hover { background: rgb(var(--hi) / .04); }
 .d1p-next.on { border-color: var(--note-line); background: var(--note-bg); color: var(--note); }
 .d1p-nextonly { margin-bottom: 14px; } [data-next="no"] .d1p-nextonly { display: none; } .d1p-nextonly:empty { display: none; }
 .d1p-leftout { margin: 10px 0 0; } .d1p-leftout:empty { display: none; }
+/* parts whose software is still being written */
+.d1p-t em.d1p-dev, .d1p-kinds em.d1p-dev { display: inline-block; margin: 2px 0; padding: 3px 9px; border: 1px solid var(--note-line); border-radius: 999px; background: var(--note-bg); color: var(--note); font: 600 12px/1.2 var(--body); white-space: nowrap; }
+.d1p-t b:has(+ .d1p-dev) { margin-right: 8px; } .d1p-kinds em.d1p-dev { margin: -2px -5px -2px 8px; padding: 2px 7px; font-size: 11.5px; }
+.d1p-t small.d1p-devline { margin-top: 3px; color: var(--faint); } .d1p-t small.d1p-also { margin-top: 3px; color: var(--faint); }
+.d1p-comes:empty { display: none; } .sec > .d1p-comes, #d1p-rest .d1p-comes { margin-bottom: 16px; }
+.d1p-later td { opacity: .8; }
 .d1p-quick p { color: var(--dim); margin-bottom: 10px; }
 #d1p-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .d1p-set { text-align: left; padding: 12px 14px; border: 1px solid var(--line-hi); border-radius: 12px; background: var(--ink-2); color: var(--text); font: inherit; cursor: pointer; }

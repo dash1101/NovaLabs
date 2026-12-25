@@ -885,6 +885,16 @@ a.g-who:hover { border-color: var(--red); }
 .f-go > div { display: flex; gap: 18px; margin-left: -4px; }
 .f-go a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 4px; font-weight: 600; font-size: .94rem; }
 .f-card .f-tip { color: var(--faint); font-size: .84rem; line-height: 1.4; }
+/* the D1's: its screen is twice as wide as high, and each card says what it needs and where it has run */
+.f-card[hidden] { display: none; }
+.f-d1 .f-pic { padding: 9px 10px; background: #04080e; }          /* the color of its glass, so the round corners cut no letter */
+.f-d1 .f-pic img { aspect-ratio: 2; }
+.f-card p.f-need { margin-top: 10px; color: var(--text); font-weight: 600; font-size: .88rem; }
+.f-need a { display: inline-block; padding: 3px 0; }
+.f-card p.f-run { margin-top: 2px; color: var(--dim); font-size: .84rem; line-height: 1.4; }
+.f-run::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border: 1.5px solid var(--warn); border-radius: 50%; vertical-align: 1px; }
+.f-run[data-run="board"]::before { border-color: var(--ok); background: var(--ok); }
+.f-end { margin: 34px 0 0; color: var(--dim); }
 @media (max-width: 820px) {
   .f-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; scroll-padding-inline: 40px; }
   .f-chips::-webkit-scrollbar { display: none; }
@@ -896,6 +906,7 @@ a.g-who:hover { border-color: var(--red); }
   .f-card { grid-template: auto 1fr / 132px minmax(0, 1fr); padding: 12px; gap: 0 13px; overflow: visible; }
   .f-pic { grid-row: 1 / span 2; align-self: start; border: 1px solid var(--glass-line); border-radius: 9px; overflow: hidden; }
   .f-txt, .f-go { padding: 0; }
+  .f-d1 .f-pic { padding: 5px; }
   .f-card h3 { font-size: 1.05rem; }
   .f-card p { font-size: .9rem; line-height: 1.45; }
   .f-go { padding-top: 2px; }

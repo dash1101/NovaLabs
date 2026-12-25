@@ -128,7 +128,7 @@
      "line": "Towns and borders are on the device, and street maps come from the memory card, so it works without internet.",
      "alt": "A street map of a park in Honolulu with a blue dot in it",
      "open": "maps",
-     "words": "map navigation street offline openstreetmap location position tracker"
+     "words": "map navigation street offline openstreetmap location position tracker hiking camping outdoors travel trail"
     },
     {
      "id": "mapget",
@@ -160,11 +160,11 @@
     {
      "id": "places",
      "name": "Saved places",
-     "line": "Keep the spots you want to find again: a camp, a car, a good view.",
+     "line": "Keep the spots you want to find again, with distance and direction. The D2 has no compass of its own.",
      "alt": "Three saved places, each with its distance and direction",
      "open": "maps",
      "then": "press OK, then Places",
-     "words": "bookmark waypoint favorite pin parking"
+     "words": "bookmark waypoint favorite pin parking compass camp car view hiking camping"
     },
     {
      "id": "share",

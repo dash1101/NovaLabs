@@ -31,6 +31,7 @@ scripts: js/d1-build.js js/d1-parts.js
         <h2 class="vh" id="d1p-h2">Result</h2>
         <p id="d1p-say" role="status" tabindex="-1"></p>
         <div id="d1p-why" hidden></div>
+        <p class="warn d1p-comes" id="d1p-coming"></p>
         <ul id="d1p-notes" hidden></ul>
         <figure class="pico" id="d1p-pic"><div id="d1p-svg"></div>
           <figcaption>Lit pins are in use, and &ldquo;free&rdquo; ones belong to no part yet. A pin that says what it is &ldquo;for&rdquo; is open too: it waits for that part. The dark ones belong to the board.</figcaption></figure>
@@ -44,7 +45,8 @@ scripts: js/d1-build.js js/d1-parts.js
   <div id="d1p-result">
     <section class="sec" aria-labelledby="d1p-h3">
       <div class="sec-head"><h2 id="d1p-h3">Wire it up</h2>
-        <p>Unplug the USB cable first, and add one part at a time. The screen and the knob have run on a real board with this software, and the NFC reader with a newer one. The software for the rest is tested on a computer, and they have not been tried on a real board yet. <a href="{{root}}docs/d1/build.html">The wiring guide</a> starts from the first wire.</p></div>
+        <p>Unplug the USB cable first, and add one part at a time. The screen and the knob have run on a real board with this software, and the NFC reader with a newer one. The software for the other finished parts is tested on a computer, and they have not been tried on a real board yet. <a href="{{root}}docs/d1/build.html">The wiring guide</a> starts from the first wire.</p></div>
+      <p class="warn d1p-comes" id="d1p-coming-wire"></p>
       <div class="d1p-cards" id="d1p-cards"></div>
     </section>
     <div id="d1p-rest">
@@ -54,6 +56,7 @@ scripts: js/d1-build.js js/d1-parts.js
         <p class="warn d1p-nextonly" id="d1p-next"></p>
         <pre class="d1p-pre" tabindex="0" aria-label="Commands to type"><code id="d1p-cmds"></code></pre>
         <p class="note" id="d1p-cmds-note"></p>
+        <p class="note" id="d1p-coming-cmds"></p>
         <div id="d1p-before"></div>
         <p class="note"><b>These lines have not been tried on a board yet</b> as a set. <code>d1 pins check</code> tells you if two parts share a pin.</p>
         <div class="d1p-acts"><button type="button" class="btn btn-ghost" data-copy="cmds">Copy the commands</button><button type="button" class="btn btn-ghost" data-copy="wiring">Copy the wiring list</button></div>
@@ -61,13 +64,15 @@ scripts: js/d1-build.js js/d1-parts.js
       <section class="sec" aria-labelledby="d1p-h5">
         <div class="sec-head"><h2 id="d1p-h5">What to buy</h2>
           <p>Typical prices in US dollars, before shipping and tax. They are estimates from {{d1_parts_when}}, not offers, and shops differ a lot. We earn nothing from what you buy. <a href="{{root}}docs/d1/bom.html">Parts and prices</a> has more, such as which radio band to choose.</p></div>
+        <p class="warn d1p-comes" id="d1p-coming-buy"></p>
         <div class="tbl-wrap"><table class="tbl d1p-buy"><thead><tr><th scope="col">Part</th><th scope="col">Search for</th><th scope="col">Price</th></tr></thead><tbody id="d1p-buy"></tbody>
-          <tfoot><tr><th scope="row" colspan="2">Together</th><td id="d1p-total"></td></tr></tfoot></table></div>
+          <tfoot><tr><th scope="row">Together</th><td></td><td id="d1p-total"></td></tr></tfoot></table></div>
         <div class="d1p-acts"><button type="button" class="btn btn-ghost" data-copy="buy">Copy the shopping list</button></div>
       </section>
       <section class="sec d1p-end" aria-labelledby="d1p-h6">
         <div class="sec-head"><h2 id="d1p-h6">See it before you build it</h2>
           <p>The simulator runs the Phylax D1&rsquo;s software in your browser, in a newer version with other menus. It has the parts you picked here, and a part you did not pick is missing there too.</p></div>
+        <p class="warn d1p-comes" id="d1p-coming-sim"></p>
         <div class="d1p-acts"><a class="btn btn-primary" data-try="{{root}}d1-sim.html" href="{{root}}d1-sim.html">Try this build</a></div>
       </section>
     </div>

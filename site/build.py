@@ -14,6 +14,7 @@ SOURCES
   site/data/d1.json     the Phylax D1 progress list and resource links
   site/data/d1-parts.json, d1-parts-table.json   the part picker; site/d1_parts.py says what comes from where
   site/data/d2_features.json   the cards of the D2's features page (site/d2_features.py)
+  site/data/d1_features.json   and of the D1's (site/d1_features.py)
   site/data/search.json words people search for, page by page (site/site_search.py)
   site/data/docs.json   the guides: which group each page is in, their order, names and descriptions
   docs/<section>/*.md   the guides, rendered beside themselves, and docs/search.json for the search in the nav
@@ -38,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import d1_parts  # noqa: E402
+import d1_features  # noqa: E402
 import d2_features  # noqa: E402
 import docs_parts  # noqa: E402
 import md  # noqa: E402
@@ -384,6 +386,9 @@ class Site:
         if "{{d2_feature_" in body:
             for k, v in d2_features.blocks(root).items():
                 body = body.replace("{{%s}}" % k, v)
+        if "{{d1_feature_" in body:
+            for k, v in d1_features.blocks(root).items():
+                body = body.replace("{{%s}}" % k, v)
         if "{{d1_sim_data}}" in body:
             body = body.replace("{{d1_sim_data}}", d1_parts.page_json(d1_parts.sim_data(d1_parts.page_data())))
         if "{{dpad_next}}" in body:
@@ -509,7 +514,7 @@ def check(out_dir, written):
     for old, new in load("site.json").get("redirects", {}).items():
         if new + ".html" not in pages or old in pages:
             problems.append("site.json: the old address %s forwards to %s, which is not a page" % (old, new))
-    problems += guide_pages().notice_problems(pages) + mark_problems(out_dir) + d2_features.problems()
+    problems += guide_pages().notice_problems(pages) + mark_problems(out_dir) + d2_features.problems() + d1_features.problems()
     if docs_parts.fcc() not in pages.get(d2_features.PAGE, ""):
         problems.append("%s: the FCC notice is missing" % d2_features.PAGE)
     ids = {p: set(re.findall(r'\bid="([^"]+)"', t)) for p, t in pages.items()}
@@ -539,7 +544,7 @@ def check(out_dir, written):
                 full += ".html"
             if not os.path.exists(full):
                 problems.append("%s: %s=%s does not exist" % (p, attr, url))
-            elif frag and target in ids and frag not in ids[target]:
+            elif frag and target in ids and frag not in ids[target] and not ("=" in frag and target in ("d1-parts.html", "d1-sim.html")):      # a build, not a place
                 problems.append("%s: %s has no #%s" % (p, target, frag))
     return problems
 

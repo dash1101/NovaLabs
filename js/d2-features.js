@@ -1,4 +1,4 @@
-// The features page of the Phylax D2: the buttons that show one group of cards. Without this file all cards are there
+// The features pages of the Phylax D2 and D1: the buttons that show one group of cards. Without this file all cards are there
 // and the buttons are not (css: .f-bar).
 (function () {
   'use strict';
@@ -9,8 +9,10 @@
   function show(id) {
     var n = 0;
     groups.forEach(function (g) {
-      g.hidden = !!id && g.id !== id;
-      if (!g.hidden) n += g.querySelectorAll('.f-card').length;
+      var here = 0;                                 // "free" goes through all groups: what needs no extra part
+      [].forEach.call(g.querySelectorAll('.f-card'), function (c) { c.hidden = id === 'free' && !c.hasAttribute('data-free'); if (!c.hidden) here++; });
+      g.hidden = id === 'free' ? !here : !!id && g.id !== id;
+      if (!g.hidden) n += here;
     });
     chips.forEach(function (c) { c.setAttribute('aria-pressed', c.value === id ? 'true' : 'false'); });
     return n;
@@ -30,7 +32,7 @@
   function go() {
     var id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
     if (!el || !all.contains(el)) return;
-    if (el.closest('.f-group').hidden) { show(''); el.scrollIntoView({ behavior: 'instant' }); }
+    if (el.closest('.f-group').hidden || el.hidden) { show(''); el.scrollIntoView({ behavior: 'instant' }); }
   }
   addEventListener('hashchange', go);
 })();

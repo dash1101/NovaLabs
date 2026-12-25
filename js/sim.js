@@ -140,7 +140,10 @@
     if (location.hash.indexOf('=') < 0) return;
     var r = rules.fromLink(location.hash), s = rules.solve(r.choice);
     if (r.odd || !s.ok) { broken = true; return; }
-    build = { choice: r.choice, words: [r.choice.board].concat(r.choice.parts, s.moves.map(function (m) { return m[0] + '=' + m[1]; })).join(' ') };
+    // The module does not know a part whose software is still being written: it opens without it, and the page says so.
+    var later = rules.coming(r.choice.parts), known = r.choice.parts.filter(function (id) { return later.indexOf(id) < 0; });
+    if (!known.some(function (id) { return rules.part[id].job === 'screen'; })) known.unshift(rules.starter().parts.filter(function (id) { return rules.part[id].job === 'screen'; })[0]);
+    build = { choice: r.choice, parts: known, later: later, words: [r.choice.board].concat(known, s.moves.map(function (m) { return m[0] + '=' + m[1]; })).join(' ') };
   }
 
   function list(id, texts) {
@@ -150,7 +153,7 @@
   }
 
   function showBuild() {
-    var parts = build ? build.choice.parts.map(function (id) { return rules.part[id]; }) : [];
+    var parts = build ? build.parts.map(function (id) { return rules.part[id]; }) : [];
     function of(job) { var p = parts.filter(function (o) { return o.job === job; })[0]; return p && p.id; }
     var board = build && rules.board[build.choice.board], next = parts.some(function (p) { return p.next; });
     var link = build ? rules.toLink(build.choice) : '';
@@ -160,6 +163,10 @@
     $('build-parts').hidden = !build;
     $('build-warn').hidden = !next || !rules.data.next;
     $('build-warn').textContent = next ? rules.data.next : '';
+    var later = build ? build.later.map(function (id) { return rules.part[id]; }) : [], own = later.filter(function (p) { return p.job === 'screen'; }).length;
+    $('build-coming').hidden = !later.length;
+    $('build-coming').textContent = later.length ? 'Not here: ' + later.map(function (p) { return p.short; }).join(', ') + '. ' + rules.data.coming[later.length > 1 ? 'more' : 'one'] +
+      (own ? ' You see the ' + parts[0].short + ' in its place.' : '') : '';
     $('build-change').href = $('build-change').href.split('#')[0] + link;
     $('build-change').textContent = build ? 'Change the parts' : 'Pick your parts';
     $('build-full').hidden = !build;

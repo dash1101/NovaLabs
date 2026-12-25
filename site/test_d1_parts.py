@@ -41,9 +41,11 @@ class Picker(unittest.TestCase):
         from playwright.sync_api import sync_playwright
         cls.data = d1_parts.page_data()
         cls.part = {p["id"]: p for p in cls.data["parts"]}
+        cls.soon = [p["id"] for p in cls.data["parts"] if p.get("coming")]     # their software is still being written
+        cls.done = [p for p in cls.data["parts"] if not p.get("coming")]
         cls.usual = docs_parts.board_pins("pico2w")          # the wiring guide's table, not the picker's data
         cls.pad = dict(cls.usual, **docs_parts.dpad_pins())  # with the D-pad's own table over it
-        cls.wires = {j["slug"]: {s for p in cls.data["parts"] if p["job"] == j["slug"] for s in p["pins"] if s in cls.usual}
+        cls.wires = {j["slug"]: {s for p in cls.done if p["job"] == j["slug"] for s in p["pins"] if s in cls.usual}
                      for j in cls.data["jobs"] if j["slug"] != "input"}
         cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Quiet)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
@@ -66,12 +68,14 @@ class Picker(unittest.TestCase):
         """The page's own rules, for many choices at once."""
         return self.page.evaluate("""cs => cs.map(c => { const r = D1Parts.solve(c);
             return [r.ok, r.pins, r.problems, r.moves, r.ok ? D1Parts.commands(c, r) : [], r.free,
-                    {used: r.used, kept: r.kept, aside: r.aside, open: r.open, words: D1Parts.count(r)}]; })""", choices)
+                    {used: r.used, kept: r.kept, aside: r.aside, open: r.open, undecided: r.undecided, words: D1Parts.count(r)}]; })""", choices)
 
     def all_parts(self):
         ways = []
         for j in self.data["jobs"]:
-            ids = [p["id"] for p in self.data["parts"] if p["job"] == j["slug"]]
+            ids = [p["id"] for p in self.done if p["job"] == j["slug"]]
+            if not ids:
+                continue
             ways.append(ids if j["required"] else [None] + ids)
         return [[i for i in c if i] for c in itertools.product(*ways)]
 
@@ -80,7 +84,7 @@ class Picker(unittest.TestCase):
         return self.data["says"] or "dpad" in choice["parts"]
 
     def takes(self, choice):
-        """The wires a build takes then. Its software can be told that a part is missing, which frees that
+        """The wires a build of finished parts takes then. Its software can be told that a part is missing, which frees that
         part's pins; the two that belong to no part stay taken."""
         return {s for i in choice["parts"] for s in self.part[i]["pins"]} | {"killsw", "ir_tx"}
 
@@ -125,13 +129,18 @@ class Picker(unittest.TestCase):
     def adds_up(self, choice, need, pins, free, sums):
         """The numbers people see: used, open and kept by the software are all the pins there are, and none counts twice."""
         used = {pins[s] for s in need}
-        kept, aside = {int(g) for g in sums["kept"]}, set(sums["aside"])
-        self.assertEqual(aside, {pins[s] for s in ("killsw", "ir_tx")}, choice)
+        kept, aside, n = {int(g) for g in sums["kept"]}, set(sums["aside"]), sum(self.part[i].get("undecided", 0) for i in choice["parts"])
+        # what no part can have: the radio switch, and the other wire of a GPS whose first one a tag reader took
+        # and the wire of a DHT11 when another sensor does its job
+        jobs = {self.part[i]["job"] for i in choice["parts"]}
+        gone = {"killsw": True, "gps_tx": "rdm6300" in choice["parts"], "dht": "climate" in jobs}
+        self.assertEqual(aside, {pins[s] for s in gone if s in pins and s not in need and gone[s]}, choice)
         self.assertEqual(sorted([*used, *kept, *free, *aside]), sorted(HEADER), choice)
-        self.assertEqual((len(sums["used"]), sums["open"]), (len(used), len(HEADER) - len(used) - len(aside)), choice)
+        self.assertEqual((len(sums["used"]), sums["undecided"], sums["open"]), (len(used), n, len(HEADER) - len(used) - len(aside) - n), choice)
+        self.assertGreaterEqual(sums["open"], 0, choice)
         self.assertTrue(all(pins[s] == int(g) and s not in need for g, s in sums["kept"].items()), choice)
-        self.assertEqual(sums["words"], "%d of %d pins used, %s open for more parts, %d kept by the software."
-                         % (len(used), len(HEADER), len(HEADER) - len(used) - len(aside) or "none", len(aside)))
+        self.assertEqual(sums["words"], "%d of %d pins used, %s%s open for more parts, %d kept by the software."
+                         % (len(used), len(HEADER), "%d more not decided yet, " % n if n else "", sums["open"] or "none", len(aside)))
 
     def test_every_board_and_part(self):
         combos, n, full = self.all_parts(), 0, 0
@@ -154,12 +163,12 @@ class Picker(unittest.TestCase):
     def test_the_numbers_and_the_drawing_agree(self):
         """What the sentence counts is what is drawn, and a pin that is kept says for what."""
         pg = self.page
-        for link, words in (("#parts=ssd1309,ec11", "7 of 26 pins used, 17 open for more parts, 2 kept by the software."),
-                            ("#parts=ssd1309,ec11,cc1101,divider", None), ("#parts=ssd1309,dpad,led", None)):
+        for link, words in (("#parts=ssd1309,ec11", "7 of 26 pins used, 18 open for more parts, 1 kept by the software."),
+                            ("#parts=ssd1309,ec11,cc1101,divider", None), ("#parts=ssd1309,dpad,led", None), ("#parts=ssd1309,ec11,sht4x,rdm6300", None), ("#parts=ili9341,ec11,cc1101", None)):
             pg.goto("about:blank"); pg.goto(self.url + link)
             said = pg.inner_text("#d1p-say")
             res = pg.evaluate("D1Parts.solve(D1Parts.fromLink(location.hash).choice)")
-            self.assertIn(words or "%d of 26 pins used, %d open" % (len(res["used"]), res["open"]), said)
+            self.assertIn(words or "%d of 26 pins used, %s%d open" % (len(res["used"]), "%d more not decided yet, " % res["undecided"] if res["undecided"] else "", res["open"]), said)
             role = pg.evaluate("""() => { const out = {}; let g = null;
                 document.querySelectorAll('#d1p-svg text').forEach(t => { if (t.classList.contains('g')) { g = t.textContent; out[g] = ''; }
                     else if (t.classList.contains('r')) out[g] = t.textContent; }); return out; }""")
@@ -181,7 +190,9 @@ class Picker(unittest.TestCase):
             self.assertEqual(ok, "(free)" in text or "(usual)" in text, text)
         for s in self.data["sets"]:                          # what a set promises
             (*_, sums), = self.solve([{"board": "pico2_w", "parts": ["ssd1309", "ec11"] + s["parts"], "pins": {}}])
-            self.assertEqual("no pin open" in s["text"], sums["open"] == 0, s["id"])
+            if s["id"] == "all":                             # only the wire of the infrared sender is left, which is still in development
+                self.assertEqual((set(sums["kept"].values()), sums["open"]), ({"ir_tx"}, 1))
+                self.assertEqual({self.part[i]["job"] for i in s["parts"]} | {"screen", "input"}, {p["job"] for p in self.done})
 
     def test_a_set_with_a_dpad(self):
         """A set takes the most that fits: only parts without a pin of their own are left out, and one less would do."""
@@ -225,7 +236,7 @@ class Picker(unittest.TestCase):
     def test_moved_by_hand(self):
         """One wire of every part on every pin there is, then many at once."""
         rnd, combos, cs = random.Random(1), self.all_parts(), []
-        for p in self.data["parts"]:
+        for p in self.done:
             base = ["ssd1309", "ec11"]
             for extra in ([], ["divider"], ["divider", "motor", "led", "ds1990"]):
                 parts = [i for i in dict.fromkeys(base + [p["id"]] + extra)]
@@ -321,7 +332,7 @@ class Picker(unittest.TestCase):
                 self.assertEqual(pg.inner_text("#d1p-why p"), b["why"])
         pg.click("#d1p-why button")
         pg.click("[data-set=all]")
-        self.assertEqual(pg.locator("#d1p-cards article").count(), len({p["job"] for p in self.data["parts"]}))
+        self.assertEqual(pg.locator("#d1p-cards article").count(), len({p["job"] for p in self.done}))
         # what the page shows as wires is what the rules said
         pins = pg.evaluate("D1Parts.solve(D1Parts.fromLink(location.hash).choice).pins")
         text = pg.inner_text("#w-cc1101 .wires")
@@ -381,7 +392,7 @@ class Picker(unittest.TestCase):
 
     def test_the_card_reader_is_a_choice(self):
         """No set but the one with everything has a reader, the recommended list does not count one, and it can be added to each."""
-        reader = {p["id"] for p in self.data["parts"] if p["job"] == "nfc"}
+        reader = {p["id"] for p in self.done if p["job"] == "nfc"}
         self.assertTrue(reader)
         for s in self.data["sets"]:
             self.assertEqual(bool(reader & set(s["parts"])), s["id"] == "all", s["id"])
@@ -428,7 +439,7 @@ class Picker(unittest.TestCase):
         self.assertIn("NFC reader", row.inner_text())
         self.assertFalse(row.locator(".d1p-kinds").is_visible())
         pg.check("input[type=checkbox][value=nfc]")
-        self.assertEqual(row.locator(".d1p-kinds label").all_inner_texts(), ["PN532", "Other"])
+        self.assertEqual(row.locator(".d1p-kinds label").all_text_contents(), ["PN532"] + ["%s%s" % (self.part[i]["pick"], self.data["coming"]["badge"]) for i in self.soon if self.part[i]["job"] == "nfc"] + ["Other"])
         self.assertIn("Screen, NFC: SDA", pg.text_content("#d1p-svg"))
         pg.check("input[value=other]")
         self.assertIn("parts=ssd1309,ec11,other", pg.evaluate("location.hash"))
@@ -437,6 +448,189 @@ class Picker(unittest.TestCase):
         pg.uncheck("input[type=checkbox][value=nfc]")
         self.assertNotIn("other", pg.evaluate("location.hash"))
         pg.close()
+
+    # ---- parts whose software is still being written ----
+
+    def with_soon(self):
+        """Builds with coming parts: each alone, every two, and as many as go together, beside small, full and random builds."""
+        rnd, cs = random.Random(5), []
+        beside = [["ssd1309", pad] + more for pad in ("ec11", "dpad") for more in ([], ["cc1101", "sx1276", "neo-m8n", "dht11", "divider"], self.data["sets"][-1]["parts"])]
+        beside += rnd.sample(self.all_parts(), 60)
+        some = [[i] for i in self.soon] + [list(c) for c in itertools.combinations(self.soon, 2)]
+        some += [rnd.sample(self.soon, rnd.randint(3, len(self.soon))) for _ in range(300)]
+        for b in beside:
+            for own in some:
+                jobs = {}
+                for i in b + own:
+                    jobs[self.part[i]["job"]] = i            # the later one takes the place, as on the page
+                if set(own) & set(jobs.values()):
+                    cs.append({"board": "pico2_w", "parts": list(jobs.values()), "pins": {}})
+        return cs
+
+    def test_coming_parts_change_nothing(self):
+        """No command names one or one of its wires, no pin of a finished part is another one because of it, and the sums hold."""
+        cs, fine = self.with_soon(), 0
+        plain = [dict(c, parts=[i for i in c["parts"] if i not in self.soon]) for c in cs]
+        for p in plain:
+            if not any(self.part[i]["job"] == "screen" for i in p["parts"]):
+                p["parts"] = ["ssd1309"] + p["parts"]
+        names = set(self.soon) | {"irtx"}
+        for at in range(0, len(cs), 4000):
+            for c, p, got, was in zip(cs[at:at + 4000], plain[at:at + 4000], self.solve(cs[at:at + 4000]), self.solve(plain[at:at + 4000])):
+                ok, pins, problems, moves, cmds, free, sums = got
+                need = {s for i in c["parts"] for s in self.part[i]["pins"]}
+                if not ok:
+                    self.assertTrue(problems and all(len(q["text"]) > 40 for q in problems), c)
+                    self.really_too_much(c, need, problems, was[0])
+                    continue
+                fine += 1
+                self.adds_up(c, need, pins, free, sums)
+                self.assertEqual(len(set(pins.values())), len(pins), c)
+                self.assertTrue(need <= set(pins), c)
+                for line in cmds:
+                    w = line.split()
+                    self.assertFalse(names & set(w), (c, line))
+                    if w[1:3] == ["pins", "set"]:
+                        self.assertTrue(any(w[3] in self.part[i]["pins"] for i in p["parts"]) or w[3] == "vibe", (c, line))
+                self.assertEqual(cmds[-2:], [w + s for w, s in zip([cmds[-1].split()[0]] * 2, (" pins check", " service restart"))])
+                self.assertEqual(any(" display " in x for x in cmds), any(i in ("ssd1309", "sh1106", "ssd1306") for i in c["parts"]))
+                # typed on a new device, the commands give the finished parts the pins that are shown
+                there = dict(self.pad if self.frees(c) else self.usual)
+                there.update({x.split()[3]: int(x.split()[4]) for x in cmds if " pins set " in x})
+                gone = {s for x in cmds if " parts " in x for s in self.wires[x.split()[2]]}
+                for i in p["parts"]:
+                    for s in set(self.part[i]["pins"]) & set(pins):
+                        self.assertEqual(there[s], pins[s], (c, s))
+                if self.frees(c):                            # and nobody left on the device wants a pin that was given away
+                    own = {s: g for s, g in there.items() if s not in gone and s in self.takes(p)}
+                    self.assertEqual(len(set(own.values())), len(own), c)
+                if not self.frees(c) and was[0]:
+                    self.assertEqual({s: pins[s] for s in was[1] if s in pins}, was[1], c)
+                    self.assertEqual([x for x in cmds if " display " not in x], [x for x in was[4] if " display " not in x], c)
+        self.assertGreater(fine, 3000)
+
+    def really_too_much(self, c, need, problems, was_ok):
+        """A build that was fine without its coming parts is only refused for one of these, and each has to be true."""
+        codes = {q["code"] for q in problems}
+        ids = set(c["parts"])
+        self.assertFalse(codes & {"reserved", "group", "adc", "board", "part", "job"}, c)
+        if "twice" in codes and was_ok:
+            self.assertTrue("rdm6300" in ids and ids & {"neo-m8n", "neo-6m", "nmea"}, c)
+        if "plan" in codes:
+            self.assertTrue(len(ids & {"ra-01sh", "dpad"}) == 2 or ids & {"ili9341", "st7789"} and ids & {"ra-01sh", "dpad"}, c)
+        if codes == {"pins"} and was_ok and not self.frees(c):
+            n = sum(self.part[i].get("undecided", 0) for i in ids)
+            self.assertGreater(len(need) + n + 1 + ("rdm6300" in ids) + bool(ids & {"sht4x", "aht20"}), len(HEADER), c)
+
+    def test_addresses(self):
+        """Two parts at one address: the one that can move does, and two that cannot are refused. The real ones all fit together."""
+        ask = "ps => { const r = D1Parts.addresses(ps); return [r.got, r.clash && r.clash.map(p => p.id)]; }"
+        on = [{"id": p["id"], "addr": p["addr"]} for p in self.data["parts"] if p["addr"] and p["job"] != "screen"] + [{"id": "ssd1309", "addr": ["3c"]}]
+        got, clash = self.page.evaluate(ask, on)
+        self.assertIsNone(clash)
+        self.assertEqual(len(set(got.values())), len(on))
+        self.assertTrue(all(got[p["id"]] in p["addr"] for p in on))
+        got, clash = self.page.evaluate(ask, [{"id": "a", "addr": ["76", "77"]}, {"id": "b", "addr": ["76"]}])
+        self.assertEqual((got, clash), ({"a": "77", "b": "76"}, None))
+        for ps in ([("a", ["68"]), ("b", ["68"])], [("a", ["76", "77"]), ("b", ["77"]), ("c", ["76"])]):
+            _, clash = self.page.evaluate(ask, [{"id": i, "addr": a} for i, a in ps])
+            self.assertEqual(len(set(clash)), 2)
+        # through the rules themselves, with the clock moved to the light sensor's only address and back
+        said = self.page.evaluate("""() => { const P = D1Parts.part, was = P.ds3231.addr, c = {board: 'pico2_w', parts: ['ssd1309', 'ec11', 'bh1750', 'ds3231', 'scd4x'], pins: {}};
+            const run = a => { P.ds3231.addr = a; const r = D1Parts.solve(c); return [r.ok, r.problems.map(p => p.code), r.notes.join(' ')]; };
+            const out = [run(['62']), run(['23']), run(was)]; P.ds3231.addr = was; return out; }""")
+        self.assertEqual(said[0][:2], [False, ["address"]])
+        self.assertTrue(said[1][0] and "Set it to 0x5c" in said[1][2], said[1])
+        self.assertTrue(said[2][0] and "Set it to" not in said[2][2])
+
+    def test_coming_parts_say_so(self):
+        """Everywhere a visitor could take one for a finished part, and nowhere without one."""
+        pg, badge = self.page, self.data["coming"]["badge"]
+        places = ["#d1p-coming", "#d1p-coming-wire", "#d1p-coming-cmds", "#d1p-coming-buy", "#d1p-coming-sim"]
+        pg.goto("about:blank"); pg.goto(self.url)
+        for box in places:
+            self.assertEqual(pg.inner_text(box), "")
+        total = pg.inner_text("#d1p-total")
+        for i in self.soon:
+            p = self.part[i]
+            pg.goto("about:blank"); pg.goto(self.url + ("#parts=ec11," if p["job"] == "screen" else "#parts=ssd1309,ec11,") + i)
+            self.assertFalse(pg.is_visible("#d1p-odd"), i)
+            self.assertTrue(pg.is_visible("#d1p-rest"), i)
+            for box in places:
+                self.assertTrue(pg.inner_text(box), (i, box))
+            self.assertEqual(pg.inner_text("#d1p-coming").count(self.data["coming"]["one"]), 1)
+            self.assertTrue(pg.is_visible("[data-try]"))
+            card = pg.inner_text("#w-" + i)
+            for word in (badge, self.data["coming"]["one"], p["volts"], *(["0x" + p["addr"][0]] if p["addr"] else [])):
+                self.assertIn(word, card)
+            self.assertEqual("not decided yet" in card, bool(p["undecided"]) or i == "cardkb", i)
+            self.assertNotIn("Use another pin", card)
+            self.assertNotIn("$", card)
+            self.assertIn(self.data["coming"]["one"], pg.inner_text("#d1p-groups [data-job=%s]" % p["job"]))
+            self.assertNotIn(i, pg.inner_text("#d1p-cmds").split())
+            rows = pg.locator("#d1p-buy .d1p-later").all_inner_texts()
+            self.assertTrue(rows and all("Wait before you buy" in r and "$" not in r for r in rows), i)
+            if p["job"] != "screen":
+                self.assertEqual(pg.inner_text("#d1p-total"), total, i)
+            text = pg.evaluate("document.querySelector('#d1p').innerText")
+            self.assertNotRegex(text, r"undefined|NaN|\[object")
+        # by keyboard, and the way out of a build that is too much
+        pg.goto("about:blank"); pg.goto(self.url)
+        pg.focus("input[value=co2]"); pg.keyboard.press("Space")
+        self.assertIn("scd4x", pg.evaluate("location.hash"))
+        pg.goto("about:blank"); pg.goto(self.url + "#parts=ssd1309,dpad,neo-m8n,ra-01sh,rdm6300")
+        self.assertEqual(pg.locator("#d1p-why p").count(), 2)
+        pg.click("#d1p-why button")
+        self.assertEqual(pg.evaluate("location.hash"), "#board=pico2_w&parts=ssd1309,dpad,neo-m8n")
+        self.assertTrue(pg.is_visible("#d1p-rest"))
+        pg.goto("about:blank"); pg.goto(self.url + "#parts=ili9341,dpad")
+        pg.click("#d1p-why button")
+        self.assertEqual(pg.evaluate("location.hash"), "#board=pico2_w&parts=ssd1309,dpad")
+        # a wire that was moved does not follow into a part that cannot move
+        pg.goto("about:blank"); pg.goto(self.url + "#parts=ssd1309,ec11,dht11&pins=dht:2")
+        pg.check("input[value=dht22]")
+        self.assertNotIn("pins=", pg.evaluate("location.hash"))
+        odd, link = pg.evaluate("h => { const r = D1Parts.fromLink(h); return [r.odd, D1Parts.toLink(r.choice)]; }", "#parts=ssd1309,ec11,dht22&pins=dht:2")
+        self.assertEqual((odd, link), (True, "#board=pico2_w&parts=ssd1309,ec11,dht22"))
+        self.assertEqual(self.errors, [])
+
+    def test_readers_only_read(self):
+        """Nothing about a coming reader speaks of anything but reading."""
+        for i in self.soon:
+            if self.part[i]["job"] in ("nfc", "rfid"):
+                self.assertNotRegex(json.dumps(self.part[i]), "(?i)imitat|emulat|clone|copy|copies|writ")
+
+    def test_the_total_on_a_phone(self):
+        pg = self.chrome.new_page(viewport={"width": 360, "height": 740})
+        pg.goto(self.url + "#parts=ili9341,ec11,cc1101,sht4x,scd4x")
+        self.assertTrue(pg.is_visible("#d1p-total"))
+        self.assertTrue(pg.evaluate("(() => { const b = document.getElementById('d1p-total').getBoundingClientRect(); return b.width > 60 && b.right <= innerWidth; })()"))
+        self.assertTrue(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        pg.close()
+
+    def test_one_field_finishes_a_part(self):
+        """The software gets a driver: until the entry says so the build stops, and without "coming" it is a part like the others."""
+        import copy
+        with open(d1_parts.TABLE, encoding="utf-8") as f:
+            table = json.load(f)
+        with open(d1_parts.WORDS, encoding="utf-8") as f:
+            words = json.load(f)
+        for i in ("dht22", "ds3231", "irled", "sht4x"):
+            t, w = copy.deepcopy(table), copy.deepcopy(words)
+            row = [p for p in t["parts"] if p["id"] == i]
+            if not row:                                      # new to the table: the software's own row takes the place of hw
+                hw = w["parts"][i]["hw"]
+                row = [dict(hw, id=i, name=i, driver=True)]
+                t["parts"].append(row[0])
+            row[0].update(driver=True, released=True)
+            with self.assertRaisesRegex(SystemExit, 'take "coming" out'):
+                d1_parts.page_data(t, w)
+            del w["parts"][i]["coming"]
+            p = [p for p in d1_parts.page_data(t, w)["parts"] if p["id"] == i][0]
+            self.assertNotIn("coming", p)
+            self.assertNotEqual(p["status"]["head"], words["coming"]["badge"])
+            with self.assertRaises(SystemExit):              # and not before the software has it
+                d1_parts.page_data(table, w)
 
     def test_words(self):
         with open(d1_parts.WORDS, encoding="utf-8") as f:

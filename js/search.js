@@ -7,7 +7,7 @@
   var btn = document.querySelector('.find');
   if (!btn || !window.fetch || !window.HTMLDialogElement || !btn.getAttribute('data-index')) return;
   var home = new URL(btn.getAttribute('data-index'), document.baseURI);
-  var KINDS = { feature: 'Phylax D2 features', page: 'Pages', guide: 'Docs', part: 'Phylax D1 parts' };
+  var KINDS = { feature: 'Phylax D2 features', page: 'Pages', guide: 'Docs', d1feature: 'Phylax D1 features', part: 'Phylax D1 parts' };
   var TRY = ['Messages', 'GPS', 'Remote', 'Walkie talkie', 'Install', 'SOS'];
   var pages = null, loading = null, vocab = null, at = -1, box, input, list, say;
 
@@ -24,7 +24,7 @@
       j.forEach(function (p) {
         p.y = p.y || 'guide';
         p.head = flat(p.t + ' ' + p.n); p.about = flat(p.d + ' ' + p.k + ' ' + p.g);
-        p.s.forEach(function (s) { s.h = flat(s[1]); s.x = flat(s[2]); });
+        p.s.forEach(function (s) { s.h = flat(s[1] + (s[3] ? ' ' + s[3] : '')); s.x = flat(s[2]); });
         (p.head + ' ' + p.about + ' ' + p.s.map(function (s) { return s.h; }).join(' ')).split(/[^\w]+/).forEach(function (w) { if (w.length > 2) vocab[w] = 1; });
       });
       pages = j;
@@ -266,4 +266,9 @@
     if (t && (t.isContentEditable || /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range)$/.test(t.type)))) return;
     if (k === '/' && !e.ctrlKey && !e.metaKey || (e.ctrlKey || e.metaKey) && !e.shiftKey && k.toLowerCase() === 'k') { e.preventDefault(); open(); }
   });
+
+  // An address of a question opens its answer.
+  function answer() { var d = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') d.open = true; }
+  addEventListener('hashchange', answer);
+  answer();
 })();

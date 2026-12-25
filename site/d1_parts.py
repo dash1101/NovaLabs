@@ -16,7 +16,9 @@ Nothing about a part is written down twice. Where each piece comes from:
     where a part without a pin of its own goes         the "d1 pins set" lines of the guides
     the pins of the D-pad, which the next version reads "A D-pad instead of the knob" in docs/d1/wiring.md, held against
                                                        that version's own source once --parts-ref has them
-    the words on the page                              site/data/d1-parts.json, which has no pins in it
+    the words on the page                              site/data/d1-parts.json, which has no GPIO numbers in it
+    parts whose software is still being written        the same file: "coming" on a part, and "hw" with its job, its bus, its
+                                                       addresses and its signals until the package's own table has them
 
 site/build.py calls page_data() and puts the result in the page. A part in one place and not in another stops the
 build. site/test_d1_parts.py runs every combination through the picker's own rules.
@@ -91,7 +93,7 @@ def parts_table(cpp):
     parts = []
     for i, name, job, bus, addr, det, drv, pins in re.findall(
             r'\{\s*"([\w-]+)",\s*"((?:[^"\\]|\\.)*)",\s*(JOB_\w+),\s*BUS_(\w+),\s*(\w+),\s*DET_(\w+),\s*(DRIVER|NO_DRIVER),\s*\{([^{}]*)\}\s*\}', body):
-        parts.append({"id": i, "name": name.replace('\\"', '"'), "job": slug[job], "bus": bus, "driver": drv == "DRIVER",
+        parts.append({"id": i, "name": name.replace('\\"', '"'), "job": slug[job], "bus": bus, "driver": drv == "DRIVER", "addr": [a[2:].lower()] if (a := addr) != "0" else [],
                       "pins": [p[4:].lower() for p in re.findall(r"PIN_\w+", pins)]})
     if len(parts) != body.count("JOB_"):
         stop("read %d of the %d rows of kParts" % (len(parts), body.count("JOB_")))
@@ -225,11 +227,29 @@ def suggested_pins():
 
 # ---- the page's data --------------------------------------------------------------
 
-def page_data():
-    with open(TABLE, encoding="utf-8") as f:
-        table = json.load(f)
-    with open(WORDS, encoding="utf-8") as f:
-        words = json.load(f)
+def coming_parts(table, words):
+    """The parts people can look at before their software exists. Finished ones always come before them."""
+    own = {p["id"]: p for p in table["parts"]}
+    out = []
+    for i, w in words["parts"].items():
+        if not w.get("coming"):
+            continue
+        t, hw = own.get(i), w.get("hw")
+        if t and t["released"]:
+            stop('the released software drives %s now: take "coming" out of its entry in site/data/d1-parts.json' % i)
+        if not t and not hw:
+            stop("%s is not in the software's table, so its entry needs hw" % i)
+        out.append({"id": i, "coming": True, "undecided": 0, **{k: t[k] for k in ("job", "bus", "addr", "pins") if t}, **(hw or {})})
+    return out
+
+
+def page_data(table=None, words=None):
+    if table is None:
+        with open(TABLE, encoding="utf-8") as f:
+            table = json.load(f)
+    if words is None:
+        with open(WORDS, encoding="utf-8") as f:
+            words = json.load(f)
     prices, when = bom()
     dpad = docs_parts.dpad_pins()
     order = table["signals"] + [s for s in dpad if s not in table["signals"]]
@@ -248,6 +268,8 @@ def page_data():
 
     if words["version"] != table["version"]:
         stop("site/data/d1-parts.json was written for version %s and %s is released: read it again" % (words["version"], table["version"]))
+    coming_soon = coming_parts(table, words)
+    soon = {p["id"] for p in coming_soon}
     offered = [p for p in table["parts"] if p["released"] and p["bus"] != "NONE"]
     # A part of the next version that the picker offers already, and says so.
     coming = [dict(p, pins=p["pins"] or list(dpad)) for p in table["parts"] if not p["released"] and words["parts"].get(p["id"], {}).get("next")]
@@ -257,6 +279,7 @@ def page_data():
     offered += coming
     place = [p["id"] for p in table["parts"]]
     offered.sort(key=lambda p: place.index(p["id"]))
+    offered += coming_soon
     hidden = [p for p in table["parts"] if p["id"] not in {o["id"] for o in offered} and not p["released"]]
     for have, want, what in ((words["parts"], offered, "parts"), (words["left_out"], hidden, "left_out")):
         if set(have) != {p["id"] for p in want}:
@@ -280,31 +303,44 @@ def page_data():
             stop("%s wants a signal that no board knows" % p["id"])
         wires = [[a, s, n] for k in w["wires"] for a, s, n in docs_parts.WIRES[k]]
         used = {s for _, s, _ in wires if s in order}
+        if sum(s == "?" for _, s, _ in wires) != p.get("undecided", 0):
+            stop("%s: the wires without a pin and its hw differ" % p["id"])
         if used != set(p["pins"]):
             stop("the wires of %s and its signals differ: %s" % (p["id"], ", ".join(sorted(used ^ set(p["pins"])))))
         for _, line in w.get("before", {}).get("lines", []):
             if "\n```\n%s\n```\n" % line not in guide(w["guide"]):
                 stop("the guide %s does not give the command: %s" % (w["guide"], line))
-        st = w.get("status") or status_of(w["guide"])
+        if p["id"] in soon:
+            st = {"tone": "wait", "head": words["coming"]["badge"], "text": ""}
+        else:                                                       # a part without a guide of its own was tested on a computer, no more
+            st = w.get("status") or (status_of(w["guide"]) if "guide" in w else dict(zip(("tone", "head", "text"), docs_parts.STATUS["desk"])))
+        if p["id"] in soon and any(b.get("price") for b in w["buy"] if isinstance(b, dict)):
+            stop("%s is coming, and has a price: nobody should buy it yet" % p["id"])
         parts.append({"id": p["id"], "job": p["job"], "pins": p["pins"], "wires": wires, "status": st, "buy": buy(w["buy"]),
-                      **{k: w[k] for k in ("title", "does", "volts", "guide", "tips", "pick", "before", "the", "art", "roles", "next", "short", "sim") if k in w}})
+                      **({"coming": True, "undecided": p["undecided"], "bus": p["bus"]} if p["id"] in soon else {}), "addr": p["addr"],
+                      **{k: w[k] for k in ("title", "does", "volts", "guide", "tips", "pick", "before", "the", "art", "roles", "next", "short", "sim", "not_with") if k in w}})
     boards = [dict(b, buy=buy(b.get("buy", []))) for b in words["boards"]]
     for b in boards:
         if b["runs"] and b["profile"] not in profiles:
             stop("no pins for %s" % b["id"])
-    jobs = [dict(j, **words["jobs"][j["slug"]]) for j in table["jobs"] if any(p["job"] == j["slug"] for p in parts)]
+    known = {j["slug"] for j in table["jobs"]}
+    every = table["jobs"] + [{"slug": s, "required": False} for s in words["jobs"] if s not in known]
+    if set(words["jobs"]) - {p["job"] for p in parts}:
+        stop("jobs without a part: %s" % ", ".join(sorted(set(words["jobs"]) - {p["job"] for p in parts})))
+    jobs = [dict(j, **words["jobs"][j["slug"]]) for j in every if any(p["job"] == j["slug"] for p in parts)]
     profiles = {k: v for k, v in profiles.items() if k in {b["profile"] for b in boards if b["runs"]}}
     return {"version": table["version"], "when": when, "signals": order, "next": words["dpad_next"], "says": table["says_parts"],
             "next_pins": {s: g for s, g in dpad.items() if s not in table["signals"]}, "profiles": profiles, "jobs": jobs, "parts": parts,
             "boards": boards, "base": buy(words["base"]), "groups": words["groups"], "sets": words["sets"], "notes": words["notes"],
-            "left_out": [dict(words["left_out"][p["id"]], id=p["id"]) for p in hidden], "suggest": suggested_pins(), "set_aside": words["set_aside"],
+            "left_out": [dict(words["left_out"][p["id"]], id=p["id"]) for p in hidden] + words["left_out_more"],
+            "coming": words["coming"], "many_i2c": words["many_i2c"], "suggest": suggested_pins(), "set_aside": words["set_aside"],
             "header": docs_parts.HEADER, "power": docs_parts.POWER, "color": docs_parts.COLOR, "kind": docs_parts.KIND, "role": docs_parts.ROLE}
 
 
 def sim_data(data):
     """What the simulator needs to read a build from its address and to name the parts: the rules' part of the data."""
-    keep = {"parts": ("id", "job", "pins", "short", "sim", "the", "next"), "boards": ("id", "profile", "runs", "short", "code", "why"), "jobs": ("slug", "required", "the")}
-    out = {k: data[k] for k in ("version", "signals", "next", "says", "next_pins", "profiles", "suggest", "set_aside", "header")}
+    keep = {"parts": ("id", "job", "pins", "short", "sim", "the", "next", "coming", "undecided", "addr", "not_with"), "boards": ("id", "profile", "runs", "short", "code", "why"), "jobs": ("slug", "required", "the")}
+    out = {k: data[k] for k in ("version", "signals", "next", "says", "next_pins", "profiles", "suggest", "set_aside", "header", "coming", "many_i2c")}
     for k, fields in keep.items():
         out[k] = [{f: x[f] for f in fields if f in x} for x in data[k]]
     return out

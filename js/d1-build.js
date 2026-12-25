@@ -11,11 +11,13 @@
 
   var D = JSON.parse(document.getElementById('d1p-data').textContent);
   var HEADER = D.header.filter(function (h) { return typeof h === 'number'; }).sort(function (a, b) { return a - b; });
-  var PART = {}, JOB = {}, BOARD = {}, OWNER = {};
+  var PART = {}, JOB = {}, BOARD = {}, OWNER = {}, LATER = {};
   D.parts.forEach(function (p) { PART[p.id] = p; });
   D.jobs.forEach(function (j) { JOB[j.slug] = j; });
   D.boards.forEach(function (b) { BOARD[b.id] = b; });
-  D.parts.forEach(function (p) { p.pins.forEach(function (s) { (OWNER[s] = OWNER[s] || {})[p.job] = 1; }); });
+  // Whose wire is it? A part whose software is still being written ("coming") owns nothing in the software people have,
+  // so it is kept apart: it changes no pin and no command of a build without it.
+  D.parts.forEach(function (p) { var o = p.coming ? LATER : OWNER; p.pins.forEach(function (s) { (o[s] = o[s] || {})[p.job] = 1; }); });
 
   // ---- the rules ----------------------------------------------------------------
 
@@ -25,23 +27,46 @@
   function uart(g) { return { bus: (((g >> 2) + 1) >> 1) & 1, role: g % 4 }; }      // role 0 TX, 1 RX
   function adc(g) { return g >= 26 && g <= 28; }
 
-  function jobOf(sig) { var o = Object.keys(OWNER[sig] || {}); return o.length === 1 ? JOB[o[0]] : null; }
+  function jobOf(sig) { var o = Object.keys(OWNER[sig] || LATER[sig] || {}); return o.length === 1 ? JOB[o[0]] : null; }
   // What a wire belongs to, in words. `picked` is job -> part: a D-pad has a name of its own.
   function the(sig, picked) {
     var j = jobOf(sig), p = j && picked && picked[j.slug];
     return p && p.the && p.pins.indexOf(sig) >= 0 ? p.the : j ? j.the : D.set_aside[sig] || 'a wire that several parts share';
   }
+  function theOf(p) { return p.the || JOB[p.job].the; }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   // A wire of a part's own can go to another pin. Wires that parts share, and the two of the GPS, have to stay
   // where they are: they only work in groups, and no other complete group is free.
   function movable(sig) {
-    return !!jobOf(sig) && ['sda', 'scl', 'gps_tx', 'gps_rx'].indexOf(sig) < 0;
+    return !!OWNER[sig] && !!jobOf(sig) && ['sda', 'scl', 'gps_tx', 'gps_rx'].indexOf(sig) < 0;
+  }
+
+  // Does this build have the wire from a part that can use another pin? A coming part stays where the software means to have it.
+  function wired(ids, sig) { return ids.some(function (id) { return !PART[id].coming && PART[id].pins.indexOf(sig) >= 0; }); }
+  function mayMove(ids, sig) { return movable(sig) && wired(ids, sig); }
+  function coming(ids) { return ids.filter(function (id) { return PART[id].coming; }); }
+
+  // An address for every part on SDA and SCL, no two the same: { part: address }, or the two parts that cannot both have one.
+  function addresses(parts) {
+    var on = parts.filter(function (p) { return p.addr && p.addr.length; }), got = {}, by = {}, clash = null;
+    function seat(p, seen) {
+      return p.addr.some(function (a) {
+        if (seen[a]) return false;
+        seen[a] = 1;
+        if (by[a] && !seat(by[a], seen)) return false;
+        by[a] = p;
+        got[p.id] = a;
+        return true;
+      });
+    }
+    on.forEach(function (p) { if (!clash && !seat(p, {})) clash = [by[p.addr[0]], p]; });
+    return { got: got, clash: clash };
   }
 
   // choice: { board: id, parts: [part id], pins: { signal: GPIO chosen by hand } }
   function solve(choice) {
-    var board = BOARD[choice.board], out = { ok: false, problems: [], pins: {}, moves: [], none: [], used: [], free: [], kept: {}, aside: [], open: 0, notes: [], next: false };
+    var board = BOARD[choice.board], out = { ok: false, problems: [], pins: {}, moves: [], none: [], used: [], free: [], kept: {}, aside: [], open: 0, undecided: 0, coming: [], addr: {}, notes: [], next: false };
     function no(code, text, sigs) { out.problems.push({ code: code, text: text, signals: sigs || [] }); }
 
     if (!board) { no('board', 'The picker does not know this board.'); return out; }
@@ -65,7 +90,7 @@
     Object.keys(base).forEach(function (s) { if (needs[s] || !OWNER[s] || (!next && !OWNER[s].input)) pins[s] = base[s]; });
     function name(s) { return the(s, jobs); }
     Object.keys(choice.pins || {}).forEach(function (s) {
-      if (needs[s]) { pins[s] = choice.pins[s]; hand[s] = 1; }
+      if (wired(choice.parts, s)) { pins[s] = choice.pins[s]; hand[s] = 1; }
     });
     function at(g) { return Object.keys(pins).filter(function (s) { return pins[s] === g; }); }
     function free(want) {
@@ -121,7 +146,7 @@
       }
       seen[g] = s;
     });
-    if (i2c(pins.sda).bus !== i2c(pins.scl).bus || i2c(pins.sda).role !== 0 || i2c(pins.scl).role !== 1)
+    if ('sda' in pins && (i2c(pins.sda).bus !== i2c(pins.scl).bus || i2c(pins.sda).role !== 0 || i2c(pins.scl).role !== 1))
       no('group', 'SDA and SCL have to be two neighbors, with SDA on the even number.', ['sda', 'scl']);
     var c = spi(pins.spi_sck), o = spi(pins.spi_mosi), m = spi(pins.spi_miso);
     if ('spi_sck' in pins && (c.bus !== o.bus || c.bus !== m.bus || c.role !== 2 || o.role !== 3 || m.role !== 0))
@@ -140,27 +165,56 @@
     // up the whole board.
     Object.keys(pins).forEach(function (s) {
       if (needs[s]) return;
-      if (OWNER[s]) out.kept[pins[s]] = s; else out.aside.push(pins[s]);
+      // Nobody can have it: another part does its job, or its part's other wire went to a part that is no such part.
+      var j = jobOf(s), lent = j && (jobs[j.slug] || D.jobs.some(function (o) {
+        return o !== j && jobs[o.slug] && jobs[o.slug].pins.some(function (w) { return jobOf(w) === j; });
+      }));
+      if ((OWNER[s] || LATER[s]) && !lent) out.kept[pins[s]] = s; else out.aside.push(pins[s]);
     });
-    out.open = out.free.length + Object.keys(out.kept).length;
+    // Parts whose software is still being written: some of their pins may not be decided yet, and are only counted.
+    out.coming = coming(choice.parts);
+    parts.forEach(function (p) { out.undecided += p.undecided || 0; });
+    out.open = out.free.length + Object.keys(out.kept).length - out.undecided;
+    if (out.open < 0) {
+      var few = parts.filter(function (p) { return p.undecided; });
+      no('pins', 'There are not enough free pins. ' + cap(few.map(function (p) { return theOf(p); }).join(' and ')) + (few.length > 1 ? ' need ' : ' needs ') + out.undecided + ' more, and only ' + (out.open + out.undecided) + (out.open + out.undecided === 1 ? ' is' : ' are') + ' open.');
+      out.open = 0;
+    }
+    parts.forEach(function (p, i) {
+      parts.slice(i + 1).forEach(function (q) {
+        var same = p.pins.filter(function (s) { return q.pins.indexOf(s) >= 0 && (p.coming || q.coming) && p.job !== q.job && jobOf(s); });
+        if (!same.length && ((p.not_with || []).indexOf(q.id) >= 0 || (q.not_with || []).indexOf(p.id) >= 0))
+          no('plan', 'The way it looks today, ' + theOf(p) + ' and ' + theOf(q) + ' will not fit together. That can still change.', []);
+        if (same.length) no('twice', cap(theOf(p)) + ' and ' + theOf(q) + ' do not fit together. They want the same pins.', same);
+      });
+    });
+    var a = addresses(parts);
+    out.addr = a.got;
+    if (a.clash) no('address', cap(theOf(a.clash[0])) + ' and ' + theOf(a.clash[1]) + ' do not fit together. They have the same address on SDA and SCL, and neither can use another one.', ['sda', 'scl']);
     out.moves = D.signals.filter(function (s) { return s in pins && pins[s] !== base[s]; }).map(function (s) { return [s, pins[s]]; });
     // Whose pins were given to somebody else: the software has to be told that those parts are not there.
     out.next = next;
     out.none = D.jobs.filter(function (j) {
-      return !jobs[j.slug] && D.parts.some(function (p) {
-        return p.job === j.slug && p.pins.some(function (s) { return !(s in pins) && s in base && at(base[s]).length; });
+      return (!jobs[j.slug] || jobs[j.slug].coming) && D.parts.some(function (p) {
+        return !p.coming && p.job === j.slug && p.pins.some(function (s) { return !(s in pins) && s in base && at(base[s]).length; });
       });
     }).map(function (j) { return j.slug; });
     out.notes = (D.notes || []).filter(function (n) {
       return n['if'].every(function (k) { return k.indexOf('board:') ? jobs[k] : k.slice(6) === board.id; });
     }).map(function (n) { return n.text; });
+    parts.forEach(function (p) {
+      var usual = p.addr && p.addr[0];
+      if (p.coming && usual && out.addr[p.id] !== usual) out.notes.push('Another part has the usual address of ' + theOf(p) + '. Set it to 0x' + out.addr[p.id] + '.');
+      if (p.undecided) out.notes.push('Not every pin is decided yet: ' + theOf(p) + ' needs ' + p.undecided + ' more.');
+    });
+    if (out.coming.length && parts.filter(function (p) { return p.pins.indexOf('sda') >= 0; }).length > 5) out.notes.push(D.many_i2c);
     out.ok = !out.problems.length;
     return out;
   }
 
   // The pins of a build that works, in words. The numbers add up to all the pins there are.
   function count(res) {
-    return res.used.length + ' of ' + HEADER.length + ' pins used, ' + (res.open || 'none') + ' open for more parts' +
+    return res.used.length + ' of ' + HEADER.length + ' pins used, ' + (res.undecided ? res.undecided + ' more not decided yet, ' : '') + (res.open || 'none') + ' open for more parts' +
       (res.aside.length ? ', ' + res.aside.length + ' kept by the software' : '') + '.';
   }
 
@@ -180,11 +234,11 @@
     return { parts: inOrder(parts), left: left };
   }
 
-  // What to type on the device. Only commands of the released version, or of the next one for a build that needs it.
+  // What to type on the device. A part whose software is still being written gets no command at all. Only commands of the released version, or of the next one for a build that needs it.
   function commands(choice, res) {
     var d1 = res.next ? 'phylaxd1 ' : 'd1 ';
     function id(job) { return choice.parts.filter(function (id) { return PART[id].job === job; })[0]; }
-    return [d1 + 'display ' + id('screen')]
+    return (PART[id('screen')].coming ? [] : [d1 + 'display ' + id('screen')])
       .concat(res.next ? [d1 + 'input ' + PART[id('input')].art] : [])
       .concat(res.none.map(function (j) { return d1 + 'parts ' + j + ' none'; }))
       .concat(res.moves.map(function (m) { return d1 + 'pins set ' + m[0] + ' ' + m[1]; }))
@@ -193,17 +247,19 @@
 
   // What to buy, each thing once, and what the things with a known price come to.
   function shopping(choice) {
-    var seen = {}, list = [], low = 0, high = 0, open = 0;
+    var seen = {}, list = [], wait = [], low = 0, high = 0, open = 0;
     var from = [BOARD[choice.board]].concat(choice.parts.map(function (id) { return PART[id]; }), [{ buy: D.base }]);
+    from.sort(function (a, b) { return !!a.coming - !!b.coming; });       // what a working part needs too is bought for that one
     from.forEach(function (f) {
       f.buy.forEach(function (b) {
         if (seen[b.name]) return;
         seen[b.name] = 1;
+        if (f.coming) { wait.push(b); return; }
         list.push(b);
         if (b.price) { low += b.low; high += b.high; } else open++;
       });
     });
-    return { list: list, low: low, high: high, open: open };
+    return { list: list, wait: wait, low: low, high: high, open: open };
   }
 
   // ---- the choice in the address ----------------------------------------------------
@@ -243,11 +299,11 @@
     (q.pins || '').split(',').forEach(function (kv) {
       if (!kv) return;
       var m = /^(\w+):(\d{1,2})$/.exec(kv);
-      var fits = m && D.signals.indexOf(m[1]) >= 0 && movable(m[1]) && c.parts.some(function (id) { return PART[id].pins.indexOf(m[1]) >= 0; });
+      var fits = m && D.signals.indexOf(m[1]) >= 0 && mayMove(c.parts, m[1]);
       if (fits && !(m[1] in c.pins)) c.pins[m[1]] = +m[2]; else odd = true;
     });
     return { choice: c, odd: odd };
   }
 
-  window.D1Parts = { data: D, part: PART, board: BOARD, job: JOB, the: the, inOrder: inOrder, solve: solve, count: count, most: most, commands: commands, shopping: shopping, movable: movable, toLink: toLink, fromLink: fromLink, starter: starter };
+  window.D1Parts = { data: D, part: PART, board: BOARD, job: JOB, the: the, inOrder: inOrder, solve: solve, addresses: addresses, count: count, coming: coming, mayMove: mayMove, theOf: theOf, most: most, commands: commands, shopping: shopping, movable: movable, toLink: toLink, fromLink: fromLink, starter: starter };
 })();

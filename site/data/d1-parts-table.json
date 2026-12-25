@@ -156,6 +156,7 @@
    "job": "screen",
    "bus": "I2C",
    "driver": true,
+   "addr": ["3c"],
    "pins": ["sda", "scl"],
    "released": true
   },
@@ -165,6 +166,7 @@
    "job": "screen",
    "bus": "I2C",
    "driver": true,
+   "addr": ["3c"],
    "pins": ["sda", "scl"],
    "released": true
   },
@@ -174,6 +176,7 @@
    "job": "screen",
    "bus": "I2C",
    "driver": true,
+   "addr": ["3c"],
    "pins": ["sda", "scl"],
    "released": true
   },
@@ -183,6 +186,7 @@
    "job": "input",
    "bus": "GPIO",
    "driver": true,
+   "addr": [],
    "pins": ["enc_a", "enc_b", "enc_sw", "btn1", "btn2"],
    "released": true
   },
@@ -192,6 +196,7 @@
    "job": "input",
    "bus": "GPIO",
    "driver": true,
+   "addr": [],
    "pins": ["up", "down", "left", "right", "enc_sw", "btn1", "btn2"],
    "released": false
   },
@@ -201,6 +206,7 @@
    "job": "nfc",
    "bus": "I2C",
    "driver": true,
+   "addr": ["24"],
    "pins": ["sda", "scl"],
    "released": true
   },
@@ -210,6 +216,7 @@
    "job": "subghz",
    "bus": "SPI",
    "driver": true,
+   "addr": [],
    "pins": ["cc_cs", "cc_gdo0", "spi_sck", "spi_mosi", "spi_miso"],
    "released": true
   },
@@ -219,6 +226,7 @@
    "job": "lora",
    "bus": "SPI",
    "driver": true,
+   "addr": [],
    "pins": ["sx_cs", "sx_rst", "spi_sck", "spi_mosi", "spi_miso"],
    "released": true
   },
@@ -228,6 +236,7 @@
    "job": "irrx",
    "bus": "GPIO",
    "driver": true,
+   "addr": [],
    "pins": ["ir_rx"],
    "released": true
   },
@@ -237,6 +246,7 @@
    "job": "irtx",
    "bus": "PWM",
    "driver": false,
+   "addr": [],
    "pins": ["ir_tx"],
    "released": false
   },
@@ -246,6 +256,7 @@
    "job": "gps",
    "bus": "UART",
    "driver": true,
+   "addr": [],
    "pins": ["gps_tx", "gps_rx"],
    "released": true
   },
@@ -255,6 +266,7 @@
    "job": "gps",
    "bus": "UART",
    "driver": true,
+   "addr": [],
    "pins": ["gps_tx", "gps_rx"],
    "released": true
   },
@@ -264,6 +276,7 @@
    "job": "gps",
    "bus": "UART",
    "driver": true,
+   "addr": [],
    "pins": ["gps_tx", "gps_rx"],
    "released": true
   },
@@ -273,6 +286,7 @@
    "job": "climate",
    "bus": "ONEWIRE",
    "driver": true,
+   "addr": [],
    "pins": ["dht"],
    "released": true
   },
@@ -282,6 +296,7 @@
    "job": "climate",
    "bus": "ONEWIRE",
    "driver": false,
+   "addr": [],
    "pins": ["dht"],
    "released": false
   },
@@ -291,6 +306,7 @@
    "job": "clock",
    "bus": "I2C",
    "driver": false,
+   "addr": ["68"],
    "pins": ["sda", "scl"],
    "released": false
   },
@@ -300,6 +316,7 @@
    "job": "sd",
    "bus": "SPI",
    "driver": true,
+   "addr": [],
    "pins": ["sd_cs", "spi_sck", "spi_mosi", "spi_miso"],
    "released": true
   },
@@ -309,6 +326,7 @@
    "job": "buzzer",
    "bus": "PWM",
    "driver": true,
+   "addr": [],
    "pins": ["buzzer"],
    "released": true
   },
@@ -318,6 +336,7 @@
    "job": "vibe",
    "bus": "GPIO",
    "driver": true,
+   "addr": [],
    "pins": ["vibe"],
    "released": true
   },
@@ -327,6 +346,7 @@
    "job": "led",
    "bus": "GPIO",
    "driver": true,
+   "addr": [],
    "pins": ["led"],
    "released": true
   },
@@ -336,6 +356,7 @@
    "job": "ibutton",
    "bus": "ONEWIRE",
    "driver": true,
+   "addr": [],
    "pins": ["ibutton"],
    "released": true
   },
@@ -345,6 +366,7 @@
    "job": "battery",
    "bus": "ADC",
    "driver": true,
+   "addr": [],
    "pins": ["battery"],
    "released": true
   },
@@ -354,6 +376,7 @@
    "job": "ble",
    "bus": "NONE",
    "driver": true,
+   "addr": [],
    "pins": [],
    "released": true
   }

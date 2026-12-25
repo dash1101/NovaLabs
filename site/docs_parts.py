@@ -59,6 +59,23 @@ WIRES = {
                 ("Resistor 2, one end", "battery", "100k"), ("Resistor 2, other end", "GND", "")],
     "charger": [("Charger B+", "@battery plus", ""), ("Charger B-", "@battery minus", ""), ("Charger OUT-", "GND", ""),
                 ("Charger OUT+", "VSYS", "Through a Schottky diode, its stripe towards the Pico")],
+    # parts whose software is still being written, for the part picker alone. "?" is a wire whose pin is not decided yet
+    "i2c": [("VCC", "3V3", "May be printed VIN or 3V3"), ("GND", "GND", ""), ("SDA", "sda", "Shared"), ("SCL", "scl", "Shared")],
+    "irq": [("IRQ", "?", "It may not be needed")],
+    "meter": [("VIN+", "@the supply", "Plus of the charger you measure"), ("VIN-", "@the gadget", "Plus of what it feeds")],
+    "gauge": [("Battery +", "@battery plus", "It gets its power here"), ("GND", "GND", ""), ("SDA", "sda", "Shared"), ("SCL", "scl", "Shared")],
+    "irled": [("Transistor base", "ir_tx", "Through a resistor"), ("Transistor emitter", "GND", ""), ("LED long leg", "3V3", "Through a resistor"),
+              ("LED short leg", "@", "To the transistor's collector")],
+    "rc522": [("3.3V", "3V3", "Never 5 V"), ("GND", "GND", ""), ("SCK", "spi_sck", "Shared"), ("MOSI", "spi_mosi", "Shared"), ("MISO", "spi_miso", "Shared"),
+              ("SDA (CS)", "?", "The chip select, not the screen's SDA"), ("RST", "3V3", "It can stay high"), ("IRQ", None, "Leave it unconnected")],
+    "rdm": [("5V", "5V", ""), ("GND", "GND", ""), ("TX", "gps_rx", "Through a divider of two resistors, never straight"), ("RX", None, "Leave it unconnected")],
+    "rfm69": [("3.3V", "3V3", "Never 5 V"), ("GND", "GND", ""), ("SCK", "spi_sck", "Shared"), ("MOSI", "spi_mosi", "Shared"), ("MISO", "spi_miso", "Shared"),
+              ("NSS (CS)", "cc_cs", ""), ("DIO2", "cc_gdo0", "The raw signal"), ("RESET", "?", "")],
+    "sx1262": [("3V3 (VCC)", "3V3", "Never 5 V"), ("GND", "GND", ""), ("SCK", "spi_sck", "Shared"), ("MOSI", "spi_mosi", "Shared"), ("MISO", "spi_miso", "Shared"),
+               ("NSS (CS)", "sx_cs", ""), ("RST", "sx_rst", ""), ("BUSY", "?", ""), ("DIO1", "?", ""), ("TXEN, RXEN", None, "Leave them unconnected")],
+    "tft": [("VCC", "@see your board", "Go by what is printed there"), ("GND", "GND", ""), ("SCK (CLK)", "?", ""), ("MOSI (SDA, SDI)", "?", ""), ("DC (RS)", "?", ""), ("CS", "GND", ""),
+            ("RESET", "@the Pico's RUN pin", ""), ("LED (BL)", "@see your board", "The light stays on")],
+    "keys": [("5V", "@not decided yet", "See the voltage above"), ("GND", "GND", ""), ("SDA", "sda", "Shared"), ("SCL", "scl", "Shared")],
 }
 
 COLOR = {"3V3": "red", "5V": "orange", "GND": "gray", "scl": "yellow", "sda": "blue",

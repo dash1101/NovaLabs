@@ -23,6 +23,10 @@ FINDS = {
     "battery": "Battery", "privacy": "Privacy", "dht11": "DHT11", "emergancy": "SOS", "calculater": "Calculator", "pdf": "PDFs",
     "contact": "Socials", "email": "Socials", "support": "Socials", "guides": "Docs", "docs": "Docs", "projects": "Phylax D", "D": "Phylax D",
     "ssh": "SSH from a computer", "badusb": "charging port", "do not disturb": "Quiet hours", "features": "features",
+    "kit": "Phylax D1", "diy": "Phylax D1", "2fa": "Login codes", "torch": "Torch", "stopwatch": "stopwatch",
+    "compass": "Saved places", "price": "for sale", "buy": "Parts and prices", "refund": "Donate", "release date": "for sale", "cost": "Parts and prices",
+    "company": "What is Phylax?", "who made this": "What is Phylax?", "hack": "hacking tool", "soldering": "hard to build", "hiking": "Offline maps",
+    "warranty": "Terms",
 }
 
 
@@ -156,6 +160,46 @@ def main():
         g.wait_for_url("**/docs/d1/music*")
         ok("a guide opens from a guide", not g.evaluate(is_open) and "Music" in g.inner_text("h1"))
 
+        g = page("d1")
+        g.click(".find")
+        g.fill("#s-q", "release date")
+        g.wait_for_selector("#s-hits a")
+        g.keyboard.press("Enter")
+        g.wait_for_url("**/d2*faq-buy")
+        g.wait_for_timeout(500)
+        r = g.evaluate("() => { const d = document.getElementById('faq-buy'), r = d.getBoundingClientRect(); return [d.open, r.top, innerHeight]; }")
+        ok("a question opens with its answer, in view", r[0] and 0 < r[1] < r[2], r)
+
+        # ---- the D1's features
+        with open(os.path.join(ROOT, "site", "data", "d1_features.json"), encoding="utf-8") as f:
+            d1 = [x for g1 in json.load(f)["groups"] for x in g1["features"]]
+        free = sum(not x.get("needs") for x in d1)
+        g = page("d1-features", 390, 844)
+        g.click(".f-chips button[value=free]")
+        ok("only the screen and the knob: those cards, from all groups", g.locator(".f-card:visible").count() == free and g.inner_text("#f-say") == "%d features" % free
+           and not g.locator(".f-need a:visible").count(), g.inner_text("#f-say"))
+        g.click(".f-chips button[value=g-cards]")
+        ok("a group is whole again after that", g.locator(".f-card:visible").count() == g.locator("#g-cards .f-card").count())
+        g.evaluate("() => { location.hash = 'gps'; }")
+        g.wait_for_timeout(200)
+        ok("an address shows a card that was hidden", g.locator("#gps").is_visible())
+        for a1 in sorted(set(g.eval_on_selector_all(".f-go a[href*='d1-sim'], .f-need a", "l => l.map(a => a.getAttribute('href'))"))):
+            want = [x for x in a1.split("parts=")[1].split(",")]
+            t = page(a1.lstrip("./"), 900, 900)
+            if "d1-sim" in a1:
+                t.wait_for_selector("#build:visible")
+                got = t.evaluate("() => document.getElementById('build-change').getAttribute('href')")
+                t.wait_for_timeout(600)                 # the screen has to have a picture by itself, not only after a key
+                lit = t.evaluate("""() => [...document.querySelectorAll('canvas[data-oled]')].filter(c => c.getClientRects().length).map(c => {
+                    const x = document.createElement('canvas'); x.width = 128; x.height = 64; const k = x.getContext('2d'); k.drawImage(c, 0, 0, 128, 64);
+                    const d = k.getImageData(0, 0, 128, 64).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 300) n++; return n; })""")
+                ok("%s: a picture at once" % a1, lit and min(lit) > 30, lit)
+            else:
+                t.wait_for_timeout(300)
+                got = t.evaluate("() => location.hash")
+            ok("%s: that build" % a1, all(x in got for x in want), got)
+            t.context.close()
+
         # ---- every address in the index leads somewhere
         with open(os.path.join(ROOT, "docs", "search.json"), encoding="utf-8") as f:
             index = json.load(f)
@@ -173,16 +217,18 @@ def main():
                 bad.append(e["u"] + " is noindex")
             bad += ["%s#%s" % (e["u"], s[0]) for s in e["s"] + [[frag, 0, 0]] if s[0] and "=" not in s[0] and 'id="%s"' % s[0] not in text]
         ok("every address in the index leads somewhere", not bad, bad[:5])
-        ok("every feature is in it", sum(e.get("y") == "feature" for e in index) == cards)
+        ok("every feature is in it", sum(e.get("y") == "feature" for e in index) == cards and sum(e.get("y") == "d1feature" for e in index) == len(d1))
 
         # ---- without script
         g = page("d2-features", 360, 780, java_script_enabled=False)
         ok("without script all cards are there", g.locator(".f-card:visible").count() == cards)
         ok("and no button that does nothing", not g.locator(".f-bar").is_visible() and not g.locator(".find").is_visible())
         shot(g, "features-noscript")
+        g = page("d1-features", 360, 780, java_script_enabled=False)
+        ok("the same on the D1's", g.locator(".f-card:visible").count() == len(d1) and not g.locator(".f-bar").is_visible())
 
         # ---- sizes and themes
-        for path in ("d2-features", "", "d2", "docs/", "docs/d2/people", "d1-parts"):
+        for path in ("d2-features", "d1-features", "d", "", "d2", "docs/", "docs/d2/people", "d1-parts"):
             for w, h in ((360, 780), (390, 844), (768, 1000), (821, 900), (900, 900), (1080, 900), (1440, 900)):
                 g = page(path, w, h)
                 over = g.evaluate("() => document.documentElement.scrollWidth - innerWidth")
@@ -200,6 +246,10 @@ def main():
                 g.fill("#s-q", "remote")
                 g.wait_for_selector("#s-hits a")
                 shot(g, "search-%d-%s" % (w, theme))
+                g = page("d1-features", w, h, theme)
+                shot(g, "d1-features-%d-%s" % (w, theme))
+                g.evaluate("() => document.getElementById('g-nets').scrollIntoView()")
+                shot(g, "d1-features-%d-%s-nets" % (w, theme))
         # a card has its size before its picture is there, so nothing jumps
         g = page("d2-features")
         sizes = g.eval_on_selector_all(".f-pic img", "l => l.map(i => [i.width, i.height, i.getAttribute('loading'), !!i.alt])")

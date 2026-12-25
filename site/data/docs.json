@@ -28,6 +28,11 @@
         "text": "An early version of its screens, running in your browser."
       },
       {
+        "href": "site:d1-features.html",
+        "title": "What the Phylax D1 can do",
+        "text": "Every feature on a card of its own, and the part it needs."
+      },
+      {
         "href": "site:d2-features.html",
         "title": "What the Phylax D2 can do",
         "text": "Every feature on a card of its own, with a picture."

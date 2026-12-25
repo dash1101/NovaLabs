@@ -70,7 +70,7 @@ DRIVE = """window.drive = (() => {
 
 BREAKS = {
     "the module is told nothing": ("js/sim.js", "return !!m.sim_fit();", "return true;"),
-    "a part goes missing on the way": ("js/sim.js", ".concat(r.choice.parts, ", ".concat(r.choice.parts.slice(0, -1), "),
+    "a part goes missing on the way": ("js/sim.js", ".concat(known, ", ".concat(known.slice(0, -1), "),
     "the pins stay behind": ("js/sim.js", "return m[0] + '=' + m[1]; }))", "return m[0] + '=' + m[1]; }).slice(1))"),
     "a restart forgets the build": ("js/sim.js", "letGo(); start(); if (e.detail)", "letGo(); build = null; start(); if (e.detail)"),
     "a broken link is half believed": ("js/sim.js", "if (r.odd || !s.ok) {", "if (!s.ok) {"),
@@ -79,6 +79,8 @@ BREAKS = {
     "the picker sends an old choice": ("js/d1-parts.js", "a.getAttribute('data-try') + toLink(state)", "a.getAttribute('data-try') + toLink(starter())"),
     "always the D-pad in front": ("js/sim.js", "choose(!build || of('input') === 'dpad');", "choose(true);"),
     "the software takes a D-pad for a knob": ("js/sim.js", "m.sim_pad(isPad ? 1 : 0)", "m.sim_pad(0)"),
+    "the module is told of a part nobody wrote software for": ("js/sim.js", "return later.indexOf(id) < 0; })", "return true; })"),
+    "nobody says what is left out": ("js/sim.js", "$('build-coming').hidden = !later.length;", "$('build-coming').hidden = true;"),
     "the words name other parts": ("js/sim.js", "parts.map(function (p) { return p.short; })", "parts.map(function (p) { return p.short; }).reverse()"),
     "the choice is written down": ("js/sim.js", "  readBuild();\n  showBuild();\n", "  readBuild();\n  showBuild(); localStorage.setItem('build', location.hash);\n"),
     "the choice is sent": ("js/sim.js", "  readBuild();\n  showBuild();\n", "  readBuild();\n  showBuild(); fetch('d1-sim.html?' + location.hash.slice(1));\n"),
@@ -164,6 +166,23 @@ class Builds(sim.Run):
         self.ok(p.evaluate("location.hash") == want, "the recommended set: " + p.evaluate("location.hash"))
         self.device(want)
         self.has(["ssd1309", "ec11", "cc1101", "sx1276"], what="the recommended set")
+
+        # Parts whose software is still being written: the simulator opens without them, says so, and keeps them for the way back.
+        soon = [i for i in self.part if self.part[i].get("coming")]
+        for own, shown in ((["dht22", "scd4x", "rc522"], ["ssd1309", "dpad", "cc1101", "led"]), (["ili9341"], ["ssd1309", "ec11", "cc1101"])):
+            if not set(own) <= set(soon):
+                continue
+            want = self.link([i for i in shown if own != ["ili9341"] or i != "ssd1309"] + own)
+            p.goto("about:blank"); p.goto(self.base + "d1-parts.html" + want)
+            p.click(".d1p-panel [data-try]"); p.wait_for_url("**/d1-sim*"); self.awake()
+            self.has(shown, what="with " + " ".join(own))
+            said = p.inner_text("#build-coming")
+            self.ok(p.locator("#build-coming").is_visible() and all(self.part[i]["short"] in said for i in own), "the simulator does not say what is left out: " + said)
+            self.ok(("in its place" in said) == (own == ["ili9341"]), "about the other screen: " + said)
+            p.click("#build-change"); p.wait_for_url("**/d1-parts*")
+            self.ok(p.evaluate("location.hash") == want, "a part in development is lost on the way back")
+        self.device(self.link(["ssd1309", "ec11"]))
+        self.ok(not p.locator("#build-coming").is_visible(), "it speaks of parts in development, and there are none")
 
         # From the picker to the simulator, a restart, and back, with the choice kept each time.
         p.goto(self.base + "d1-parts.html")

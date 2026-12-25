@@ -5,7 +5,7 @@
 .sim-build li { padding: 5px 11px; border-radius: 999px; background: var(--ink-3); color: var(--text); font-size: .88rem; line-height: 1.35; }
 .sim-build-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 13px; }
 .sim-build-go a { display: inline-flex; align-items: center; text-decoration: none; }
-#build-say { font-weight: 600; color: var(--text); } #build-warn { margin-top: 10px; color: var(--note); font-size: .92rem; }
+#build-say { font-weight: 600; color: var(--text); } #build-warn, #build-coming { margin-top: 10px; color: var(--note); font-size: .92rem; }
 .sim-note ul { margin: 8px 0 0; padding-left: 1.2em; color: var(--dim); font-size: .96rem; display: grid; gap: 4px; }
 .sim-note ul:empty, .sim-note p:empty { display: none; }
 .sim-note p + div, .sim-note div + p { margin-top: 8px; }

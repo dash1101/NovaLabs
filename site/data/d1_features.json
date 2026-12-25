@@ -1,0 +1,610 @@
+{
+ "about": "The cards of the page d1-features: what the released Phylax D1 package does, and nothing newer. site/d1_features.py says what each field is.",
+ "version": "1.9.0",
+ "groups": [
+  {
+   "id": "signals",
+   "title": "Remotes and messages",
+   "text": "What the add-on radios hear and send.",
+   "features": [
+    {
+     "id": "record",
+     "name": "Record a remote",
+     "line": "Records the button of your own simple remote, and sends it again. Remotes that change their code each time will not work.",
+     "alt": "After a recording: how many pulses it has, with Replay and Save under it",
+     "needs": [
+      "cc1101"
+     ],
+     "run": "desk",
+     "guide": "mod-subghz#record-and-replay",
+     "where": "Signals, Sub-GHz",
+     "keys": "sel ccw*8 sel w3000 sel w9000",
+     "words": "sub-ghz subghz cc1101 433 doorbell capture replay rf radio"
+    },
+    {
+     "id": "codes",
+     "name": "Your own codes",
+     "line": "Give a recording a name, keep it in a list, and send, rename or delete it from there.",
+     "alt": "The menu of a saved code: Fire, Info, Rename and Delete",
+     "needs": [
+      "cc1101"
+     ],
+     "run": "desk",
+     "guide": "mod-subghz#record-and-replay",
+     "where": "Signals, Sub-GHz",
+     "keys": "sel ccw*8 sel w3000 sel w9000 cw*2 sel hold w1500 cw sel w500 sel",
+     "words": "sub-ghz subghz library saved codes send"
+    },
+    {
+     "id": "flipper",
+     "name": "Flipper Zero files",
+     "line": "Plays .sub files from a Flipper Zero, both raw recordings and six common kinds of code, and saves its own in that format.",
+     "alt": "The library of saved codes",
+     "needs": [
+      "cc1101"
+     ],
+     "run": "desk",
+     "guide": "flipper-map",
+     "where": "Signals, Sub-GHz",
+     "keys": "sel ccw*8 sel w3000 sel w9000 cw*2 sel hold w1500 cw sel w500",
+     "words": "sub nfc import export princeton came nice holtek linear"
+    },
+    {
+     "id": "messages",
+     "name": "Messages without a network",
+     "line": "Sends short texts straight to another D1 over LoRa. They are not encrypted, and the other one has to be listening.",
+     "alt": "A message that was just sent, with the buttons Send and Listen",
+     "needs": [
+      "sx1276"
+     ],
+     "run": "desk",
+     "guide": "mod-lora#send-messages",
+     "keys": "sel ccw*10 sel w3000 sel cw sel w5000",
+     "words": "lora text chat sx1276 off grid walkie talkie long range"
+    },
+    {
+     "id": "lora",
+     "name": "Test the range",
+     "line": "One D1 sends, the other listens and shows how strong it was.",
+     "alt": "The LoRa page: the radio, its setting, Listen and Send",
+     "needs": [
+      "sx1276"
+     ],
+     "run": "desk",
+     "guide": "mod-lora#test-it",
+     "where": "Signals, LoRa",
+     "keys": "sel ccw*9 sel w3000",
+     "words": "lora signal rssi link distance sx1276"
+    },
+    {
+     "id": "ir",
+     "name": "Spot a TV remote",
+     "line": "Tells you that a remote was pressed, and nothing more yet. It cannot learn or send.",
+     "alt": "The infrared page is waiting for a signal",
+     "needs": [
+      "vs1838b"
+     ],
+     "run": "desk",
+     "guide": "mod-ir",
+     "where": "Signals, Infrared",
+     "keys": "sel ccw*7 sel w1000",
+     "words": "infrared ir remote tv vs1838b"
+    }
+   ]
+  },
+  {
+   "id": "nets",
+   "title": "Wi-Fi and Bluetooth",
+   "text": "Both are on the Pico 2 W, so there is nothing to add.",
+   "features": [
+    {
+     "id": "wifi",
+     "name": "Join Wi-Fi",
+     "line": "Finds the networks around you and joins yours. It remembers up to four.",
+     "alt": "A list of networks with their strength",
+     "run": "board",
+     "guide": "wifi#join-a-network",
+     "where": "Networks, Wi-Fi",
+     "keys": "sel sel w6000 sel w7000",
+     "words": "wi-fi scan network password join connect internet"
+    },
+    {
+     "id": "lan",
+     "name": "Who is on my network",
+     "line": "Lists the devices in your network that answer a ping.",
+     "alt": "The LAN page after a scan: this device, marked me",
+     "run": "board",
+     "guide": "wifi#see-what-is-on-your-network",
+     "where": "Networks, Who is here",
+     "keys": "sel ccw*1 sel w1000 sel w20000",
+     "words": "lan ping ip devices router scan network"
+    },
+    {
+     "id": "wardrive",
+     "name": "Survey access points",
+     "line": "Writes down each Wi-Fi access point you pass, in the format WiGLE takes. It only listens.",
+     "alt": "Ten access points after a few passes",
+     "run": "desk",
+     "guide": "wifi#map-access-points-with-wardrive",
+     "where": "Networks, Wi-Fi log",
+     "keys": "sel ccw*5 sel w1000 sel w12000",
+     "words": "wardrive wardriving wigle map csv log"
+    },
+    {
+     "id": "ble",
+     "name": "Bluetooth around you",
+     "line": "Lists the Bluetooth devices nearby, with the closest first.",
+     "alt": "Bluetooth devices with their signal",
+     "run": "board",
+     "guide": "bluetooth#see-what-is-nearby",
+     "where": "Networks, Bluetooth, Nearby",
+     "keys": "sel ccw*2 sel w16000",
+     "words": "ble scan bluetooth headphones watch"
+    },
+    {
+     "id": "locate",
+     "name": "Find a lost gadget",
+     "line": "Walk around and watch: it says warmer when you get closer to a Bluetooth device.",
+     "alt": "A bar with the signal of one device, and the word far",
+     "run": "desk",
+     "guide": "bluetooth#find-a-lost-gadget",
+     "where": "Networks, Bluetooth, Nearby",
+     "keys": "sel ccw*2 sel w16000 cw sel sel w8000",
+     "words": "locate find lost headphones tracker bluetooth"
+    },
+    {
+     "id": "radar",
+     "name": "Radar",
+     "line": "Keeps scanning for Bluetooth devices, and can tell you when a new one appears.",
+     "alt": "The Radar page with devices that come and go",
+     "run": "tests",
+     "guide": "bluetooth#keep-looking-with-radar",
+     "where": "Networks, Bluetooth, Radar",
+     "keys": "sel ccw*3 sel w20000",
+     "words": "bluetooth watch new device alert ble"
+    },
+    {
+     "id": "presence",
+     "name": "Who is home",
+     "line": "Give your things a name, and it shows which are here and which are away while the page is open.",
+     "alt": "The Presence page",
+     "run": "tests",
+     "guide": "bluetooth#know-who-is-home-with-presence",
+     "where": "Networks, Bluetooth, Presence",
+     "keys": "sel ccw*4 sel w14000",
+     "words": "presence bluetooth named home away"
+    },
+    {
+     "id": "ping",
+     "name": "Ping your phone",
+     "line": "Makes your own phone show the card it shows for new earbuds, for ten seconds.",
+     "alt": "Ping a phone, with a choice of iPhone or Android",
+     "run": "desk",
+     "guide": "bluetooth#ping-a-phone",
+     "keys": "sel ccw*2 sel w16000 sel",
+     "words": "bluetooth pairing popup iphone android"
+    },
+    {
+     "id": "music",
+     "name": "Music",
+     "line": "Plays WAV files to a Bluetooth speaker. A memory card gives it room for more than a song.",
+     "alt": "The Media page: the speaker, what is playing, and three choices",
+     "run": "desk",
+     "guide": "music",
+     "keys": "ccw*2 sel ccw*6 sel w6000",
+     "words": "media player speaker headphones wav song"
+    },
+    {
+     "id": "incognito",
+     "name": "Radios off",
+     "line": "One switch turns Wi-Fi and Bluetooth off, and they stay off after a restart.",
+     "alt": "The power menu with the line Incognito",
+     "run": "tests",
+     "guide": "settings#turn-wi-fi-and-bluetooth-off",
+     "where": "System, Power",
+     "keys": "homehold cw*3",
+     "words": "incognito airplane mode privacy radio off"
+    }
+   ]
+  },
+  {
+   "id": "cards",
+   "title": "Cards and keys",
+   "text": "Read what is yours.",
+   "features": [
+    {
+     "id": "nfc",
+     "name": "Read a card",
+     "line": "Shows the number of a tap card or tag, and what kind it is.",
+     "alt": "A card that was read: its number and its kind",
+     "needs": [
+      "pn532"
+     ],
+     "run": "newer",
+     "guide": "mod-nfc#read-a-card",
+     "where": "Signals, NFC cards",
+     "keys": "sel ccw*6 sel w1000 sel w9000",
+     "words": "nfc rfid mifare ntag tag pn532 13.56"
+    },
+    {
+     "id": "dump",
+     "name": "Save a card",
+     "line": "Saves what is on a tag, or on a card with well-known keys, as a file that a Flipper Zero reads too.",
+     "alt": "A card that was saved, with the name of its file",
+     "needs": [
+      "pn532"
+     ],
+     "run": "newer",
+     "guide": "mod-nfc#save-a-card",
+     "where": "Signals, NFC cards",
+     "keys": "sel ccw*6 sel w1000 sel w9000 cw sel w12000",
+     "words": "nfc dump backup mifare classic ntag ultralight flipper"
+    },
+    {
+     "id": "ibutton",
+     "name": "Read a contact key",
+     "line": "Shows the number of a round metal key, the DS1990 kind.",
+     "alt": "The iButton app in the Tools folder, with a line through it: no reader is there yet",
+     "needs": [
+      "ds1990"
+     ],
+     "run": "desk",
+     "guide": "mod-ibutton",
+     "where": "Apps, iButton",
+     "keys": "ccw*2 sel ccw*16",
+     "words": "ibutton dallas ds1990 1-wire key"
+    }
+   ]
+  },
+  {
+   "id": "sense",
+   "title": "Place, weather and power",
+   "text": "Small sensors that you can add.",
+   "features": [
+    {
+     "id": "gps",
+     "name": "Where you are",
+     "line": "Shows your position, and saves places. This version may miss much of what a GPS sends.",
+     "alt": "A position, with height, speed and time",
+     "needs": [
+      "neo-m8n"
+     ],
+     "run": "desk",
+     "guide": "mod-gps",
+     "where": "Tools, GPS",
+     "keys": "ccw sel sel w6000",
+     "words": "gps position satellites waypoint map"
+    },
+    {
+     "id": "gpsclock",
+     "name": "The time from the sky",
+     "line": "Sets the clock from the satellites, far away from any Wi-Fi.",
+     "alt": "The question whether to set the clock from the GPS",
+     "needs": [
+      "neo-m8n"
+     ],
+     "run": "desk",
+     "guide": "mod-gps#set-the-clock",
+     "where": "Tools, GPS",
+     "keys": "ccw sel sel w6000 hold w400",
+     "words": "gps clock time utc sync"
+    },
+    {
+     "id": "climate",
+     "name": "Warm and damp",
+     "line": "Measures the temperature and the humidity of the room.",
+     "alt": "Temperature and humidity in large digits",
+     "needs": [
+      "dht11"
+     ],
+     "run": "desk",
+     "guide": "mod-dht11",
+     "where": "Tools, Climate",
+     "keys": "ccw sel ccw*1 sel w6000",
+     "words": "dht11 temperature humidity sensor weather climate"
+    },
+    {
+     "id": "battery",
+     "name": "Battery level",
+     "line": "Runs without a cable, and shows how full the battery is.",
+     "alt": "The Battery app in the Sensors folder, with a line through it: nothing measures the battery yet",
+     "needs": [
+      "divider"
+     ],
+     "run": "desk",
+     "guide": "mod-battery",
+     "keys": "ccw sel ccw*2",
+     "words": "lipo power charge percent voltage tp4056"
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "title": "Everyday tools",
+   "text": "Small helpers that need nothing but the screen and the knob.",
+   "features": [
+    {
+     "id": "totp",
+     "name": "Login codes",
+     "line": "Shows the six digits that a website asks for when you sign in, like an app on your phone.",
+     "alt": "The TOTP page before the first account",
+     "run": "tests",
+     "guide": "apps#two-factor-codes-totp",
+     "where": "Apps, Login codes",
+     "keys": "ccw*2 sel ccw*9 sel w2000",
+     "words": "totp 2fa two factor authenticator otp google"
+    },
+    {
+     "id": "clock",
+     "name": "Clock and stopwatch",
+     "line": "The time in large digits, set over Wi-Fi. Turn the knob for a stopwatch that keeps running when you leave.",
+     "alt": "The clock in large digits",
+     "run": "tests",
+     "guide": "apps#small-apps",
+     "where": "Tools, Clock",
+     "keys": "ccw sel ccw*3 sel w1000",
+     "words": "time stopwatch watch"
+    },
+    {
+     "id": "timer",
+     "name": "Timer",
+     "line": "Counts down from 15 seconds up to an hour, then tells you. Keep it open while it runs.",
+     "alt": "A timer set to one minute",
+     "run": "tests",
+     "guide": "apps#small-apps",
+     "where": "Tools, Timer",
+     "keys": "ccw*2 sel ccw*10 sel w900",
+     "words": "countdown kitchen alarm"
+    },
+    {
+     "id": "torch",
+     "name": "Torch",
+     "line": "Turns the whole screen white. Turn the knob to set how bright.",
+     "alt": "The Torch page with its level",
+     "run": "tests",
+     "guide": "apps#small-apps",
+     "where": "Tools, Torch",
+     "keys": "ccw*2 sel ccw*11 sel w900",
+     "words": "flashlight light lamp"
+    },
+    {
+     "id": "small",
+     "name": "Dice, counter and numbers",
+     "line": "Roll a die with up to 100 sides, count things, or see a number in hex and binary.",
+     "alt": "A die that was just rolled",
+     "run": "tests",
+     "guide": "apps#small-apps",
+     "where": "Apps, Dice",
+     "keys": "ccw*2 sel ccw*12 sel w500 sel w1500",
+     "words": "dice counter base conv hex binary decimal random game"
+    },
+    {
+     "id": "files",
+     "name": "Files",
+     "line": "Look through the files on the board, read them, and delete what you no longer need.",
+     "alt": "The board and the memory card, with the room on each",
+     "run": "tests",
+     "guide": "files",
+     "where": "Tools, Files",
+     "keys": "ccw*2 sel sel w2000",
+     "words": "folder storage browse delete read drag studio usb drive"
+    },
+    {
+     "id": "sd",
+     "name": "Files from a card",
+     "line": "Opens songs, scripts and codes from a microSD card. It cannot write to one.",
+     "alt": "The memory card, chosen, with its 28 GB",
+     "needs": [
+      "microsd"
+     ],
+     "run": "desk",
+     "guide": "mod-sd",
+     "where": "Tools, Files",
+     "keys": "ccw*2 sel sel w2000 cw",
+     "words": "microsd memory card fat32"
+    },
+    {
+     "id": "badusb",
+     "name": "Types for you",
+     "line": "Plugged in over USB, it types a saved script into a computer. Only use it on one you may use.",
+     "alt": "The BadUSB page: the keyboard is ready, and a list of scripts begins with hello.txt",
+     "run": "desk",
+     "guide": "badusb",
+     "where": "Apps, BadUSB",
+     "keys": "ccw*2 sel ccw*15 sel w1500 cw",
+     "words": "badusb ducky duckyscript keyboard hid usb payload"
+    },
+    {
+     "id": "ownapp",
+     "name": "Make your own app",
+     "line": "A small text file is enough for an icon of your own, with a list of commands behind it.",
+     "alt": "An app made from a text file, with four commands: Tasks, Storage, Memory and Packages",
+     "run": "tests",
+     "guide": "own-app",
+     "where": "Apps",
+     "keys": "ccw*3 sel ccw*11 sel w1500",
+     "words": "napp app custom icon develop write"
+    },
+    {
+     "id": "scripts",
+     "name": "Scripts",
+     "line": "Runs a list of commands that you wrote once, with one press.",
+     "alt": "The Scripts page and the folder it looks in",
+     "run": "tests",
+     "guide": "apps#scripts",
+     "where": "Apps, Scripts",
+     "keys": "ccw*2 sel ccw*4 sel w900",
+     "words": "rps automate batch commands"
+    },
+    {
+     "id": "shell",
+     "name": "Command line",
+     "line": "RPCortex's own command line, right on the small screen. From a computer it has more room.",
+     "alt": "The Shell with a command that was typed",
+     "run": "tests",
+     "guide": "apps#the-shell",
+     "where": "Tools, Command line",
+     "keys": "ccw*2 sel ccw*1 sel w900",
+     "words": "terminal shell console ssh cli commands"
+    },
+    {
+     "id": "commands",
+     "name": "Ready-made questions",
+     "line": "Twelve commands you do not have to type, such as memory, storage and pins. They only look.",
+     "alt": "A list: System info, Phylax status, Memory and more",
+     "run": "tests",
+     "guide": "apps#commands-without-typing",
+     "keys": "ccw*2 sel ccw*7 sel w900",
+     "words": "commands info status memory pins"
+    },
+    {
+     "id": "store",
+     "name": "App Store",
+     "line": "Finds more programs for RPCortex and installs them over Wi-Fi.",
+     "alt": "A list of packages; a star marks what is installed",
+     "run": "tests",
+     "guide": "apps#the-app-store",
+     "where": "Apps, Get apps",
+     "keys": "ccw*2 sel ccw*5 sel w5000",
+     "words": "packages install download apps get"
+    }
+   ]
+  },
+  {
+   "id": "device",
+   "title": "The device itself",
+   "text": "Make it yours, and see how it is doing.",
+   "features": [
+    {
+     "id": "home",
+     "name": "Three home screens",
+     "line": "Folders, one big ring of apps, or a plain list. Hide what you do not use and keep favorites in front.",
+     "alt": "The home screen with the folder Wireless in the middle",
+     "run": "board",
+     "guide": "controls#the-home-screen",
+     "keys": "w10",
+     "words": "launcher folders gallery menu favorites hide layout"
+    },
+    {
+     "id": "homeset",
+     "name": "Name it",
+     "line": "Give the device a name, and choose how it tells you that something happened.",
+     "alt": "The settings of the home screen",
+     "run": "tests",
+     "guide": "settings#home",
+     "keys": "ccw*3 sel ccw*7 sel w1000",
+     "words": "name home notify buzz settings"
+    },
+    {
+     "id": "display",
+     "name": "Screen",
+     "line": "Brightness, when it goes dim and dark, and light on dark or the other way round.",
+     "alt": "The Display settings: Brightness, Dim After, Screen Off and Invert",
+     "run": "tests",
+     "guide": "settings#display",
+     "where": "System, Settings, Screen",
+     "keys": "ccw*3 sel ccw*6 sel w1000",
+     "words": "brightness dim invert oled contrast ssd1309 sh1106"
+    },
+    {
+     "id": "lock",
+     "name": "Lock",
+     "line": "A PIN or a password for the screen, by hand or after a while. It does not protect the files.",
+     "alt": "The Security settings: the kind of lock, the code and Auto-Lock",
+     "run": "tests",
+     "guide": "settings#lock-the-screen",
+     "where": "System, Settings, Lock",
+     "keys": "ccw*3 sel ccw*9 sel w1000",
+     "words": "pin password security auto-lock privacy"
+    },
+    {
+     "id": "power",
+     "name": "Power menu",
+     "line": "Hold Home for sleep, restart, screen off or lock, from any page.",
+     "alt": "The power menu",
+     "run": "tests",
+     "guide": "controls#the-power-menu",
+     "where": "System, Power",
+     "keys": "homehold",
+     "words": "sleep reboot shut down off standby"
+    },
+    {
+     "id": "alerts",
+     "name": "Alerts",
+     "line": "Banners when something happened. The last twenty stay in a list until you restart.",
+     "alt": "A banner over the timer: Timer done",
+     "run": "tests",
+     "guide": "apps#messages-from-the-device",
+     "where": "System, Alerts",
+     "keys": "ccw*2 sel ccw*10 sel w500 ccw*3 sel w16200",
+     "words": "notifications banner messages list log"
+    },
+    {
+     "id": "feel",
+     "name": "Hear it, feel it, see it",
+     "line": "A buzzer, a small motor or a light tells you that a timer ran out or a message came.",
+     "alt": "The settings Notify, Alert LED and Buzz",
+     "needs": [
+      "piezo"
+     ],
+     "run": "desk",
+     "guide": "mod-buzzer",
+     "keys": "ccw*3 sel ccw*7 sel w1000 cw*6",
+     "words": "buzzer vibration motor led beep haptic"
+    },
+    {
+     "id": "updates",
+     "name": "Updates over Wi-Fi",
+     "line": "Checks for a new version of the D1 and of RPCortex. If a new RPCortex does not start, the old one comes back.",
+     "alt": "The Updates page: both are up to date",
+     "run": "board",
+     "guide": "update",
+     "where": "System, Device, Updates",
+     "keys": "ccw*3 sel ccw*4 sel w9000",
+     "words": "upgrade ota version new"
+    },
+    {
+     "id": "hardware",
+     "name": "Which part answers",
+     "line": "Lists every part it knows, and says if it is there.",
+     "alt": "The Hardware page with the state of each part",
+     "run": "tests",
+     "guide": "apps#when-you-want-to-look-inside",
+     "where": "System, Device, Hardware",
+     "keys": "ccw*3 sel sel w2000",
+     "words": "modules scan pins detect parts test"
+    },
+    {
+     "id": "check",
+     "name": "Checks itself",
+     "line": "Nine quick tests of the whole device, and simple fixes for what is stuck.",
+     "alt": "The results of the system check",
+     "run": "tests",
+     "guide": "apps#when-you-want-to-look-inside",
+     "keys": "ccw*3 sel ccw*2 sel w9000",
+     "words": "sys check repair diagnose fix test"
+    },
+    {
+     "id": "look",
+     "name": "See what it is doing",
+     "line": "Network, memory and load, what is running, and the last sixty lines of the log.",
+     "alt": "The Resources page: address, memory and load",
+     "run": "tests",
+     "guide": "apps#when-you-want-to-look-inside",
+     "keys": "ccw*2 sel ccw*2 sel w2000",
+     "words": "resources tasks logs cpu ram memory load monitor"
+    },
+    {
+     "id": "pins",
+     "name": "Any pin, three screens",
+     "line": "Works with three kinds of screen, and nearly every wire can go to another pin with one command.",
+     "alt": "The Versions page: the board, RPCortex and the Phylax D1",
+     "run": "tests",
+     "guide": "wiring",
+     "keys": "ccw*3 sel ccw*10 sel cw sel w800",
+     "words": "pins wiring gpio custom screen display board profile"
+    }
+   ]
+  }
+ ]
+}

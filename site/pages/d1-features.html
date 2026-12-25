@@ -1,0 +1,21 @@
+---
+title: Phylax D1 Features
+description: Everything the Phylax D1, the DIY handheld, does today, one card each: remotes, Wi-Fi, Bluetooth, cards, GPS, login codes and more, and which part each one needs.
+nav: d1
+path: d1-features.html
+scripts: js/d2-features.js
+---
+<main>
+<section class="wrap page-head f-top">
+  <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Phylax D1, the DIY handheld</div>
+  <h1>What it can do today</h1>
+  <p class="lede">{{d1_feature_count}} features, one card each. {{d1_feature_free}} of them need only a <span class="nw">Pico 2 W</span>, the screen, and the knob with its two buttons. For the others you add a part.</p>
+  <p class="f-honest">This is version {{d1_feature_version}}, the one you can install now, and the pictures are its own screens. Each card says whether it has run on a real board or in tests on a computer. The simulator has a newer version, so its menus look different.</p>
+  <div class="actions"><a class="btn btn-primary" href="{{root}}d1-parts.html">Pick your parts</a><a class="btn btn-ghost" href="{{root}}d1-sim.html">Try the D1</a><a class="btn btn-ghost" href="{{root}}d1.html">About the D1</a><a class="btn btn-ghost" href="{{root}}docs/d1/index.html">Docs</a></div>
+</section>
+<div class="f-bar" id="f-bar"><div class="wrap"><div class="f-chips" role="group" aria-label="Show only">{{d1_feature_filters}}</div></div></div>
+<p class="vh" id="f-say" role="status"></p>
+<div class="wrap f-all f-d1" id="f-all">{{d1_feature_cards}}
+  <p class="f-end">More parts are planned. The <a href="{{root}}d1-parts.html">part picker</a> marks them &ldquo;In development&rdquo;.</p>
+</div>
+</main>
