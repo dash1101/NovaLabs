@@ -911,10 +911,9 @@
     {
      "id": "standby",
      "name": "Standby",
-     "line": "Designed to close everything but LoRa, to save power. The device part is still in development.",
+     "line": "Closes everything and darkens the screen until you press Power. The part for the device is still in development.",
      "alt": "The question whether to go to standby",
-     "newer": true,
-     "press": "Wake it from Standby",
+     "press": "Standby",
      "guide": "everyday#the-power-menu",
      "words": "sleep wake low power off power menu restart deep sleep"
     }

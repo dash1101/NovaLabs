@@ -5,7 +5,7 @@ describes its software as it runs in the simulator.
 
 {{fcc}}
 
-**See it:** in the [D2 simulator](https://phylaxlabs.app/d2-sim/), press **Hold the power button**, **Wake it from Standby**, **Run the battery low**, **Read a web page**, **Read a
+**See it:** in the [D2 simulator](https://phylaxlabs.app/d2-sim/), press **Hold the power button**, **Standby**, **Run the battery low**, **Read a web page**, **Read a
 PDF** or **Look at pictures**. **Open your own picture or PDF** shows one of yours. It is read in the page and never sent.
 
 ## The power menu
@@ -15,17 +15,15 @@ Hold **Power** for about a second.
 | Choice | What it does |
 |---|---|
 | **Deep sleep** | Closes everything and turns the radios off. No message comes in and no timer rings. Hold Power for a second to start again |
-| **Standby** | Still in development on the device. It is designed to close everything but LoRa. A short press of Power ends it |
+| **Standby** | Closes everything and darkens the screen. A short press of Power ends it. The part for the device is still in development |
 | **Restart** | Closes everything and starts again. Settings, files and messages stay |
 | **Safe mode** | Starts with the interface alone |
 | **SOS** | Asks for help from people nearby. Read [how it works](people.md#sos) first |
 
 Before it closes anything, it lists what would end, for example a running timer.
 
-**Standby** is offered while the radios are on and Messages is running. No timer rings in it, and nothing of yours is sent.
-
-In the simulator, a contact can wake the D2 from standby. That shows how it is meant to work. The part that does it on the device is still in development, and nothing of it
-has run on hardware, so do not count on being reached in standby.
+**Standby** is offered while the radios are on and Messages is running. No timer rings in it, and nothing of yours is sent. Do not count on a message,
+a ring or an SOS waking it.
 
 ## Two or three presses of Power
 

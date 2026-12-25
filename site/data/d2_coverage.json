@@ -282,7 +282,7 @@
   "demo:Find the satellites": "gps",
   "demo:Find a friend on the map": "friend",
   "demo:Hold the power button": "powermenu",
-  "demo:Wake it from Standby": "standby",
+  "demo:Standby": "standby",
   "demo:Run the battery low": "saver",
   "demo:Get an SOS": "sosin",
   "demo:Look at the lock screen": "notices",

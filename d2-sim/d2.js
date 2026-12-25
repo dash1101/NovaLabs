@@ -462,14 +462,12 @@ const TRY = {
     await d.sleep(2200); await d.tap(OK, 700); await d.tap(OK, 1500); if (d.alive() && text(sim.sim_title()) === 'Person') await d.tap(OK, 300);
   },
   power: async (d) => { await d.hold(POWER, 900); },
-  standby: async (d) => {                        // everything closes but LoRa; then Juniper writes, and the message wakes it
+  standby: async (d) => {                        // everything closes, the screen goes dark, and the power button wakes it
     if (!radios) setRadios(true);
     await d.open(); await d.hold(POWER, 900); await d.sleep(500);
     await d.tap(DOWN, 500); await d.tap(OK, 1800); await d.tap(RIGHT, 400); await d.tap(OK, 7500);
     if (!d.alive()) return;
-    sim.sim_says(); await d.sleep(9000);
-    if (d.alive() && sim.sim_dark()) await d.tap(RIGHT, 900);
-    await d.tap(DOWN, 300);
+    await d.sleep(1500); await d.tap(POWER, 900);
   },
   saver: async (d) => {                          // 20 percent: battery saver comes on by itself, and its page says what it does
     await d.open(); sim.sim_battery(20, 0); await d.sleep(3800);

@@ -40,14 +40,14 @@ export const SCENES = {
     go: async (d) => { await d.open('Wireless', 'Sub-GHz'); await d.wait(4600); },
     loop: async (d) => { await d.wait(2400); await d.tap(OK, 3600); await d.tap(OK, 4200); }
   },
-  lora: { go: async (d) => { await d.open('Wireless', 'LoRa'); await d.wait(2200); }, loop: (d) => d.wait(45000) },
+  lora: { go: async (d) => { await d.open('Messages'); await d.row('Radio'); await d.tap(OK, 2200); d.expect('LoRa'); }, loop: (d) => d.wait(45000) },
   nfc: {                                                          // reads a card, then opens and closes its details
     go: async (d) => { await d.open('Wireless', 'NFC'); await d.wait(3400); await d.tap(RIGHT, 500); await d.tap(RIGHT, 700); },
     loop: async (d) => { await d.wait(2200); await d.tap(OK, 4200); await d.tap(OK, 2400); }
   },
   lf: tag(1),
   ibutton: tag(2),
-  gps: { go: async (d) => { await d.open('Sensors', 'GPS'); await d.wait(4200); }, loop: async (d) => { await d.wait(4200); await d.tap(RIGHT, 4200); await d.tap(LEFT, 400); } },
+  gps: { go: async (d) => { await d.open('Apps', 'Maps'); await d.wait(3400); await d.tap(OK, 400); for (let i = 0; i < 7; i++) await d.tap(RIGHT, 200); await d.tap(OK, 1000); d.expect('Maps settings'); await d.row('GPS'); await d.tap(OK, 4200); d.expect('GPS'); }, loop: async (d) => { await d.wait(4200); await d.tap(RIGHT, 4200); await d.tap(LEFT, 400); } },
   ir: {
     go: async (d) => { await d.open('Wireless', 'Infrared'); await d.wait(400); await d.tap(OK, 900); d.expect('Remote'); },
     loop: async (d) => { await d.wait(1500); await d.tap(OK, 1500); await d.tap(DOWN, 600); await d.tap(OK, 700); await d.tap(OK, 700); await d.tap(OK, 1500); await d.tap(RIGHT, 700); await d.tap(OK, 1900); }
@@ -75,7 +75,7 @@ export const SCENES = {
     }
   },
   wardrive: { go: async (d) => { await d.open('Sensors', 'Wardrive'); await d.tap(OK, 9000); }, loop: (d) => d.wait(45000) },
-  tailnet: { go: async (d) => { await d.open('Tools', 'Tailnet'); await d.wait(2200); }, loop: async (d) => { await d.wait(1800); for (let i = 0; i < 3; i++) await d.tap(DOWN, 900); await d.wait(2400); } },
+  tailnet: { go: async (d) => { await d.open('System', 'Settings'); await d.row('Tailnet'); await d.tap(OK, 3000); d.expect('Tailnet'); }, loop: async (d) => { await d.wait(1800); for (let i = 0; i < 3; i++) await d.tap(DOWN, 900); await d.wait(2400); } },
   shell: {
     go: async (d) => { await d.open('Tools', 'Shell'); await d.wait(400); await d.type('uptime\nps\n', 60); await d.wait(700); },
     loop: async (d) => { await d.wait(1500); await d.type('wifi\n', 140); await d.wait(1500); await d.type('meminfo\n', 140); await d.wait(4200); }
