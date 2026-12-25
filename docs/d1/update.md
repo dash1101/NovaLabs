@@ -1,5 +1,8 @@
 # Update or remove
 
+> **The Phylax D1's software is being rebuilt.** The old version can't be installed right now, and the new one will be back here soon.
+> A D1 that already has it keeps working.
+
 ## See if there is an update
 
 Open **Updates** in **System**. It checks both the Phylax D1 and RPCortex over Wi-Fi.

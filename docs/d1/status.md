@@ -1,5 +1,8 @@
 # What works today
 
+> **The Phylax D1's software is being rebuilt.** The old version can't be installed right now, and the new one will be back here soon.
+> A D1 that already has it keeps working.
+
 This is where the Phylax D1 stands in version 1.9.0, the one `pkg install phylaxd1` gives you. It
 runs on RPCortex v2, on a Raspberry Pi Pico 2 W.
 

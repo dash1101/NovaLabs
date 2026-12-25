@@ -5,6 +5,8 @@ written in MicroPython for RPCortex v1. Its last version is 0.88.0.
 
 > **This build is archived.** It gets no more updates or fixes. This page stays for people who still run it.
 
+> **It can't be installed right now either.** Its package is off the list while the new software is rebuilt.
+
 **Building a Phylax D1 today? Use a Pico 2 W and the new software.** The new D1 software does not run on an **ESP32-S3** yet.
 
 > **They do not mix.** Files such as `.sub` and `.nfc` work in both. Settings and Python apps do not.

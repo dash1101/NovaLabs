@@ -1,5 +1,8 @@
 # Install the software
 
+> **The Phylax D1's software is being rebuilt.** The old version can't be installed right now, and the new one will be back here soon.
+> A D1 that already has it keeps working.
+
 There are two steps. First you put RPCortex, the operating system, on the Pico 2 W. Then you add the
 Phylax D1 with one command. It takes about ten minutes.
 
