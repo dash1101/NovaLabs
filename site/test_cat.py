@@ -208,7 +208,10 @@ def main():
         g.mouse.click(5, 400)
         x, y = g.evaluate(hold, ".actions .btn-ghost")
         g.mouse.click(x, y)
-        g.wait_for_timeout(400)
+        for i in range(50):
+            if g.url.rstrip("/").endswith("/d"):
+                break
+            g.wait_for_timeout(100)
         ok("a button under him works", g.url.rstrip("/").endswith("/d"), g.url)
         g.context.close()
         g = page("", **phone)

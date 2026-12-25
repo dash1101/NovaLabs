@@ -143,7 +143,7 @@ def one_search(body):
 
 # The small cat (js/cat.js) walks on the pages people read, and only there: not on the simulators, the part picker and its
 # prices, the form, or the legal pages. The switch for him is in every footer.
-CAT_PAGES = ("index.html", "d1.html", "d2.html", "d1-features.html", "d2-features.html")
+CAT_PAGES = ("index.html", "d1.html", "d2.html", "d1-features.html", "d2-features.html", "dot.html")
 
 
 def with_cat(path):

@@ -1,0 +1,118 @@
+---
+title: Dot, the Phylax cat
+description: Dot is the Phylax cat: small, white, made of pixels and very good at listening. What he does, what each pose means, and answers to the usual questions.
+nav: dot
+path: dot.html
+scripts: js/dot.js
+og_image: img/dot/og.jpg
+---
+<main>
+<section class="wrap lab-hero" id="home" data-cat-stay>
+  <div>
+    <div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Signal cat</div>
+    <h1>Dot joins the team.</h1>
+    <p class="lede">He is small, white and very good at listening. One of his eyes is teal, the tip of his tail lights up, and he fits into nearly every box we own. He also walks around on this site, so mind the edges.</p>
+    <div class="actions"><a class="btn btn-primary" href="#play">Play with him</a><a class="btn btn-ghost" href="#faq">Ask about him</a></div>
+  </div>
+  <figure class="render glass dot-card">
+    <div class="dot-stage"><div class="dot-who"><img class="dot-px" src="{{root}}img/dot/dot-dark.png" width="288" height="328" alt="Dot, a white pixel cat with a red headset, an amber eye, a teal eye and a light on the tip of his tail"><img class="dot-px dot-lit" src="{{root}}img/dot/dot.png" width="288" height="328" alt=""></div></div>
+    <ul class="dot-stats">
+      <li><span>Hearing</span><b>10<span class="vh"> out of 10</span></b><i class="dot-bar" style="--n:10" aria-hidden="true"></i></li>
+      <li><span>Napping</span><b>10<span class="vh"> out of 10</span></b><i class="dot-bar" style="--n:10" aria-hidden="true"></i></li>
+      <li><span>Fitting into boxes</span><b>9<span class="vh"> out of 10</span></b><i class="dot-bar" style="--n:9" aria-hidden="true"></i></li>
+      <li><span>Patience with wrong PINs</span><b>1<span class="vh"> out of 10</span></b><i class="dot-bar low" style="--n:1" aria-hidden="true"></i></li>
+    </ul>
+  </figure>
+</section>
+
+<section class="wrap sec" id="play">
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Try him</div><h2>Give him something to listen to</h2>
+    <p>Move the pointer and he comes along. On a phone, tap where he should go. Then connect a pretend device and watch his eye and his tail.</p></div>
+  <div class="dot-room panel" id="room">
+    <div class="dot-box panel dot-a">A shelf</div>
+    <div class="dot-box panel dot-b">A higher shelf</div>
+    <div class="dot-box panel dot-c" data-cat-home><strong>A pretend computer</strong><span class="dot-air" data-signal="0" aria-hidden="true"><i></i><i></i><i></i></span><span class="dot-say" role="status">Nothing connected</span></div>
+  </div>
+  <div class="dot-tools">
+    <button class="btn btn-primary" type="button" id="dot-plug">Connect a device</button>
+    <div class="dot-signal" role="group" aria-label="Signal"><button type="button" data-s="0" aria-pressed="false" disabled>Weak</button><button type="button" data-s="50" aria-pressed="false" disabled>Good</button><button type="button" data-s="100" aria-pressed="true" disabled>Strong</button></div>
+  </div>
+  <p class="dot-note" id="dot-off" hidden>He is switched off. &ldquo;Cat: off&rdquo; at the bottom of the page brings him back.</p>
+</section>
+
+<section class="wrap sec" id="gear">
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>His gear</div><h2>What he carries</h2></div>
+  <div class="dot-gear">
+    <div class="card glass"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/part-headset.png" width="32" height="24" alt="" loading="lazy" decoding="async"></div><h3>The headset</h3><p>For listening. It stays on, even when nobody is talking.</p></div>
+    <div class="card glass"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/part-eye.png" width="12" height="9" alt="" loading="lazy" decoding="async"></div><h3>The signal eye</h3><p>Teal, and it lights up when something is there. The amber one is for looking at you.</p></div>
+    <div class="card glass"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/part-tail.png" width="12" height="9" alt="" loading="lazy" decoding="async"></div><h3>The tail light</h3><p>Brighter means a stronger signal. It can also spell his name.</p></div>
+    <div class="card glass"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/part-collar.png" width="16" height="12" alt="" loading="lazy" decoding="async"></div><h3>The collar</h3><p>Red, with a small gold tag. He picked it himself, or so he says.</p></div>
+  </div>
+</section>
+
+<section class="wrap sec" id="poses">
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Reading a cat</div><h2>What each pose means</h2>
+    <p>Dot is drawn to stand for something. These are the drawings, and what he would like you to know.</p></div>
+  <ul class="dot-poses">
+    <li class="panel"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/awake.png" width="108" height="123" alt="" loading="lazy" decoding="async"></div><h3>Awake</h3><p>Nothing to report. He is watching anyway.</p></li>
+    <li class="panel"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/listening.png" width="108" height="123" alt="" loading="lazy" decoding="async"></div><h3>Listening</h3><p>His ears turn and the teal eye lights up: something is out there.</p></li>
+    <li class="panel"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/scanning.png" width="180" height="75" alt="" loading="lazy" decoding="async"></div><h3>Scanning</h3><p>Low to the ground, one paw at a time.</p></li>
+    <li class="panel"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/found.png" width="147" height="123" alt="" loading="lazy" decoding="async"></div><h3>Found something</h3><p>A paw on it, so it can&rsquo;t get away.</p></li>
+    <li class="panel"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/message.png" width="99" height="123" alt="" loading="lazy" decoding="async"></div><h3>A message</h3><p>He brings you the letter. He has not read it.</p></li>
+    <li class="panel"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/rings.png" width="99" height="123" alt="" loading="lazy" decoding="async"></div><h3>A friend rings</h3><p>He tells you about it. Loudly.</p></li>
+    <li class="panel"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/settled.png" width="132" height="93" alt="" loading="lazy" decoding="async"></div><h3>Good signal</h3><p>All settled, tail up. More bends in the tail, more signal.</p></li>
+    <li class="panel"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/music.png" width="108" height="123" alt="" loading="lazy" decoding="async"></div><h3>Music</h3><p>Eyes shut, headset on. Please hold.</p></li>
+    <li class="panel"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/standby.png" width="114" height="78" alt="" loading="lazy" decoding="async"></div><h3>Standby</h3><p>Asleep, with one ear up.</p></li>
+    <li class="panel"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/box.png" width="144" height="120" alt="" loading="lazy" decoding="async"></div><h3>Nothing here yet</h3><p>An empty page is a good place for a box.</p></li>
+    <li class="panel"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/pin.png" width="99" height="120" alt="" loading="lazy" decoding="async"></div><h3>Wrong PIN</h3><p>He saw that.</p></li>
+    <li class="panel"><div class="dot-tile"><img class="dot-px" src="{{root}}img/dot/battery.png" width="189" height="54" alt="" loading="lazy" decoding="async"></div><h3>Battery low</h3><p>Flat, with an amber light. He needs a cable.</p></li>
+  </ul>
+</section>
+
+<section class="wrap sec" id="d2">
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>In development</div><h2>He is moving into the Phylax D2</h2>
+    <p>These pictures are from the D2&rsquo;s software in development: on the start screen, on the clock, and asleep in standby. The D2 itself is a prototype design.</p></div>
+  <div class="dot-screens">
+    <figure class="render glass"><img src="{{root}}img/dot/d2-start.webp" width="640" height="480" alt="The D2 starting: Dot sits above the word RPCortex" loading="lazy" decoding="async"><figcaption>On the start screen</figcaption></figure>
+    <figure class="render glass"><img src="{{root}}img/dot/d2-clock.webp" width="640" height="480" alt="The D2’s lock screen: Dot lies on top of the clock, his tail hanging down beside it" loading="lazy" decoding="async"><figcaption>On the clock</figcaption></figure>
+    <figure class="render glass"><img src="{{root}}img/dot/d2-standby.webp" width="640" height="480" alt="The D2 in standby: Dot asleep on the word Standby, one ear up" loading="lazy" decoding="async"><figcaption>Asleep in standby</figcaption></figure>
+  </div>
+  <h3 class="dot-ideas">Two ideas</h3>
+  <p class="dot-note">These two are only drawings on top of its screens. They are not in the software.</p>
+  <div class="dot-screens two">
+    <figure class="render glass"><img src="{{root}}img/dot/idea-home.webp" width="640" height="480" alt="An idea, drawn into a D2 screen: Dot looks over the edge of the big Wireless card on Home" loading="lazy" decoding="async"><figcaption>Idea &middot; Looking over the edge at Home</figcaption></figure>
+    <figure class="render glass"><img src="{{root}}img/dot/idea-box.webp" width="640" height="480" alt="An idea, drawn into a D2 screen: with no messages yet, Dot sits in a cardboard box" loading="lazy" decoding="async"><figcaption>Idea &middot; No messages yet, but there is a box</figcaption></figure>
+  </div>
+  <p class="fcc-note">This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained.</p>
+</section>
+
+<section class="wrap sec faq" id="faq">
+  <div class="sec-head"><div class="eyebrow"><span class="stripes" aria-hidden="true"><i></i><i></i><i></i></span>Questions</div><h2>Asked about the cat</h2></div>
+  <div class="faq-list">
+    <details class="faq-q" id="faq-name" open><summary>Why is he called Dot?</summary><div class="faq-a">
+      <p>The founder of Phylax goes by dash1101. Dashes and dots are Morse code, one of the first ways to send a message over long distances by wire, and later by radio. There was already a Dash, so the cat is Dot.</p>
+      <p>This is his name in Morse, and his tail light is blinking it:</p>
+      <div class="dot-spell" data-no-cat><div class="dot-who"><img class="dot-px" src="{{root}}img/dot/dot-dark.png" width="108" height="123" alt=""><img class="dot-px dot-lit" src="{{root}}img/dot/dot.png" width="108" height="123" alt=""></div><div class="dot-morse" role="img" aria-label="D, O, T in Morse code: dash dot dot, dash dash dash, dash"><span><i class="l"></i><i></i><i></i><b>D</b></span><span><i class="l"></i><i class="l"></i><i class="l"></i><b>O</b></span><span><i class="l"></i><b>T</b></span></div></div></div></details>
+    <details class="faq-q" id="faq-what"><summary>What does he do?</summary><div class="faq-a">
+      <p>His tail shows how strong a signal is, his teal eye lights up when something is there, and he naps when nothing is. He is very thorough about the napping.</p>
+      <p>On this site he mostly sits on things. If it has an edge, he will try it.</p></div></details>
+    <details class="faq-q" id="faq-eyes"><summary>Why are his eyes different colors?</summary><div class="faq-a">
+      <p>One is for you and one is for signals. The amber eye does the looking, and the teal eye lights up when there is something to hear. Some real white cats have two eye colors, too. Theirs don&rsquo;t light up.</p></div></details>
+    <details class="faq-q" id="faq-real"><summary>Is he real?</summary><div class="faq-a">
+      <p>He is made of 969 pixels, and every one of them is real. No fur on the couch, no vet bills.</p></div></details>
+    <details class="faq-q" id="faq-pet"><summary>Can I pet him?</summary><div class="faq-a">
+      <p>Yes. Rest the pointer on him for a moment and click, or tap him on a phone. He won&rsquo;t say so, but he likes it.</p></div></details>
+    <details class="faq-q" id="faq-off"><summary>Can I turn him off?</summary><div class="faq-a">
+      <p>Yes. &ldquo;Cat: on&rdquo; at the bottom of every page is his switch, and he doesn&rsquo;t take it personally. The choice stays in your browser, so he stays away until you switch him on again. If your device asks for less motion, he keeps still by himself.</p></div></details>
+    <details class="faq-q" id="faq-data"><summary>Does he collect anything?</summary><div class="faq-a">
+      <p>Boxes. Nothing about you: he doesn&rsquo;t count, record or send anything. The one thing that can be saved is the word &ldquo;off&rdquo;, in your own browser, if you use the switch. The <a href="{{root}}privacy.html">privacy page</a> says the same with fewer cats.</p></div></details>
+    <details class="faq-q" id="faq-computer"><summary>Can I have him on my computer?</summary><div class="faq-a">
+      <p>Not yet. We are working on it.</p></div></details>
+    <details class="faq-q" id="faq-d2"><summary>Is he in the Phylax D2?</summary><div class="faq-a">
+      <p>He is moving in. In the version we are working on he sits on the start screen, lies on the clock and sleeps in standby. The <a href="{{root}}d2.html">Phylax D2</a> itself is a prototype design.</p></div></details>
+    <details class="faq-q" id="faq-rpc"><summary>What does RPC stand for?</summary><div class="faq-a">
+      <p>RPCortex, Phylax, Cat named Dot.</p>
+      <div class="dot-rpc" role="img" aria-label="R, P and C, each the first letter of a word that reads downward: RPCortex, Phylax, Cat named Dot"><span><b>R</b><i>P</i><i>C</i><i>o</i><i>r</i><i>t</i><i>e</i><i>x</i></span><span><b>P</b><i>h</i><i>y</i><i>l</i><i>a</i><i>x</i></span><span><b>C</b><i>a</i><i>t</i><i>&nbsp;</i><i>n</i><i>a</i><i>m</i><i>e</i><i>d</i><i>&nbsp;</i><i>D</i><i>o</i><i>t</i></span></div></div></details>
+  </div>
+</section>
+</main>

@@ -2,6 +2,8 @@
    layout knows about him. His pictures and his head are js/cat-art.js, fetched when the page is ready and idle; this file
    decides where he may be: on top of cards, pictures and section lines, only where the space above them is free, so he
    never stands in front of words. On a phone he comes now and then and stays in the upper part of the screen.
+   A page of his own (data-cat-stay) keeps him on a phone too, and a tap calls him there; it can hand him a pretend device
+   (the event cat-device, with on and signal), and he goes to the thing marked data-cat-home with it.
    The switch in the footer is on every page, he is only on those that name his pictures (data-src). "off" is the one
    thing kept in the browser, and only once somebody used the switch; "on" takes it away again. */
 (function () {
@@ -42,10 +44,12 @@
 
   function start() {
     var E = window.CatEngine, art = window.CAT_ART, listeners = [], ids = new WeakMap(), count = 0;
-    var less = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)');
+    var less = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)');
+    var stays = !!document.querySelector('[data-cat-stay]'), touch = stays ? { matches: false } : small;
     var box = document.createElement('div'), pic = document.createElement('canvas'), ctx = pic.getContext('2d');
     var he = null, world = null, v = null, here = false, scrolled = window.scrollY;
     var timer = 0, frame = 0, settling = 0, visit = 0, move = null, until = 0, late = 0, wants = false;
+    var device = { on: false, signal: 100 };
     var k = 0, px = 0, cell = { l: 0, r: 0, u: 0, d: 0 }, sheet = {}, kept = [], drawn = '', at = '';
     function now() { return performance.now(); }
 
@@ -162,7 +166,8 @@
         var r = e.getBoundingClientRect();
         if (r.height && r.bottom > 0 && r.top < H) quiet.push({ x: r.left + X, y: r.top + Y, w: r.width, h: r.height, hard: true });
       });
-      world = { bounds: { x: X, y: top + Y, w: W, h: H - top }, ledges: ledges, quiet: quiet, hidden: false, calm: false };
+      var home = document.querySelector('[data-cat-home]');
+      world = { home: home && ids.get(home), bounds: { x: X, y: top + Y, w: W, h: H - top }, ledges: ledges, quiet: quiet, hidden: false, calm: false };
       he.look(world);
       he.open = he.open.filter(function (l) { return l.id !== 'floor'; });
       clearTimeout(late); late = soon && !again ? setTimeout(function () { settle(true); }, 900) : 0;
@@ -204,7 +209,10 @@
       he.rest(t, less.matches ? 'sleep' : 'sit');
       v = { frame: he.frame, x: he.x, y: he.y, visible: true, light: 1, veiled: false, next: null };
       until = t + 24000 + 12000 * Math.random();
-      if (less.matches) draw(); else slide(true);
+      if (less.matches) still(); else slide(true);
+    }
+    function still() {                                 // less motion: awake while there is a device, asleep without; no steps between
+      v.frame = device.on ? 'sit' : 'sleep0'; v.light = device.on ? 2 + Math.round(device.signal / 50) : 1; draw();
     }
 
     // ---- time: a timer only when he asks for one ----
@@ -263,6 +271,14 @@
     listen(document, 'click', function (e) {
       if (less.matches || !e.clientX && !e.clientY || !over(e) || e.target.closest && e.target.closest(USEFUL) || String(window.getSelection())) return;
       he.pet(now()); until += 6000; kick();
+    });
+    if (stays) listen(document, 'pointerup', function (e) {
+      if (e.pointerType !== 'touch' || less.matches || over(e) || e.target.closest && e.target.closest(USEFUL)) return;
+      he.call(e.pageX, e.pageY, now()); kick();
+    });
+    listen(document, 'cat-device', function (e) {
+      device = e.detail; he.device(device, now());
+      if (!here) { clearTimeout(visit); wants = true; come(); } else if (less.matches) still(); else kick();
     });
     listen(window, 'scroll', soon);
     listen(window, 'resize', function () { if ((window.devicePixelRatio || 1) !== px) { size(); he.grid = 1 / px; if (here) draw(); } soon(); });

@@ -966,3 +966,51 @@ a.g-who:hover { border-color: var(--red); }
 .cat-switch.ready { visibility: visible; }
 .cat-switch:hover { color: var(--text); }
 @media print { .cat, .cat-switch { display: none; } }
+
+/* ---- Dot's page ---- */
+.dot-px { image-rendering: pixelated; height: auto; }
+.dot-stage { display: grid; place-items: end center; padding: 34px 16px 0; border-radius: 18px; background: linear-gradient(#1f1112 calc(100% - 34px), #38191b 0); }
+.dot-stage .dot-px { width: min(288px, 62vw); }
+.dot-who { position: relative; display: grid; } .dot-who > * { grid-area: 1 / 1; }
+.dot-stage .dot-who { margin-bottom: 14px; }
+/* D-O-T in Morse, 34 units long: a dash is three, a dot one, a letter's end three, the word's end seven */
+.dot-lit { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .dot-lit { animation: dot-morse 6.8s step-end infinite; } }
+@media (prefers-reduced-motion: reduce) { .dot-lit { opacity: 1; } }
+@keyframes dot-morse {
+  0% { opacity: 1; } 8.82% { opacity: 0; } 11.76% { opacity: 1; } 14.71% { opacity: 0; } 17.65% { opacity: 1; } 20.59% { opacity: 0; }
+  29.41% { opacity: 1; } 38.24% { opacity: 0; } 41.18% { opacity: 1; } 50% { opacity: 0; } 52.94% { opacity: 1; } 61.76% { opacity: 0; }
+  70.59% { opacity: 1; } 79.41%, 100% { opacity: 0; }
+}
+.dot-stats { list-style: none; margin: 0; padding: 20px 10px 10px; display: grid; gap: 14px; }
+.dot-stats li { display: grid; grid-template-columns: 1fr auto; gap: 6px; font-weight: 600; } .dot-stats b { color: var(--accent); }
+.dot-bar { --c: #12a99b; grid-column: 1 / -1; height: 12px; background: linear-gradient(90deg, var(--c) calc(var(--n) * 10%), var(--line) 0); -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 5px), transparent 0 10%); mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 5px), transparent 0 10%); }
+.dot-bar.low { --c: var(--red); }
+.dot-room { position: relative; height: 400px; padding: 0; }
+.dot-box { position: absolute; padding: 14px 16px; border-radius: 12px; color: var(--dim); font-size: .92rem; }
+.dot-a { left: 5%; bottom: 26px; width: 38%; height: 76px; } .dot-b { left: 14%; top: 104px; width: 30%; height: 60px; }
+.dot-c { right: 5%; bottom: 26px; width: 40%; height: 190px; display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; } .dot-c strong { color: var(--text); }
+.dot-air { display: flex; align-items: flex-end; gap: 5px; height: 34px; } .dot-air i { width: 10px; height: 12px; border-radius: 3px; background: var(--line-hi); } .dot-air i + i { height: 22px; } .dot-air i + i + i { height: 34px; }
+.dot-air:not([data-signal="0"]) i:first-child, .dot-air[data-signal="2"] i:nth-child(2), .dot-air[data-signal="3"] i { background: #12a99b; }
+.dot-tools { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; align-items: center; }
+.dot-signal { display: flex; border: 1px solid var(--line-hi); border-radius: 12px; overflow: hidden; }
+.dot-signal button { min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; } .dot-signal button + button { border-left: 1px solid var(--line-hi); }
+.dot-signal button[aria-pressed="true"] { background: rgb(var(--acc) / .18); font-weight: 600; } .dot-signal button:disabled { color: var(--faint); cursor: default; background: none; }
+.dot-note { margin: 14px 0 0; color: var(--dim); }
+.dot-gear, .dot-poses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.dot-gear .card, .dot-poses li { padding: 14px 14px 18px; } .dot-gear h3, .dot-poses h3 { margin: 14px 4px 4px; font-size: 1.1rem; } .dot-gear p, .dot-poses p { margin: 0 4px; color: var(--dim); font-size: .95rem; }
+.dot-tile { display: grid; place-items: center; border-radius: 12px; background: #1f1112; overflow: hidden; } .dot-gear .dot-px { width: 100%; }
+.dot-poses .dot-tile { height: 176px; } .dot-poses .dot-px { max-width: 92%; }
+.dot-screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.dot-ideas { margin: 34px 0 0; font-size: 1.2rem; } .dot-ideas + .dot-note { margin: 6px 0 16px; }
+.dot-screens.two { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.dot-rpc { display: flex; gap: 26px; width: fit-content; margin-top: 6px; padding: 18px 24px; border-radius: 14px; background: #1f1112; font: 500 16px/1.35 var(--mono); }
+.dot-rpc span { display: grid; align-content: start; justify-items: center; } .dot-rpc b { color: #4df5e4; font-size: 1.5rem; line-height: 1.3; } .dot-rpc i { font-style: normal; color: #f3edee; }
+.dot-spell { display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; margin-top: 6px; padding: 18px; border-radius: 14px; background: #1f1112; width: fit-content; }
+.dot-morse { display: flex; gap: 26px; padding-bottom: 8px; } .dot-morse span { display: flex; flex-wrap: wrap; gap: 6px; position: relative; padding-bottom: 28px; } .dot-morse i { width: 10px; height: 10px; background: #4df5e4; } .dot-morse i.l { width: 30px; }
+.dot-morse b { position: absolute; left: 0; bottom: 0; color: #f3edee; font-size: .95rem; }
+@media (max-width: 640px) {
+  .dot-room { height: 430px; } .dot-a { width: 42%; left: 4%; } .dot-b { left: 4%; width: 52%; top: 104px; } .dot-c { width: 46%; right: 4%; height: 176px; padding: 10px; }
+  .dot-poses, .dot-gear { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .dot-poses .dot-tile { height: 140px; }
+}
+@media (max-width: 389px) { .who-dot { display: none; } }          /* on the home page: only where it fits into the line */
