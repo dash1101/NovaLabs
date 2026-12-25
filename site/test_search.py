@@ -23,7 +23,7 @@ FINDS = {
     "battery": "Battery", "privacy": "Privacy", "dht11": "DHT11", "emergancy": "SOS", "calculater": "Calculator", "pdf": "PDFs",
     "contact": "Socials", "email": "Socials", "support": "Socials", "guides": "Docs", "docs": "Docs", "projects": "Phylax D", "D": "Phylax D",
     "ssh": "SSH from a computer", "badusb": "charging port", "do not disturb": "Quiet hours", "features": "features",
-    "kit": "Phylax D1", "diy": "Phylax D1", "2fa": "Login codes", "torch": "Torch", "stopwatch": "stopwatch",
+    "waterproof": "Is it waterproof?", "touchscreen": "touchscreen", "kit": "Phylax D1", "diy": "Phylax D1", "2fa": "Login codes", "torch": "Torch", "stopwatch": "stopwatch",
     "compass": "Saved places", "price": "for sale", "buy": "Parts and prices", "refund": "Donate", "release date": "for sale", "cost": "Parts and prices",
     "company": "What is Phylax?", "who made this": "What is Phylax?", "hack": "hacking tool", "soldering": "hard to build", "hiking": "Offline maps",
     "warranty": "Terms",
