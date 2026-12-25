@@ -148,6 +148,7 @@ export const SCENES = {
   setup: async (d) => { d.sim.sim_fresh(); await d.wait(4000); await d.tap(OK, 700); await d.tap(OK, 900); d.expect('Setup'); },
   tour: async (d) => { d.sim.sim_tour(1); await d.wait(900); },
   // Games and fun
+  dot: async (d) => { await d.tap(POWER, 700); await d.tap(RIGHT, 1500); },
   stack: async (d) => {
     await d.open('Apps', 'Signal Stack'); await d.wait(400); await d.tap(OK, 700);
     for (const m of [-4, 3, -1, 4, 1, -3]) { await times(d, m < 0 ? LEFT : RIGHT, Math.abs(m)); await d.hold(DOWN, 900); await d.wait(300); }

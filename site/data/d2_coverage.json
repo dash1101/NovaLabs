@@ -2,7 +2,7 @@
  "about": "Which card of d2_features.json shows what the D2 has. site/test_d2_features.py finds the things and checks this list. Two cards: a space between them. No card: \"- \" and the reason. kind:* is for all of a kind that have no line.",
  "covered": {
   "screen:S_BOOT": "- the start picture, nothing to use there",
-  "screen:S_LOCK": "lock notices",
+  "screen:S_LOCK": "lock notices dot",
   "screen:S_HOME": "quick openapps",
   "screen:S_WIRELESS": "- a folder: what is in it has cards of its own",
   "screen:S_SENSORS": "- a folder: what is in it has cards of its own",

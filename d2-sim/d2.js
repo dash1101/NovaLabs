@@ -586,7 +586,7 @@ const AT = {
   gps: ['Apps', 'Maps', OK, LEFT, OK, '>GPS'], wardrive: ['Sensors', 'Wardrive'], battery: ['Sensors', 'Battery'],
   files: ['Tools', 'Files'], store: ['Tools', 'App Store'], shell: ['Tools', 'Shell'], tailnet: ['System', 'Settings', '>Tailnet'], capture: ['Tools', 'Capture'],
   settings: ['System', 'Settings'], tasks: ['System', 'Task Manager'], about: ['System', 'About'], quick: [],
-  music: ['Apps', 'Music'], directions: ['Apps', 'Maps', OK, LEFT, OK, '>Spoken directions'], route: ['Apps', 'Maps', OK, RIGHT, RIGHT, RIGHT, OK, OK, DOWN, OK, OK], lightning: ['Apps', 'Weather', DOWN, DOWN, DOWN, DOWN, LEFT, OK], together: ['Apps', 'Clock', RIGHT, RIGHT, DOWN, DOWN, RIGHT, OK],
+  music: ['Apps', 'Music'], directions: ['Apps', 'Maps', OK, LEFT, OK, '>Spoken directions'], route: ['Apps', 'Maps', OK, RIGHT, RIGHT, RIGHT, OK, OK, DOWN, OK, OK], lightning: ['Apps', 'Weather', '=Refresh', LEFT, OK], together: ['Apps', 'Clock', RIGHT, RIGHT, DOWN, DOWN, RIGHT, OK],
   clock: ['Apps', 'Clock'], timer: ['Apps', 'Clock', RIGHT, RIGHT], calculator: ['Apps', 'Calculator'], addons: ['Sensors', 'Add-ons'], alerts: ['System', 'Alerts'],
   chat: ['Messages', '>Juniper'], group: ['Messages', '>Night hike'], room: ['Messages', '>Trail'], person: ['Messages', '>Juniper', RIGHT],
   share: ['Messages', '>Juniper', RIGHT, '>Share my position'], contacts: ['Messages', '^New message', RIGHT, OK],

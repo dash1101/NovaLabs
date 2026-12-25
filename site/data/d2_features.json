@@ -1062,6 +1062,14 @@
      "words": "game play blocks puzzle arcade"
     },
     {
+     "id": "dot",
+     "name": "Dot, the cat",
+     "line": "He starts it up with you, lies on the clock while it is locked, and curls up in Standby. Meet him at phylaxlabs.app/dot.",
+     "alt": "Dot, a white cat with headphones, lying on the clock of the lock screen",
+     "press": "Look at the lock screen",
+     "words": "cat mascot pet pixel art lock screen standby sleep"
+    },
+    {
      "id": "santa",
      "name": "Holiday theme",
      "line": "Snow behind the home screen, candy-cane buttons, and a ring from Santa.",
