@@ -15,17 +15,17 @@ Hold **Power** for about a second.
 | Choice | What it does |
 |---|---|
 | **Deep sleep** | Closes everything and turns the radios off. No message comes in and no timer rings. Hold Power for a second to start again |
-| **Standby** | Still in development on the device. It is designed to close everything but LoRa. A message, a ring or an SOS from a contact wakes the D2, and so does a short press of Power |
+| **Standby** | Still in development on the device. It is designed to close everything but LoRa. A short press of Power ends it |
 | **Restart** | Closes everything and starts again. Settings, files and messages stay |
 | **Safe mode** | Starts with the interface alone |
 | **SOS** | Asks for help from people nearby. Read [how it works](people.md#sos) first |
 
 Before it closes anything, it lists what would end, for example a running timer.
 
-**Standby** is offered while the radios are on and Messages is running. No timer rings in it, and nothing of yours is sent. When a contact wakes the
-D2, it is locked if you set a code, and after about a minute it goes back to standby.
+**Standby** is offered while the radios are on and Messages is running. No timer rings in it, and nothing of yours is sent.
 
-The simulator shows how standby is meant to work. The part that does it on the device is still in development.
+In the simulator, a contact can wake the D2 from standby. That shows how it is meant to work. The part that does it on the device is still in development, and nothing of it
+has run on hardware, so do not count on being reached in standby.
 
 ## Safe mode
 

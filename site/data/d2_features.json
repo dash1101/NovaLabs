@@ -797,8 +797,9 @@
     {
      "id": "standby",
      "name": "Standby",
-     "line": "Designed to close everything but LoRa, so a message or a ring from a contact still wakes it. The device part is still in development.",
-     "alt": "The question whether to go to standby, and what still wakes it",
+     "line": "Designed to close everything but LoRa, to save power. The device part is still in development.",
+     "alt": "The question whether to go to standby",
+     "newer": true,
      "press": "Wake it from Standby",
      "guide": "everyday#the-power-menu",
      "words": "sleep wake low power off power menu restart deep sleep"
