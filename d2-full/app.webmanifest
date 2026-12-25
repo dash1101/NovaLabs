@@ -1,0 +1,18 @@
+{
+  "id": "/d2-full/",
+  "name": "Phylax D2 simulator",
+  "short_name": "Phylax D2",
+  "description": "The Phylax D2's screens on a phone, with sample data. A prototype.",
+  "start_url": "/d2-full/",
+  "scope": "/d2-full/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#050506",
+  "theme_color": "#050506",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

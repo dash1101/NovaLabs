@@ -47,7 +47,7 @@ import shared_guides  # noqa: E402
 import site_search  # noqa: E402
 
 SIBLING = os.path.join("..", "RPCortex-site")       # where the other site's repository usually is, from this one
-ASSETS = ("ds", "img", "js", "css", "sim", "d2-sim", "phylax.css", "logo.svg", "favicon.svg", "CNAME")
+ASSETS = ("ds", "img", "js", "css", "sim", "d2-sim", "d2-full", "phylax.css", "logo.svg", "favicon.svg", "CNAME")
 
 
 def load(name):

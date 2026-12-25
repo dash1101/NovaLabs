@@ -228,3 +228,15 @@ The site describes things that live in other repositories. When they change, the
 - RPCortex (what it is written in, what version is current): the home page and the privacy page.
 - Phylax D1 hardware (the C++ build runs on the Pico 2 W; the MicroPython line also supports the ESP32-S3): `d1.json`, the docs and the home page.
   The wiring doc and the board profile in the package repository must agree.
+
+## The D2 on a phone's whole screen
+
+`d2-full/` is the D2 simulator alone, for a phone held like a D2. It is copied as it is, like `d2-sim/`, and is neither linked nor in
+the sitemap. It has no copy of the simulator: `full.js` takes the markup and `d2.js` from `d2-sim/` when it is opened, so a newer simulator
+needs nothing here. It lays them out, adds the thumbs and a menu, and keeps nothing in the browser: what is chosen stands in the address
+(`view=actual|fit|comfort`, `mm=`, `inch=`, `vibration=off`, `sound=on`, `picture=pixels`).
+
+    CHROMIUM=<path> <a Python with playwright> site/test_d2_full.py [--sim DIR]
+
+Run it after a new `d2-sim/` has come in (`--sim` tries one before that). `js/sim-check.js` is what tells a visitor that a simulator cannot
+run; `d2-sim/index.html` must load it ahead of `d2.js`, and the build says so when a new copy lacks it.

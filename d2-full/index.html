@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Phylax D2 simulator</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050506">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Phylax D2">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../d2-sim/d2.css">
+<link rel="stylesheet" href="../d2-sim/face.css">
+<link rel="stylesheet" href="full.css">
+</head>
+<body class="full covered">
+<div id="frame">
+  <div id="holder"></div>
+  <button type="button" class="round" id="bigok" data-key="4" aria-label="OK"><i>OK</i></button>
+  <button type="button" id="grip" aria-label="Menu" aria-expanded="false"><i></i></button>
+  <p id="toast" role="status"></p>
+
+  <div class="sheet" id="opening">
+    <div>
+      <h1>Phylax D2 simulator</h1>
+      <p>Prototype. A preview with sample data; no radio is involved.</p>
+      <p class="fcc-note">This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained.</p>
+      <div class="pick">
+        <button type="button" data-view="actual">Actual size</button><button type="button" data-view="fit">As big as fits</button><button type="button" data-view="comfort">Comfort</button>
+      </div>
+      <p class="dim">Or tap anywhere. The small bar at the edge opens the menu.</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="menu" role="dialog" aria-label="Menu" hidden>
+    <div>
+      <div class="pick" id="views">
+        <button type="button" data-view="actual">Actual size</button><button type="button" data-view="fit">As big as fits</button><button type="button" data-view="comfort">Comfort</button>
+      </div>
+      <p class="dim" id="sizesaid"></p>
+      <div class="pick small">
+        <button type="button" data-inch="5.83">Galaxy A10e</button><button type="button" data-inch="6.9">Galaxy S26 Ultra</button><button type="button" id="measure">Measure with a card</button>
+      </div>
+      <div class="pick small">
+        <button type="button" id="turn">Turn the picture</button>
+        <button type="button" id="buzz" aria-pressed="true">Vibration</button>
+        <button type="button" id="tones" aria-pressed="false">Sound</button>
+        <button type="button" id="pixels" aria-pressed="false">Panel pixels</button>
+        <button type="button" id="whole" aria-pressed="false">Full screen</button>
+        <button type="button" id="install" hidden>Install</button>
+        <button type="button" id="again">Start over</button>
+        <a href="../d2">Back to the site</a>
+        <button type="button" id="shut">Close</button>
+      </div>
+      <p class="dim" id="buzzsaid" hidden>This browser does not let a page vibrate. In Cromite it is a flag, off at first: chrome://flags, Vibration.</p>
+      <p class="dim">To keep it as an app: the browser&rsquo;s own menu, then Install app or Add to Home screen. On an iPhone: Share, then Add to Home Screen.</p>
+      <p class="dim">Prototype. <span class="fcc-note">This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained.</span></p>
+    </div>
+  </div>
+
+  <div class="sheet" id="card" role="dialog" aria-label="Measure with a card" hidden>
+    <div id="outline"><span>Bank card</span></div>
+    <div id="cardsay">
+      <p>Hold a bank card on the outline and change it until both are the same size.</p>
+      <input type="range" id="mm" min="4" max="9.5" step="0.01" aria-label="Size of the outline">
+      <div class="pick small"><button type="button" id="less">Smaller</button><button type="button" id="more">Larger</button><button type="button" id="carddone">Done</button></div>
+    </div>
+  </div>
+</div>
+<div id="probe" aria-hidden="true"></div>
+<noscript><p class="nojs">This page needs JavaScript and WebAssembly.</p></noscript>
+<script src="../js/sim-check.js"></script>
+<script>
+addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.installer = e; if (window.offerInstall) window.offerInstall(); });
+</script>
+<script src="full.js" type="module"></script>
+</body>
+</html>
