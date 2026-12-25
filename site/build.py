@@ -517,6 +517,9 @@ def check(out_dir, written):
     problems += guide_pages().notice_problems(pages) + mark_problems(out_dir) + d2_features.problems() + d1_features.problems()
     if docs_parts.fcc() not in pages.get(d2_features.PAGE, ""):
         problems.append("%s: the FCC notice is missing" % d2_features.PAGE)
+    with open(os.path.join(out_dir, "d2-sim", "index.html"), encoding="utf-8") as fh:
+        if "js/sim-check.js" not in fh.read():           # the folder comes from RPCortex-v2, and a new copy may lack it
+            problems.append("d2-sim/index.html: ../js/sim-check.js is not in it, ahead of d2.js")
     ids = {p: set(re.findall(r'\bid="([^"]+)"', t)) for p, t in pages.items()}
     for p, text in pages.items():
         if "{{" in text:
